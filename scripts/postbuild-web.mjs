@@ -1,0 +1,35 @@
+// Convierte la exportación web de Expo (dist/) en una app instalable (PWA):
+// añade el manifiesto, los iconos de iPhone, el modo "pantalla completa" y el service worker.
+import { readFileSync, writeFileSync, existsSync } from 'node:fs';
+
+const file = 'dist/index.html';
+if (!existsSync(file)) {
+  console.error('No existe dist/index.html. Ejecuta antes: npx expo export --platform web');
+  process.exit(1);
+}
+
+let html = readFileSync(file, 'utf8');
+
+const head = `
+    <meta name="theme-color" content="#14110F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Cuenta Copas" />
+    <link rel="manifest" href="./manifest.json" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <style>html,body{background:#14110F;overscroll-behavior:none}</style>
+`;
+
+// viewport-fit=cover permite pintar bajo la zona del notch; los márgenes los gestiona la app con env().
+html = html.replace(/<meta name="viewport"[^>]*>/, '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />');
+if (!html.includes('rel="manifest"')) html = html.replace('</head>', `${head}  </head>`);
+html = html.replace(/<html lang="[^"]*"/, '<html lang="es"');
+if (!html.includes('lang="es"')) html = html.replace('<html', '<html lang="es"');
+html = html.replace(/<title>[^<]*<\/title>/, '<title>Cuenta Copas</title>');
+
+const sw = `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>`;
+if (!html.includes('serviceWorker')) html = html.replace('</body>', `${sw}</body>`);
+
+writeFileSync(file, html);
+console.log('dist/index.html listo como PWA.');
