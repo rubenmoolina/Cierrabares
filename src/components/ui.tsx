@@ -1,33 +1,208 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
-import { colors, radius } from '../theme';
+import { Glass } from './Glass';
+import { Icon } from './Icon';
+import { padBottom, padTop, roundedFont, useTheme } from '../theme';
+import { tap } from '../haptics';
 
-export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  return <View style={[styles.card, style]}>{children}</View>;
+/** Pantalla con título grande al estilo iOS. */
+export function Screen({
+  title,
+  children,
+  right,
+}: {
+  title: string;
+  children: React.ReactNode;
+  right?: React.ReactNode;
+}) {
+  const { c } = useTheme();
+  return (
+    <ScrollView
+      contentContainerStyle={{ paddingTop: padTop(14) as any, paddingBottom: padBottom(130) as any, paddingHorizontal: 16 }}
+      keyboardShouldPersistTaps="handled"
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
+        <Text style={{ color: c.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.6 }} accessibilityRole="header">
+          {title}
+        </Text>
+        {right}
+      </View>
+      {children}
+    </ScrollView>
+  );
 }
 
-export function Title({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.title}>{children}</Text>;
+/** Sección de lista agrupada (como Ajustes de iOS). */
+export function Group({
+  header,
+  footer,
+  children,
+  style,
+}: {
+  header?: string;
+  footer?: string;
+  children: React.ReactNode;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { c } = useTheme();
+  const items = React.Children.toArray(children).filter(Boolean);
+  return (
+    <View style={[{ marginBottom: 22 }, style]}>
+      {header ? (
+        <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600', marginBottom: 7, marginLeft: 16 }}>{header}</Text>
+      ) : null}
+      <Glass radius={22}>
+        {items.map((ch, i) => (
+          <View key={i}>
+            {ch}
+            {i < items.length - 1 ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: 16 }} /> : null}
+          </View>
+        ))}
+      </Glass>
+      {footer ? <Text style={{ color: c.textTertiary, fontSize: 12.5, lineHeight: 17, marginTop: 7, marginHorizontal: 16 }}>{footer}</Text> : null}
+    </View>
+  );
 }
 
-export function Label({ children }: { children: React.ReactNode }) {
-  return <Text style={styles.label}>{children}</Text>;
+export function Row({
+  icon,
+  iconColor,
+  title,
+  subtitle,
+  right,
+  onPress,
+  destructive,
+  chevron,
+}: {
+  icon?: string;
+  iconColor?: string;
+  title: string;
+  subtitle?: string;
+  right?: React.ReactNode;
+  onPress?: () => void;
+  destructive?: boolean;
+  chevron?: boolean;
+}) {
+  const { c } = useTheme();
+  const content = (pressed: boolean) => (
+    <View style={[styles.row, pressed && { backgroundColor: c.fill }]}>
+      {icon ? (
+        <View style={[styles.rowIcon, { backgroundColor: (iconColor ?? c.accent) + '26' }]}>
+          <Icon name={icon} size={20} color={destructive ? c.danger : iconColor ?? c.accent} />
+        </View>
+      ) : null}
+      <View style={{ flex: 1, minWidth: 0 }}>
+        <Text style={{ color: destructive ? c.danger : c.text, fontSize: 16.5, fontWeight: '600' }} numberOfLines={2}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={{ color: c.textSecondary, fontSize: 13.5, marginTop: 2 }} numberOfLines={2}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
+      {right}
+      {chevron ? <Icon name="next" size={18} color={c.textTertiary} /> : null}
+    </View>
+  );
+  if (!onPress) return content(false);
+  return (
+    <Pressable
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      accessibilityRole="button"
+    >
+      {({ pressed }) => content(pressed)}
+    </Pressable>
+  );
+}
+
+/** Fila de formulario: etiqueta a la izquierda y campo a la derecha. */
+export function FieldRow({ label, ...props }: TextInputProps & { label: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={[styles.row, { minHeight: 50 }]}>
+      <Text style={{ color: c.text, fontSize: 16, width: 112, flexShrink: 0 }} numberOfLines={1}>
+        {label}
+      </Text>
+      <TextInput
+        placeholderTextColor={c.textTertiary}
+        autoCorrect={false}
+        {...props}
+        style={[{ flex: 1, minWidth: 0, color: c.text, fontSize: 16, textAlign: 'right', paddingVertical: 8, outlineStyle: 'none' } as any, props.style]}
+      />
+    </View>
+  );
+}
+
+export function TextArea({ ...props }: TextInputProps) {
+  const { c } = useTheme();
+  return (
+    <TextInput
+      multiline
+      placeholderTextColor={c.textTertiary}
+      {...props}
+      style={[{ color: c.text, fontSize: 16, minHeight: 88, padding: 16, textAlignVertical: 'top', outlineStyle: 'none' } as any, props.style]}
+    />
+  );
 }
 
 export function Chip({
   label,
   active,
   onPress,
+  color,
 }: {
   label: string;
   active?: boolean;
   onPress: () => void;
+  color?: string;
 }) {
+  const { c } = useTheme();
+  const bg = color ?? c.accent;
   return (
-    <Pressable onPress={onPress} style={[styles.chip, active && styles.chipActive]} accessibilityRole="button">
-      <Text style={[styles.chipText, active && styles.chipTextActive]}>{label}</Text>
+    <Pressable
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!active }}
+      style={[styles.chip, { backgroundColor: active ? bg : c.fill }]}
+    >
+      <Text style={{ color: active ? '#fff' : c.text, fontSize: 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
     </Pressable>
+  );
+}
+
+/** Etiqueta y fila de chips que se ajustan al ancho. */
+export function ChipsRow({
+  label,
+  options,
+  value,
+  onChange,
+  color,
+}: {
+  label: string;
+  options: string[];
+  value?: string;
+  onChange: (v: string) => void;
+  color?: string;
+}) {
+  const { c } = useTheme();
+  return (
+    <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 }}>
+      <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600', marginBottom: 8 }}>{label}</Text>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+        {options.map((o) => (
+          <Chip key={o} label={o} active={value === o} onPress={() => onChange(value === o ? '' : o)} color={color} />
+        ))}
+      </View>
+    </View>
   );
 }
 
@@ -35,71 +210,127 @@ export function Button({
   label,
   onPress,
   kind = 'primary',
+  color,
   disabled,
+  icon,
 }: {
   label: string;
   onPress: () => void;
-  kind?: 'primary' | 'ghost' | 'danger';
+  kind?: 'primary' | 'tinted' | 'danger';
+  color?: string;
   disabled?: boolean;
+  icon?: string;
 }) {
+  const { c } = useTheme();
+  const base = color ?? c.accent;
+  const bg = kind === 'primary' ? base : kind === 'danger' ? c.danger + '24' : base + '26';
+  const fg = kind === 'primary' ? '#fff' : kind === 'danger' ? c.danger : base;
   return (
     <Pressable
-      onPress={onPress}
       disabled={disabled}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
       accessibilityRole="button"
-      style={[
-        styles.button,
-        kind === 'primary' && styles.buttonPrimary,
-        kind === 'ghost' && styles.buttonGhost,
-        kind === 'danger' && styles.buttonDanger,
-        disabled && { opacity: 0.4 },
-      ]}
+      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
     >
-      <Text style={[styles.buttonText, kind === 'primary' && { color: colors.accentText }, kind === 'danger' && { color: colors.danger }]}>
-        {label}
-      </Text>
+      {icon ? <Icon name={icon} size={20} color={fg} /> : null}
+      <Text style={{ color: fg, fontSize: 17, fontWeight: '700' }}>{label}</Text>
     </Pressable>
   );
 }
 
-export function Field({ label, ...props }: TextInputProps & { label: string }) {
+export function SearchBar({
+  value,
+  onChangeText,
+  placeholder,
+  right,
+}: {
+  value: string;
+  onChangeText: (t: string) => void;
+  placeholder: string;
+  right?: React.ReactNode;
+}) {
+  const { c } = useTheme();
   return (
-    <View style={{ marginBottom: 14 }}>
-      <Label>{label}</Label>
-      <TextInput
-        placeholderTextColor={colors.muted}
-        autoCorrect={false}
-        {...props}
-        style={[styles.input, props.multiline && { minHeight: 80, textAlignVertical: 'top' }, props.style]}
-      />
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+      <View style={[styles.search, { backgroundColor: c.fill, flex: 1 }]}>
+        <Icon name="search" size={18} color={c.textSecondary} />
+        <TextInput
+          value={value}
+          onChangeText={onChangeText}
+          placeholder={placeholder}
+          placeholderTextColor={c.textTertiary}
+          autoCorrect={false}
+          style={{ flex: 1, color: c.text, fontSize: 16.5, paddingVertical: 11, outlineStyle: 'none' } as any}
+        />
+        {value ? (
+          <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityLabel="Borrar búsqueda">
+            <Icon name="x" size={16} color={c.textSecondary} />
+          </Pressable>
+        ) : null}
+      </View>
+      {right}
     </View>
   );
 }
 
-export function Stars({
+/** Control segmentado al estilo iOS. */
+export function Segmented({
+  options,
   value,
   onChange,
-  size = 30,
 }: {
-  value?: number;
-  onChange?: (v: number | undefined) => void;
-  size?: number;
+  options: { key: string; label: string }[];
+  value: string;
+  onChange: (k: string) => void;
 }) {
+  const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', gap: 4 }}>
-      {[1, 2, 3, 4, 5].map((n) => (
-        <Pressable
-          key={n}
-          disabled={!onChange}
-          onPress={() => onChange?.(value === n ? undefined : n)}
-          accessibilityLabel={`${n} estrellas`}
-          hitSlop={4}
-        >
-          <Text style={{ fontSize: size, color: n <= (value ?? 0) ? colors.accent : colors.border }}>
-            {n <= (value ?? 0) ? '★' : '☆'}
-          </Text>
-        </Pressable>
-      ))}
+    <View style={[styles.segment, { backgroundColor: c.fill }]}>
+      {options.map((o) => {
+        const active = o.key === value;
+        return (
+          <Pressable
+            key={o.key}
+            onPress={() => {
+              tap();
+              onChange(o.key);
+            }}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            style={[styles.segmentItem, active && { backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 }]}
+          >
+            <Text style={{ color: active ? c.text : c.textSecondary, fontSize: 14, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Stars({ value, onChange, size = 30 }: { value?: number; onChange?: (v: number | undefined) => void; size?: number }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', gap: size > 20 ? 6 : 2 }}>
+      {[1, 2, 3, 4, 5].map((n) => {
+        const on = n <= (value ?? 0);
+        return (
+          <Pressable
+            key={n}
+            disabled={!onChange}
+            onPress={() => {
+              tap();
+              onChange?.(value === n ? undefined : n);
+            }}
+            accessibilityLabel={`${n} estrellas`}
+            hitSlop={4}
+          >
+            <Icon name="star" size={size} color={on ? '#F5A30B' : c.textTertiary} filled={on} strokeWidth={1.6} />
+          </Pressable>
+        );
+      })}
     </View>
   );
 }
@@ -107,30 +338,28 @@ export function Stars({
 export interface BarRow {
   label: string;
   value: number;
-  /** Texto que se muestra en lugar del número (p. ej. "4,5"). */
   valueLabel?: string;
-  /** Texto pequeño a la derecha, p. ej. la valoración media. */
   sub?: string;
 }
 
-/** Lista de barras horizontales proporcionales al valor máximo. */
-export function BarList({ rows }: { rows: BarRow[] }) {
+export function BarList({ rows, color }: { rows: BarRow[]; color: string }) {
+  const { c } = useTheme();
   const max = Math.max(1, ...rows.map((r) => r.value));
   return (
-    <View style={{ gap: 10 }}>
+    <View style={{ gap: 14, padding: 16 }}>
       {rows.map((r) => (
         <View key={r.label}>
-          <View style={styles.barHeader}>
-            <Text style={styles.barLabel} numberOfLines={1}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6, gap: 8 }}>
+            <Text style={{ color: c.text, fontSize: 15, flex: 1 }} numberOfLines={1}>
               {r.label}
             </Text>
-            <Text style={styles.barValue}>
+            <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>
               {r.valueLabel ?? r.value}
-              {r.sub ? <Text style={styles.barSub}>  {r.sub}</Text> : null}
+              {r.sub ? <Text style={{ color: c.textSecondary, fontSize: 12.5, fontWeight: '500' }}>{`  ${r.sub}`}</Text> : null}
             </Text>
           </View>
-          <View style={styles.barTrack}>
-            <View style={[styles.barFill, { width: `${(r.value / max) * 100}%` }]} />
+          <View style={{ height: 8, borderRadius: 4, backgroundColor: c.fill, overflow: 'hidden' }}>
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: color, width: `${(r.value / max) * 100}%` }} />
           </View>
         </View>
       ))}
@@ -138,75 +367,84 @@ export function BarList({ rows }: { rows: BarRow[] }) {
   );
 }
 
-export function StatTile({ label, value }: { label: string; value: string }) {
+/** Barra apilada con un segmento por tipo de bebida. */
+export function StackBar({ segments }: { segments: { color: string; value: number }[] }) {
+  const total = segments.reduce((a, s) => a + s.value, 0) || 1;
   return (
-    <View style={styles.tile}>
-      <Text style={styles.tileValue}>{value}</Text>
-      <Text style={styles.tileLabel}>{label}</Text>
+    <View style={{ flexDirection: 'row', height: 16, borderRadius: 8, overflow: 'hidden', gap: 2 }}>
+      {segments.map((s, i) => (
+        <View key={i} style={{ flex: s.value / total, backgroundColor: s.color, minWidth: 4 }} />
+      ))}
     </View>
   );
 }
 
-export function Empty({ text }: { text: string }) {
-  return <Text style={styles.empty}>{text}</Text>;
+export function ColumnChart({
+  data,
+  color,
+  height = 120,
+}: {
+  data: { label: string; value: number; show?: boolean }[];
+  color: string;
+  height?: number;
+}) {
+  const { c } = useTheme();
+  const max = Math.max(1, ...data.map((d) => d.value));
+  const dense = data.length > 14;
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: dense ? 2 : 6, height: height + 36 }}>
+      {data.map((d, i) => (
+        <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+          {!dense && d.value > 0 ? <Text style={{ color: c.textSecondary, fontSize: 11, marginBottom: 3 }}>{d.value}</Text> : null}
+          <View
+            style={{
+              width: '100%',
+              maxWidth: 34,
+              height: Math.max(d.value > 0 ? 6 : 3, (d.value / max) * height),
+              borderRadius: dense ? 3 : 8,
+              backgroundColor: d.value > 0 ? color : c.fill,
+            }}
+          />
+          <Text style={{ color: c.textTertiary, fontSize: 11, marginTop: 6, height: 14 }} numberOfLines={1}>
+            {d.show === false ? '' : d.label}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+}
+
+export function BigNumber({ value, label, color }: { value: string; label: string; color?: string }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flex: 1, minWidth: 0 }}>
+      <Text style={{ color: color ?? c.text, fontSize: 25, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -0.5 }} numberOfLines={1} adjustsFontSizeToFit>
+        {value}
+      </Text>
+      <Text style={{ color: c.textSecondary, fontSize: 13, marginTop: 2 }} numberOfLines={2}>
+        {label}
+      </Text>
+    </View>
+  );
+}
+
+export function EmptyState({ icon, title, text }: { icon: string; title: string; text: string }) {
+  const { c } = useTheme();
+  return (
+    <Glass radius={26} contentStyle={{ padding: 28, alignItems: 'center', gap: 10 }}>
+      <Icon name={icon} size={38} color={c.textSecondary} />
+      <Text style={{ color: c.text, fontSize: 18, fontWeight: '700', textAlign: 'center' }}>{title}</Text>
+      <Text style={{ color: c.textSecondary, fontSize: 14.5, lineHeight: 20, textAlign: 'center', maxWidth: 300 }}>{text}</Text>
+    </Glass>
+  );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.card,
-    borderRadius: radius,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginBottom: 14,
-  },
-  title: { color: colors.text, fontSize: 18, fontWeight: '700', marginBottom: 12 },
-  label: { color: colors.muted, fontSize: 13, marginBottom: 6, fontWeight: '600' },
-  chip: {
-    paddingVertical: 8,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    backgroundColor: colors.cardAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    marginRight: 8,
-    marginBottom: 8,
-  },
-  chipActive: { backgroundColor: colors.accent, borderColor: colors.accent },
-  chipText: { color: colors.text, fontSize: 14 },
-  chipTextActive: { color: colors.accentText, fontWeight: '700' },
-  button: { paddingVertical: 14, paddingHorizontal: 18, borderRadius: radius, alignItems: 'center' },
-  buttonPrimary: { backgroundColor: colors.accent },
-  buttonGhost: { backgroundColor: colors.cardAlt, borderWidth: 1, borderColor: colors.border },
-  buttonDanger: { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.danger },
-  buttonText: { color: colors.text, fontSize: 16, fontWeight: '700' },
-  input: {
-    backgroundColor: colors.cardAlt,
-    borderWidth: 1,
-    borderColor: colors.border,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    color: colors.text,
-    // 16 px evita que Safari en iPhone haga zoom al enfocar el campo.
-    fontSize: 16,
-  },
-  barHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 4 },
-  barLabel: { color: colors.text, fontSize: 14, flex: 1, paddingRight: 8 },
-  barValue: { color: colors.text, fontSize: 14, fontWeight: '700' },
-  barSub: { color: colors.muted, fontSize: 12, fontWeight: '400' },
-  barTrack: { height: 8, borderRadius: 4, backgroundColor: colors.cardAlt, overflow: 'hidden' },
-  barFill: { height: 8, borderRadius: 4, backgroundColor: colors.accent },
-  tile: {
-    flexGrow: 1,
-    flexBasis: '45%',
-    backgroundColor: colors.card,
-    borderRadius: radius,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: 14,
-  },
-  tileValue: { color: colors.accent, fontSize: 26, fontWeight: '800' },
-  tileLabel: { color: colors.muted, fontSize: 13, marginTop: 2 },
-  empty: { color: colors.muted, fontSize: 14, fontStyle: 'italic' },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 56 },
+  rowIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
+  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999 },
+  button: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 22 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 12 },
+  segment: { flexDirection: 'row', borderRadius: 14, padding: 3 },
+  segmentItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
 });

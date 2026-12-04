@@ -1,0 +1,329 @@
+import React, { useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Icon } from '../components/Icon';
+import { Scanner, canScan } from '../components/Scanner';
+import { Sheet } from '../components/Sheet';
+import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Stars, TextArea, Chip } from '../components/ui';
+import { MIXERS, popularNames, searchCatalog } from '../catalog';
+import type { Fill } from '../catalog';
+import { lookupBarcode } from '../barcode';
+import { isValidDate, todayStr, yesterdayStr } from '../dates';
+import { drinkMetrics } from '../nutrition';
+import { TINTS, padBottom, useTheme } from '../theme';
+import { FORMATS, VARIETY_CHIPS, makeId, typeInfo } from '../types';
+import type { Drink, DrinkType } from '../types';
+import { success } from '../haptics';
+
+interface Form {
+  brand: string;
+  product: string;
+  variety: string;
+  region: string;
+  mixer: string;
+  format: string;
+  ml: string;
+  abv: string;
+  barcode: string;
+  place: string;
+  notes: string;
+  date: string;
+  rating?: number;
+}
+
+function formFrom(d: Drink | null): Form {
+  return {
+    brand: d?.brand ?? '',
+    product: d?.product ?? '',
+    variety: d?.variety ?? '',
+    region: d?.region ?? '',
+    mixer: d?.mixer ?? '',
+    format: d?.format ?? '',
+    ml: d?.ml === undefined ? '' : String(d.ml),
+    abv: d?.abv === undefined ? '' : String(d.abv).replace('.', ','),
+    barcode: d?.barcode ?? '',
+    place: d?.place ?? '',
+    notes: d?.notes ?? '',
+    date: d?.date ?? todayStr(),
+    rating: d?.rating,
+  };
+}
+
+const num = (s: string): number | undefined => {
+  if (!s.trim()) return undefined;
+  const n = parseFloat(s.replace(',', '.'));
+  return Number.isFinite(n) ? n : NaN;
+};
+
+const PACKAGED: DrinkType[] = ['cerveza', 'vino', 'chupito', 'licor'];
+
+const SEARCH_HINT: Record<DrinkType, string> = {
+  cerveza: 'Busca una marca: Mahou, Estrella…',
+  vino: 'Busca una bodega o denominación',
+  chupito: 'Busca un licor: Jäger, tequila…',
+  cubata: 'Busca el licor base: Barceló, Beefeater…',
+  coctel: 'Busca un cóctel: Mojito, Spritz…',
+  licor: 'Busca una marca: Licor 43, Baileys…',
+};
+
+/** Fase 2: los campos de cada tipo de bebida. Todo es opcional; el catálogo y el código de barras rellenan por ti. */
+export default function AddSheet({
+  type,
+  editing,
+  onClose,
+  onSave,
+}: {
+  type: DrinkType | null;
+  editing: Drink | null;
+  onClose: () => void;
+  onSave: (d: Drink) => void;
+}) {
+  const open = type !== null;
+  // Mantiene el último tipo mientras la hoja se cierra, para que no parpadee el contenido.
+  const [lastType, setLastType] = useState<DrinkType>('cerveza');
+  if (type && type !== lastType) setLastType(type);
+  const t = type ?? lastType;
+  const color = TINTS[t].main;
+  const info = typeInfo(t);
+  const { c } = useTheme();
+  const { height } = useWindowDimensions();
+
+  // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
+  const key = `${open ? 'o' : 'c'}:${t}:${editing?.id ?? 'new'}`;
+
+  return (
+    <Sheet
+      open={open}
+      onClose={onClose}
+      header={
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 12 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: color + '30', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={t} size={26} color={color} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: c.text, fontSize: 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>Todo es opcional. Rellena solo lo que quieras.</Text>
+          </View>
+          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="x" size={18} color={c.textSecondary} />
+          </Pressable>
+        </View>
+      }
+    >
+      <FormBody key={key} type={t} editing={editing} color={color} maxHeight={height * 0.94 - 150} onSave={onSave} />
+    </Sheet>
+  );
+}
+
+function FormBody({
+  type,
+  editing,
+  color,
+  maxHeight,
+  onSave,
+}: {
+  type: DrinkType;
+  editing: Drink | null;
+  color: string;
+  maxHeight: number;
+  onSave: (d: Drink) => void;
+}) {
+  const { c } = useTheme();
+  const [f, setF] = useState<Form>(() => formFrom(editing));
+  const [search, setSearch] = useState('');
+  const [error, setError] = useState<string | null>(null);
+  const [scanOpen, setScanOpen] = useState(false);
+  const [lookup, setLookup] = useState<{ text: string; ok: boolean } | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
+  const formats = FORMATS[type];
+  const suggestions = useMemo(() => searchCatalog(type, search), [type, search]);
+  const popular = useMemo(() => popularNames(type, 8), [type]);
+
+  function applyFill(fill: Fill) {
+    setF((p) => ({
+      ...p,
+      brand: fill.brand ?? p.brand,
+      product: fill.product ?? p.product,
+      variety: fill.variety ?? p.variety,
+      region: fill.region ?? p.region,
+      abv: fill.abv !== undefined ? String(fill.abv).replace('.', ',') : p.abv,
+      ml: fill.ml !== undefined ? String(fill.ml) : p.ml,
+      format: fill.ml !== undefined ? (formats.find((x) => x.ml === fill.ml)?.label ?? '') : p.format,
+    }));
+    setSearch('');
+  }
+
+  async function doLookup(raw: string) {
+    setBusy(true);
+    setLookup(null);
+    const r = await lookupBarcode(raw);
+    setBusy(false);
+    if (r.status === 'found') {
+      applyFill({ brand: r.brand, product: r.product, abv: r.abv, ml: r.ml });
+      set('barcode', raw);
+      setLookup({ ok: true, text: `Encontrado: ${[r.brand, r.product].filter(Boolean).join(' ')}. Revisa los datos antes de añadir.` });
+    } else if (r.status === 'not-found') {
+      setLookup({ ok: false, text: 'No tengo ese código. Rellena la ficha a mano; el código se guarda igualmente.' });
+    } else {
+      setLookup({ ok: false, text: 'No he podido consultar internet. Inténtalo de nuevo o rellena la ficha a mano.' });
+    }
+  }
+
+  const draft = (): Drink | string => {
+    if (!isValidDate(f.date)) return 'La fecha debe tener formato AAAA-MM-DD, por ejemplo 2026-11-22.';
+    const abv = num(f.abv);
+    if (abv !== undefined && (Number.isNaN(abv) || abv < 0 || abv > 100)) return 'La graduación debe ser un número entre 0 y 100.';
+    const ml = num(f.ml);
+    if (ml !== undefined && (Number.isNaN(ml) || ml <= 0 || ml > 5000)) return 'La cantidad debe ser un número de mililitros mayor que 0.';
+    return {
+      id: editing?.id ?? makeId(),
+      createdAt: editing?.createdAt ?? Date.now(),
+      type,
+      brand: f.brand.trim(),
+      variety: f.variety.trim(),
+      product: f.product.trim() || undefined,
+      region: f.region.trim() || undefined,
+      mixer: type === 'cubata' ? f.mixer.trim() || undefined : undefined,
+      format: f.format || undefined,
+      ml,
+      abv,
+      barcode: f.barcode.trim() || undefined,
+      rating: f.rating,
+      place: f.place.trim() || undefined,
+      notes: f.notes.trim() || undefined,
+      date: f.date,
+    };
+  };
+
+  function submit() {
+    const d = draft();
+    if (typeof d === 'string') {
+      setError(d);
+      return;
+    }
+    success();
+    onSave(d);
+  }
+
+  const preview = (() => {
+    const d = draft();
+    if (typeof d === 'string') return null;
+    const m = drinkMetrics(d);
+    return `≈ ${m.ube.toFixed(1).replace('.', ',')} UBE · ${Math.round(m.kcal)} kcal${m.estimated ? ' (estimado con valores típicos)' : ''}`;
+  })();
+
+  const fmtChips = (
+    <ChipsRow
+      label={type === 'cubata' ? 'Cantidad de licor' : type === 'coctel' ? 'Tamaño' : 'Formato'}
+      options={formats.map((x) => x.label)}
+      value={f.format}
+      color={color}
+      onChange={(label) => {
+        const opt = formats.find((x) => x.label === label);
+        setF((p) => ({ ...p, format: label, ml: opt ? String(opt.ml) : p.ml }));
+      }}
+    />
+  );
+  const varietyChips = VARIETY_CHIPS[type].length ? (
+    <ChipsRow
+      label={type === 'cerveza' ? 'Estilo' : type === 'vino' ? 'Tipo' : type === 'cubata' ? 'Licor base' : 'Categoría'}
+      options={VARIETY_CHIPS[type]}
+      value={f.variety}
+      color={color}
+      onChange={(v) => set('variety', v)}
+    />
+  ) : null;
+  const abvRow = <FieldRow label="Graduación %" value={f.abv} onChangeText={(v) => set('abv', v)} keyboardType="decimal-pad" placeholder="Típica si lo dejas vacío" />;
+
+  return (
+    <>
+      <ScrollView style={{ maxHeight }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {/* Catálogo: autocompleta la ficha */}
+        <SearchBar value={search} onChangeText={setSearch} placeholder={SEARCH_HINT[type]} />
+        <View style={{ marginTop: 10, marginBottom: 18 }}>
+          {search.trim() ? (
+            suggestions.length ? (
+              <Group>
+                {suggestions.map((s) => (
+                  <Row key={s.key} icon={type} iconColor={color} title={s.title} subtitle={s.subtitle} onPress={() => applyFill(s.fill)} />
+                ))}
+              </Group>
+            ) : (
+              <Text style={{ color: c.textSecondary, fontSize: 14, marginLeft: 4 }}>No está en el catálogo. Rellena los campos a mano.</Text>
+            )
+          ) : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {popular.map((p) => (
+                <Chip key={p} label={p} color={color} onPress={() => setSearch(p)} />
+              ))}
+            </View>
+          )}
+        </View>
+
+        <Group header="Bebida">
+          {type === 'cerveza' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Mahou, Estrella Galicia…" />}
+          {type === 'vino' && <FieldRow label="Bodega" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Marqués de Cáceres…" />}
+          {type === 'chupito' && <FieldRow label="Licor" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Jägermeister, Cuervo…" />}
+          {type === 'licor' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Licor 43, Baileys…" />}
+          {type === 'cubata' && varietyChips}
+          {type === 'cubata' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Barceló, Beefeater…" />}
+          {type === 'coctel' && <FieldRow label="Cóctel" value={f.variety} onChangeText={(v) => set('variety', v)} placeholder="Mojito, Aperol Spritz…" />}
+          {type !== 'coctel' && <FieldRow label={type === 'vino' ? 'Vino' : 'Referencia'} value={f.product} onChangeText={(v) => set('product', v)} placeholder={type === 'vino' ? 'Crianza, Reserva…' : 'Cinco Estrellas, Añejo…'} />}
+          {type !== 'cubata' && type !== 'coctel' && varietyChips}
+          {type === 'vino' && <FieldRow label="Denominación" value={f.region} onChangeText={(v) => set('region', v)} placeholder="Rioja, Rueda…" />}
+          {type === 'cubata' && (
+            <ChipsRow label="Mezcla" options={MIXERS} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
+          )}
+          {type !== 'chupito' && fmtChips}
+          {type !== 'chupito' && <FieldRow label="Cantidad ml" value={f.ml} onChangeText={(v) => set('ml', v)} keyboardType="number-pad" placeholder={type === 'cubata' ? 'Licor servido' : 'Opcional'} />}
+          {abvRow}
+        </Group>
+
+        {PACKAGED.includes(type) && (
+          <Group header="Código de barras" footer="Sirve sobre todo para latas, tercios y botellas de supermercado. Consulta Open Food Facts por internet.">
+            <FieldRow label="Código" value={f.barcode} onChangeText={(v) => set('barcode', v.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="8410..." />
+            <Row icon="search" iconColor={color} title={busy ? 'Buscando…' : 'Buscar este código'} onPress={() => (f.barcode.length >= 8 && !busy ? void doLookup(f.barcode) : setLookup({ ok: false, text: 'Escribe un código de al menos 8 cifras.' }))} />
+            {canScan && <Row icon="scan" iconColor={color} title="Escanear con la cámara" onPress={() => setScanOpen(true)} />}
+            {lookup && <Row icon={lookup.ok ? 'check' : 'info'} iconColor={lookup.ok ? c.ok : c.textSecondary} title={lookup.text} />}
+          </Group>
+        )}
+
+        <Group header="Cuándo y dónde">
+          <ChipsRow
+            label="Fecha rápida"
+            options={['Hoy', 'Ayer']}
+            value={f.date === todayStr() ? 'Hoy' : f.date === yesterdayStr() ? 'Ayer' : ''}
+            color={color}
+            onChange={(v) => set('date', v === 'Ayer' ? yesterdayStr() : todayStr())}
+          />
+          <FieldRow label="Fecha" value={f.date} onChangeText={(v) => set('date', v)} autoCapitalize="none" placeholder="AAAA-MM-DD" />
+          <FieldRow label="Lugar" value={f.place} onChangeText={(v) => set('place', v)} placeholder="Bar, casa de Marta…" />
+        </Group>
+
+        <Group header="Tu opinión">
+          <View style={{ padding: 16 }}>
+            <Stars value={f.rating} onChange={(v) => set('rating', v)} />
+          </View>
+          <TextArea value={f.notes} onChangeText={(v) => set('notes', v)} placeholder="Sabor, con quién, ocasión…" />
+        </Group>
+
+        {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
+        {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
+      </ScrollView>
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: padBottom(12) as any }}>
+        <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+      </View>
+      <Scanner
+        open={scanOpen}
+        onClose={() => setScanOpen(false)}
+        onDetected={(code) => {
+          setScanOpen(false);
+          const clean = code.replace(/\D/g, '');
+          set('barcode', clean);
+          void doLookup(clean);
+        }}
+      />
+    </>
+  );
+}

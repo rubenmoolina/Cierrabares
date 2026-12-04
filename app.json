@@ -2,11 +2,11 @@
   "expo": {
     "name": "Cuenta Copas",
     "slug": "cuenta-copas",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#14110F",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#EEF0F6",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.cuentacopas.app"
@@ -25,6 +25,16 @@
       "bundler": "metro",
       "output": "single",
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Cuenta Copas usa la cámara para leer el código de barras de las bebidas.",
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-notifications"
+    ]
   }
 }

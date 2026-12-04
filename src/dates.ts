@@ -37,3 +37,15 @@ export function dayLabel(date: string): string {
   const [y, m, d] = date.split('-');
   return `${Number(d)} ${MONTHS[Number(m) - 1] ?? m} ${y}`;
 }
+
+const WEEKDAYS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+/** "Hoy", "Ayer" o "sábado 21 nov", para las cabeceras del diario. */
+export function dayHeader(date: string): string {
+  if (date === todayStr()) return 'Hoy';
+  if (date === yesterdayStr()) return 'Ayer';
+  const [y, m, d] = date.split('-').map(Number);
+  const wd = WEEKDAYS[new Date(y, m - 1, d).getDay()];
+  const year = y === new Date().getFullYear() ? '' : ` ${y}`;
+  return `${wd} ${d} ${MONTHS[m - 1]}${year}`;
+}

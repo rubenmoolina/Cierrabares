@@ -1,0 +1,103 @@
+// Estimaciones orientativas de alcohol y calorías. No son datos médicos.
+import { FORMATS } from './types';
+import type { Drink } from './types';
+import { normalize } from './text';
+
+/** Graduación típica por categoría, usada solo cuando el usuario no la ha indicado. */
+const TYPICAL_ABV: Record<string, number> = {
+  ron: 37.5,
+  ginebra: 40,
+  whisky: 40,
+  vodka: 40,
+  tequila: 38,
+  brandy: 36,
+  pacharan: 25,
+  anis: 40,
+  orujo: 40,
+  vermut: 15,
+  licor: 28,
+  crema: 17,
+  tinto: 13,
+  blanco: 12,
+  rosado: 12,
+  espumoso: 11.5,
+  cava: 11.5,
+  dulce: 15,
+  generoso: 17,
+  sidra: 5,
+};
+
+/** Mezclas sin azúcar apreciable. El resto se considera azucarado. */
+const SUGAR_FREE = ['zero', 'soda', 'sin mezcla', 'limon', 'agua'];
+
+export interface Metrics {
+  ml: number;
+  abv: number;
+  /** Gramos de alcohol puro. */
+  grams: number;
+  /** Unidades de bebida estándar (1 UBE = 10 g de alcohol en España). */
+  ube: number;
+  kcal: number;
+  /** Verdadero si algún dato (graduación, cantidad) se ha estimado. */
+  estimated: boolean;
+}
+
+export function defaultAbv(d: Pick<Drink, 'type' | 'variety'>): number {
+  const v = normalize(d.variety);
+  if (d.type === 'cerveza') return v.includes('sin alcohol') ? 0.0 : 5;
+  if (d.type === 'coctel') return 12;
+  return TYPICAL_ABV[v] ?? (d.type === 'vino' ? 12.5 : 35);
+}
+
+/** Formato que se supone cuando el usuario no elige ninguno. */
+const TYPICAL_FORMAT: Record<Drink['type'], string> = {
+  cerveza: 'Tercio',
+  vino: 'Copa',
+  chupito: 'Chupito',
+  cubata: 'Normal',
+  coctel: 'Copa',
+  licor: 'Copa',
+};
+
+export function defaultMl(d: Pick<Drink, 'type' | 'format'>): number {
+  const list = FORMATS[d.type];
+  return (list.find((f) => f.label === d.format) ?? list.find((f) => f.label === TYPICAL_FORMAT[d.type]) ?? list[0]).ml;
+}
+
+export function drinkMetrics(d: Drink): Metrics {
+  const ml = d.ml ?? defaultMl(d);
+  const abv = d.abv ?? defaultAbv(d);
+  const grams = ml * (abv / 100) * 0.789;
+  let kcal = grams * 7;
+  // Azúcares y carbohidratos aproximados por tipo.
+  if (d.type === 'cerveza') kcal += (ml / 100) * 3.3 * 4;
+  if (d.type === 'cubata' && d.mixer) {
+    const m = normalize(d.mixer);
+    if (!SUGAR_FREE.some((s) => m.includes(s))) kcal += 150 * 0.1 * 4; // ~150 ml de mezcla con ~10 g de azúcar cada 100 ml
+  }
+  if (d.type === 'coctel') kcal += 50;
+  if (d.type === 'vino' && normalize(d.variety) === 'dulce') kcal += (ml / 100) * 8 * 4;
+  return {
+    ml,
+    abv,
+    grams,
+    ube: grams / 10,
+    kcal,
+    // La cantidad se conoce si hay ml o un formato elegido (tercio, copa...).
+    estimated: d.abv === undefined || (d.ml === undefined && !FORMATS[d.type].some((f) => f.label === d.format)),
+  };
+}
+
+export function totalsOf(drinks: Drink[]) {
+  let grams = 0;
+  let kcal = 0;
+  let ml = 0;
+  for (const d of drinks) {
+    const m = drinkMetrics(d);
+    grams += m.grams;
+    kcal += m.kcal;
+    // Los ml de un cubata son de licor; añadimos la mezcla (150 ml) para el volumen total.
+    ml += d.type === 'cubata' ? m.ml + 150 : m.ml;
+  }
+  return { grams, ube: grams / 10, kcal, ml };
+}

@@ -1,20 +1,25 @@
 import React, { useState } from 'react';
-import { ScrollView, Text, View } from 'react-native';
-import { Button, Card, Field, Title } from '../components/ui';
+import { Switch, Text, View } from 'react-native';
+import { Button, Group, Row, Screen, TextArea } from '../components/ui';
 import { parseCsv, toCsv } from '../csv';
 import { dateToStr } from '../dates';
 import { confirmAsync, notify } from '../dialog';
 import { exportCsv } from '../exportFile';
-import { colors } from '../theme';
+import { notificationsSupported } from '../notifications';
+import { useTheme } from '../theme';
 import type { Drink } from '../types';
 
 interface Props {
   drinks: Drink[];
+  notificationsOn: boolean;
+  onToggleNotifications: (on: boolean) => Promise<boolean>;
   onImport: (drinks: Drink[]) => void;
   onClear: () => void;
 }
 
-export default function SettingsScreen({ drinks, onImport, onClear }: Props) {
+export default function SettingsScreen({ drinks, notificationsOn, onToggleNotifications, onImport, onClear }: Props) {
+  const { c } = useTheme();
+  const [importOpen, setImportOpen] = useState(false);
   const [text, setText] = useState('');
   const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
 
@@ -34,44 +39,59 @@ export default function SettingsScreen({ drinks, onImport, onClear }: Props) {
     }
     onImport(parsed);
     setText('');
-    const extra = errors.length ? ` (${errors.length} líneas ignoradas: ${errors.slice(0, 2).join(' ')})` : '';
+    const extra = errors.length ? ` (${errors.length} líneas ignoradas)` : '';
     setResult({ text: `Importadas ${parsed.length} bebidas.${extra}`, ok: true });
   }
 
   async function doClear() {
-    if (await confirmAsync('Borrar todo', 'Se borrarán todas las bebidas de este dispositivo. No se puede deshacer.', 'Borrar todo')) {
-      onClear();
-    }
+    if (await confirmAsync('Borrar todo', 'Se borrarán todas las bebidas de este dispositivo. No se puede deshacer.', 'Borrar todo')) onClear();
   }
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-      <Card>
-        <Title>Copia de seguridad</Title>
-        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginBottom: 14 }}>
-          Tus datos se guardan solo en este dispositivo. Exporta un CSV de vez en cuando para no perderlos si cambias de móvil o borras los datos del navegador.
-        </Text>
-        <Button label={`Exportar CSV (${drinks.length})`} onPress={doExport} />
-      </Card>
+    <Screen title="Ajustes">
+      <Group
+        header="Avisos"
+        footer={
+          notificationsSupported
+            ? 'Te avisamos los lunes (semana), el día 1 (mes) y el 31 de diciembre (rewind del año). Al abrir la app también verás un aviso cuando haya un resumen nuevo.'
+            : 'Los avisos del móvil están en la app de Android y de iPhone. En la versión web verás un aviso dentro de la app cuando haya un resumen nuevo.'
+        }
+      >
+        <Row
+          icon="bell"
+          title="Avisos de resumen"
+          subtitle={notificationsSupported ? 'Semanal, mensual y rewind anual' : 'No disponible en la web'}
+          right={
+            <Switch
+              value={notificationsOn}
+              disabled={!notificationsSupported}
+              onValueChange={(v) => void onToggleNotifications(v)}
+              trackColor={{ true: c.ok }}
+            />
+          }
+        />
+      </Group>
 
-      <Card>
-        <Title>Importar</Title>
-        <Text style={{ color: colors.muted, fontSize: 14, lineHeight: 20, marginBottom: 12 }}>
-          Pega aquí el contenido de un CSV exportado desde la app. Se añade a lo que ya tienes.
-        </Text>
-        <Field label="Contenido del CSV" value={text} onChangeText={setText} multiline autoCapitalize="none" placeholder="fecha,tipo,marca,variedad,…" />
-        {result && <Text style={{ color: result.ok ? colors.ok : colors.danger, marginBottom: 12, fontSize: 14 }}>{result.text}</Text>}
-        <Button label="Importar" kind="ghost" onPress={doImport} disabled={!text.trim()} />
-      </Card>
+      <Group header="Tus datos" footer="Todo se guarda solo en este dispositivo. Exporta un CSV de vez en cuando para no perderlo si cambias de móvil o borras los datos del navegador.">
+        <Row icon="download" title={`Exportar CSV (${drinks.length})`} onPress={doExport} chevron />
+        <Row icon="upload" title="Importar desde CSV" onPress={() => setImportOpen((o) => !o)} chevron />
+      </Group>
 
-      <Card>
-        <Title>Zona peligrosa</Title>
-        <Button label="Borrar todas las bebidas" kind="danger" onPress={doClear} disabled={drinks.length === 0} />
-      </Card>
+      {importOpen && (
+        <Group header="Pega aquí el CSV exportado">
+          <TextArea value={text} onChangeText={setText} autoCapitalize="none" placeholder="fecha,tipo,marca,referencia,…" />
+          <View style={{ padding: 14, gap: 10 }}>
+            {result ? <Text style={{ color: result.ok ? c.ok : c.danger, fontSize: 14 }}>{result.text}</Text> : null}
+            <Button label="Importar" kind="tinted" disabled={!text.trim()} onPress={doImport} />
+          </View>
+        </Group>
+      )}
 
-      <View style={{ alignItems: 'center', marginTop: 8 }}>
-        <Text style={{ color: colors.muted, fontSize: 12 }}>Cuenta Copas · v1.0</Text>
-      </View>
-    </ScrollView>
+      <Group>
+        <Row icon="trash" title="Borrar todas las bebidas" destructive onPress={drinks.length ? doClear : undefined} />
+      </Group>
+
+      <Text style={{ color: c.textTertiary, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Cuenta Copas · v2.0</Text>
+    </Screen>
   );
 }

@@ -1,9 +1,12 @@
 // Exportar e importar el historial como CSV (sirve de copia de seguridad).
-import { isDrinkType, makeId } from './types';
+import { makeId, migrateType } from './types';
 import type { Drink } from './types';
 import { isValidDate } from './dates';
 
-export const CSV_HEADER = ['fecha', 'tipo', 'marca', 'variedad', 'graduacion', 'valoracion', 'lugar', 'notas'];
+export const CSV_HEADER = [
+  'fecha', 'tipo', 'marca', 'referencia', 'variedad', 'formato', 'ml', 'graduacion',
+  'mezcla', 'region', 'codigo_barras', 'valoracion', 'lugar', 'notas',
+];
 
 function escapeCell(value: string): string {
   return /[",;\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
@@ -12,14 +15,12 @@ function escapeCell(value: string): string {
 export function toCsv(drinks: Drink[]): string {
   const rows = drinks.map((d) =>
     [
-      d.date,
-      d.type,
-      d.brand,
-      d.variety,
+      d.date, d.type, d.brand, d.product ?? '', d.variety, d.format ?? '',
+      d.ml === undefined ? '' : String(d.ml),
       d.abv === undefined ? '' : String(d.abv),
+      d.mixer ?? '', d.region ?? '', d.barcode ?? '',
       d.rating === undefined ? '' : String(d.rating),
-      d.place ?? '',
-      d.notes ?? '',
+      d.place ?? '', d.notes ?? '',
     ]
       .map(escapeCell)
       .join(','),
@@ -69,6 +70,12 @@ export function parseRows(text: string, delimiter: string): string[][] {
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
+const num = (s: string) => {
+  const n = parseFloat(s.replace(',', '.'));
+  return Number.isFinite(n) ? n : undefined;
+};
+
+/** Lee CSV exportados por esta versión y por la anterior (sin referencia, formato ni mezcla). */
 export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
   const text = input.replace(/^﻿/, '');
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
@@ -89,23 +96,30 @@ export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
     const get = (name: string) => (col(name) >= 0 ? (r[col(name)] ?? '').trim() : '');
     const line = i + 2;
     const date = get('fecha');
-    const type = get('tipo').toLowerCase();
+    const type = migrateType(get('tipo').toLowerCase());
     if (!isValidDate(date)) {
       errors.push(`Línea ${line}: fecha no válida (${date || 'vacía'}).`);
       return;
     }
-    if (!isDrinkType(type)) {
-      errors.push(`Línea ${line}: tipo no válido (${type || 'vacío'}).`);
+    if (!type) {
+      errors.push(`Línea ${line}: tipo no válido (${get('tipo') || 'vacío'}).`);
       return;
     }
-    const abv = parseFloat(get('graduacion').replace(',', '.'));
+    const abv = num(get('graduacion'));
+    const ml = num(get('ml'));
     const rating = parseInt(get('valoracion'), 10);
     drinks.push({
       id: makeId(),
       type,
       brand: get('marca'),
       variety: get('variedad'),
-      abv: Number.isFinite(abv) && abv >= 0 && abv <= 100 ? abv : undefined,
+      product: get('referencia') || undefined,
+      format: get('formato') || undefined,
+      ml: ml !== undefined && ml > 0 ? ml : undefined,
+      abv: abv !== undefined && abv >= 0 && abv <= 100 ? abv : undefined,
+      mixer: get('mezcla') || undefined,
+      region: get('region') || undefined,
+      barcode: get('codigo_barras') || undefined,
       rating: Number.isFinite(rating) && rating >= 1 && rating <= 5 ? rating : undefined,
       place: get('lugar') || undefined,
       notes: get('notas') || undefined,

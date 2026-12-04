@@ -2,8 +2,10 @@
 // para poder probarla con `npm test`.
 import { DRINK_TYPES } from './types';
 import type { Drink, DrinkType } from './types';
+import { normalize } from './text';
+import { totalsOf } from './nutrition';
 
-export type Period = 'all' | 'year' | 'month';
+export { normalize };
 
 export interface Count {
   name: string;
@@ -13,36 +15,24 @@ export interface Count {
 
 export interface Stats {
   total: number;
+  activeDays: number;
   uniqueBrands: number;
   avgRating: number | null;
-  avgAbv: number | null;
+  alcohol: { grams: number; ube: number; kcal: number; ml: number };
   byType: { type: DrinkType; count: number }[];
   topBrands: Count[];
   topVarieties: Count[];
   topProducts: Count[];
   topPlaces: Count[];
+  topMixers: Count[];
   bestRated: Count[];
   byMonth: { month: string; count: number }[];
   busiestMonth: { month: string; count: number } | null;
+  busiestDay: { date: string; count: number } | null;
+  /** Bebidas por día de la semana, de lunes (0) a domingo (6). */
+  byWeekday: number[];
   firstDate: string | null;
   lastDate: string | null;
-}
-
-/** Agrupa ignorando mayúsculas, tildes y espacios repetidos. */
-export function normalize(s: string): string {
-  return s
-    .trim()
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/\s+/g, ' ');
-}
-
-export function filterByPeriod(drinks: Drink[], period: Period, now: Date = new Date()): Drink[] {
-  if (period === 'all') return drinks;
-  const y = String(now.getFullYear());
-  const prefix = period === 'year' ? `${y}-` : `${y}-${String(now.getMonth() + 1).padStart(2, '0')}-`;
-  return drinks.filter((d) => d.date.startsWith(prefix));
 }
 
 function average(values: number[]): number | null {
@@ -72,51 +62,61 @@ export function countBy(drinks: Drink[], keyFn: (d: Drink) => string | undefined
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
 }
 
+/** Día de la semana con lunes = 0. */
+export function weekdayIndex(date: string): number {
+  const [y, m, d] = date.split('-').map(Number);
+  return (new Date(y, m - 1, d).getDay() + 6) % 7;
+}
+
 export function computeStats(drinks: Drink[]): Stats {
   const topBrands = countBy(drinks, (d) => d.brand);
 
-  const byType = DRINK_TYPES.map((t) => ({
-    type: t.key,
-    count: drinks.filter((d) => d.type === t.key).length,
-  }))
+  const byType = DRINK_TYPES.map((t) => ({ type: t.key, count: drinks.filter((d) => d.type === t.key).length }))
     .filter((t) => t.count > 0)
     .sort((a, b) => b.count - a.count);
 
   const monthMap = new Map<string, number>();
+  const dayMap = new Map<string, number>();
+  const byWeekday = [0, 0, 0, 0, 0, 0, 0];
   for (const d of drinks) {
     const ym = d.date.slice(0, 7);
     monthMap.set(ym, (monthMap.get(ym) ?? 0) + 1);
+    dayMap.set(d.date, (dayMap.get(d.date) ?? 0) + 1);
+    byWeekday[weekdayIndex(d.date)] += 1;
   }
-  const byMonth = [...monthMap.entries()]
-    .map(([month, count]) => ({ month, count }))
-    .sort((a, b) => a.month.localeCompare(b.month));
-
-  const busiestMonth = byMonth.length
-    ? byMonth.reduce((best, m) => (m.count > best.count ? m : best))
-    : null;
+  const byMonth = [...monthMap.entries()].map(([month, count]) => ({ month, count })).sort((a, b) => a.month.localeCompare(b.month));
+  const busiestMonth = byMonth.length ? byMonth.reduce((best, m) => (m.count > best.count ? m : best)) : null;
+  const days = [...dayMap.entries()].map(([date, count]) => ({ date, count })).sort((a, b) => a.date.localeCompare(b.date));
+  const busiestDay = days.length ? days.reduce((best, d) => (d.count > best.count ? d : best)) : null;
 
   const dates = drinks.map((d) => d.date).sort();
-
   const bestRated = topBrands
     .filter((b) => b.avgRating !== null && b.count >= 2)
     .sort((a, b) => (b.avgRating ?? 0) - (a.avgRating ?? 0) || b.count - a.count)
     .slice(0, 5);
 
+  const t = totalsOf(drinks);
+
   return {
     total: drinks.length,
+    activeDays: dayMap.size,
     uniqueBrands: topBrands.length,
     avgRating: average(drinks.flatMap((d) => (typeof d.rating === 'number' ? [d.rating] : []))),
-    avgAbv: average(drinks.flatMap((d) => (typeof d.abv === 'number' ? [d.abv] : []))),
+    alcohol: { grams: t.grams, ube: t.ube, kcal: t.kcal, ml: t.ml },
     byType,
     topBrands,
     topVarieties: countBy(drinks, (d) => d.variety),
-    topProducts: countBy(drinks, (d) =>
-      d.brand.trim() && d.variety.trim() ? `${d.brand.trim()} · ${d.variety.trim()}` : undefined,
-    ),
+    topProducts: countBy(drinks, (d) => {
+      const second = d.product?.trim() || d.variety.trim();
+      return d.brand.trim() && second ? `${d.brand.trim()} · ${second}` : undefined;
+    }),
     topPlaces: countBy(drinks, (d) => d.place),
+    topMixers: countBy(drinks, (d) => (d.type === 'cubata' ? d.mixer : undefined)),
     bestRated,
     byMonth,
     busiestMonth,
+    busiestDay,
+    byWeekday,
     firstDate: dates[0] ?? null,
     lastDate: dates[dates.length - 1] ?? null,
   };

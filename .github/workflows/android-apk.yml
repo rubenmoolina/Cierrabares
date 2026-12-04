@@ -1,0 +1,80 @@
+# Compila el APK de Android en los servidores de GitHub, sin cuenta de Expo.
+#
+# Cómo usarlo:
+#   · Prueba rápida: pestaña "Actions" > "Android APK" > "Run workflow". Al terminar (unos 10-15 min),
+#     el APK aparece como artefacto descargable dentro de esa ejecución (caduca a los 30 días).
+#   · Versión para repartir: crea una etiqueta, por ejemplo `git tag v2.0.1 && git push --tags`.
+#     El APK se publica en la sección "Releases" del repositorio con un enlace de descarga estable.
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write # necesario para publicar el APK en Releases
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Pruebas y tipos
+        run: |
+          npm run typecheck
+          npm test
+
+      # Android solo deja actualizar una app si el número de versión sube. Usamos el número de ejecución.
+      - name: Subir el número de versión de Android
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+        run: |
+          node -e "
+          const fs = require('fs');
+          const j = JSON.parse(fs.readFileSync('app.json', 'utf8'));
+          j.expo.android = { ...j.expo.android, versionCode: Number(process.env.RUN_NUMBER) };
+          fs.writeFileSync('app.json', JSON.stringify(j, null, 2));
+          "
+
+      - name: Generar el proyecto nativo de Android
+        run: npx expo prebuild --platform android --no-install
+
+      # Sin clave propia, Expo firma con una clave de depuración incluida en su plantilla.
+      # Sirve para instalar y actualizar entre amigos; no sirve para Google Play.
+      - name: Compilar el APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      - name: Nombrar el APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk cuenta-copas-${{ github.ref_name }}-${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cuenta-copas-apk
+          path: cuenta-copas-*.apk
+          retention-days: 30
+
+      - name: Publicar en Releases
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: cuenta-copas-*.apk
+          generate_release_notes: true

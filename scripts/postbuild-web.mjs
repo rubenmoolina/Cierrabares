@@ -11,14 +11,15 @@ if (!existsSync(file)) {
 let html = readFileSync(file, 'utf8');
 
 const head = `
-    <meta name="theme-color" content="#14110F" />
+    <meta name="theme-color" content="#EEF0F6" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#08080D" media="(prefers-color-scheme: dark)" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Cuenta Copas" />
     <link rel="manifest" href="./manifest.json" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <style>html,body{background:#14110F;overscroll-behavior:none}</style>
+    <style>html,body{background:#EEF0F6;overscroll-behavior:none}@media (prefers-color-scheme:dark){html,body{background:#08080D}}</style>
 `;
 
 // viewport-fit=cover permite pintar bajo la zona del notch; los márgenes los gestiona la app con env().

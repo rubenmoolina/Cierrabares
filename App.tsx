@@ -1,48 +1,49 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Platform, Pressable, StatusBar as RNStatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
+import { GlassBackground } from './src/components/Glass';
+import { TabBar } from './src/components/TabBar';
+import type { Tab } from './src/components/TabBar';
+import { Toast } from './src/components/Toast';
+import type { ToastData } from './src/components/Toast';
 import AddScreen from './src/screens/AddScreen';
+import AddSheet from './src/screens/AddSheet';
 import HistoryScreen from './src/screens/HistoryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
-import StatsScreen from './src/screens/StatsScreen';
+import SummaryScreen from './src/screens/SummaryScreen';
+import type { SummaryFocus } from './src/screens/SummaryScreen';
 import { todayStr } from './src/dates';
-import { loadDrinks, saveDrinks } from './src/storage';
-import { colors, MAX_WIDTH } from './src/theme';
-import { makeId } from './src/types';
-import type { Drink } from './src/types';
-
-type Tab = 'add' | 'history' | 'stats' | 'settings';
-
-const TABS: { key: Tab; label: string; icon: string }[] = [
-  { key: 'add', label: 'Añadir', icon: '➕' },
-  { key: 'history', label: 'Historial', icon: '📜' },
-  { key: 'stats', label: 'Estadísticas', icon: '📊' },
-  { key: 'settings', label: 'Ajustes', icon: '⚙️' },
-];
-
-// Márgenes de seguridad (notch / barra de gestos). En la web usamos las variables CSS env().
-const topInset: any = Platform.select<number | string>({
-  ios: 54,
-  android: RNStatusBar.currentHeight ?? 28,
-  default: 'env(safe-area-inset-top, 0px)',
-});
-const bottomInset: any = Platform.select<number | string>({
-  ios: 22,
-  android: 10,
-  default: 'env(safe-area-inset-bottom, 0px)',
-});
+import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
+import { loadDrinks, loadSeen, loadSettings, saveDrinks, saveSeen, saveSettings } from './src/storage';
+import { pendingSummaries } from './src/summaries';
+import type { PendingSummary } from './src/summaries';
+import { MAX_WIDTH, TINTS, useTheme } from './src/theme';
+import { drinkTitle, makeId } from './src/types';
+import type { Drink, DrinkType } from './src/types';
+import { notify } from './src/dialog';
 
 export default function App() {
+  const { c, isDark } = useTheme();
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [tab, setTab] = useState<Tab>('add');
+  const [sheetType, setSheetType] = useState<DrinkType | null>(null);
   const [editing, setEditing] = useState<Drink | null>(null);
+  const [toast, setToast] = useState<ToastData | null>(null);
+  const [seen, setSeen] = useState<string[]>([]);
+  const [notificationsOn, setNotificationsOn] = useState(false);
+  const [focus, setFocus] = useState<SummaryFocus | null>(null);
+  const announced = useRef(false);
+  const toastId = useRef(0);
 
   useEffect(() => {
-    loadDrinks().then((d) => {
+    (async () => {
+      const [d, s, st] = await Promise.all([loadDrinks(), loadSeen(), loadSettings()]);
       setDrinks(d);
+      setSeen(s);
+      setNotificationsOn(st.notifications);
       setLoaded(true);
-    });
+    })();
   }, []);
 
   // Guardamos tras cada cambio, pero nunca antes de haber cargado (evita pisar los datos con una lista vacía).
@@ -50,81 +51,130 @@ export default function App() {
     if (loaded) void saveDrinks(drinks);
   }, [drinks, loaded]);
 
-  const saveDrink = useCallback(
-    (drink: Drink) => {
-      setDrinks((prev) => {
-        const exists = prev.some((d) => d.id === drink.id);
-        return exists ? prev.map((d) => (d.id === drink.id ? drink : d)) : [...prev, drink];
+  const showToast = useCallback((t: Omit<ToastData, 'id'>) => {
+    toastId.current += 1;
+    setToast({ ...t, id: toastId.current });
+  }, []);
+
+  const pending: PendingSummary[] = loaded ? pendingSummaries(drinks, new Date(), seen) : [];
+
+  const markSeen = useCallback((key: string) => {
+    setSeen((prev) => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key];
+      void saveSeen(next);
+      return next;
+    });
+  }, []);
+
+  const openSummary = useCallback((p: PendingSummary) => {
+    setFocus({ kind: p.kind, anchor: p.anchor, nonce: Date.now() });
+    setTab('summary');
+  }, []);
+
+  // Al abrir la app, un aviso por el resumen más importante que aún no has visto.
+  useEffect(() => {
+    if (!loaded || announced.current || pending.length === 0) return;
+    announced.current = true;
+    const p = pending[0];
+    showToast({ title: p.title, text: p.text, icon: p.kind === 'year' ? 'sparkle' : 'chart', color: c.accent, sticky: true, onPress: () => openSummary(p) });
+  }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const addDrink = useCallback(
+    (d: Drink) => {
+      setDrinks((prev) => [...prev, d]);
+      showToast({
+        title: 'Añadida',
+        text: drinkTitle(d),
+        icon: d.type,
+        color: TINTS[d.type].main,
+        actionLabel: 'Deshacer',
+        onAction: () => setDrinks((prev) => prev.filter((x) => x.id !== d.id)),
       });
-      if (editing) {
-        setEditing(null);
-        setTab('history');
-      }
     },
-    [editing],
+    [showToast],
   );
 
-  const repeatDrink = useCallback((d: Drink) => {
-    setDrinks((prev) => [...prev, { ...d, id: makeId(), date: todayStr(), createdAt: Date.now() }]);
+  const saveFromSheet = useCallback(
+    (d: Drink) => {
+      if (editing) {
+        setDrinks((prev) => prev.map((x) => (x.id === d.id ? d : x)));
+        showToast({ title: 'Guardado', text: drinkTitle(d), icon: d.type, color: TINTS[d.type].main });
+      } else {
+        addDrink(d);
+      }
+      setSheetType(null);
+      setEditing(null);
+    },
+    [editing, addDrink, showToast],
+  );
+
+  const repeat = useCallback(
+    (d: Drink) => addDrink({ ...d, id: makeId(), date: todayStr(), createdAt: Date.now() }),
+    [addDrink],
+  );
+
+  const remove = useCallback(
+    (d: Drink) => {
+      setDrinks((prev) => prev.filter((x) => x.id !== d.id));
+      showToast({ title: 'Borrada', text: drinkTitle(d), icon: 'trash', color: c.danger, actionLabel: 'Deshacer', onAction: () => setDrinks((prev) => [...prev, d]) });
+    },
+    [showToast, c.danger],
+  );
+
+  const closeSheet = useCallback(() => {
+    setSheetType(null);
+    setEditing(null);
   }, []);
 
-  const deleteDrink = useCallback((id: string) => {
-    setDrinks((prev) => prev.filter((d) => d.id !== id));
-  }, []);
+  const toggleNotifications = useCallback(
+    async (on: boolean) => {
+      if (on) {
+        const r = await enableSummaryNotifications();
+        if (r !== 'ok') {
+          notify('No se han activado', r === 'denied' ? 'Permite las notificaciones de Cuenta Copas en los ajustes del móvil.' : 'Los avisos del móvil no están disponibles en la web.');
+          return false;
+        }
+      } else {
+        await disableSummaryNotifications();
+      }
+      setNotificationsOn(on);
+      void saveSettings({ notifications: on });
+      return true;
+    },
+    [],
+  );
 
-  const startEdit = useCallback((d: Drink) => {
-    setEditing(d);
-    setTab('add');
-  }, []);
-
-  const goTo = (t: Tab) => {
-    if (t !== 'add') setEditing(null);
-    setTab(t);
-  };
+  const accent = sheetType ? TINTS[sheetType].main : c.accent;
 
   return (
-    <View style={[styles.root, { paddingTop: topInset }]}>
-      <StatusBar style="light" />
-      <View style={styles.column}>
-        <View style={{ flex: 1 }}>
+    <View style={{ flex: 1 }}>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <GlassBackground tint={sheetType} />
+
+      <View style={{ flex: 1, alignItems: 'center' }}>
+        <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH }}>
           {!loaded ? null : tab === 'add' ? (
-            <AddScreen drinks={drinks} editing={editing} onSave={saveDrink} onCancelEdit={() => { setEditing(null); setTab('history'); }} />
+            <AddScreen drinks={drinks} onPick={(t) => { setEditing(null); setSheetType(t); }} onRepeat={repeat} />
           ) : tab === 'history' ? (
-            <HistoryScreen drinks={drinks} onEdit={startEdit} onRepeat={repeatDrink} onDelete={deleteDrink} />
-          ) : tab === 'stats' ? (
-            <StatsScreen drinks={drinks} />
+            <HistoryScreen drinks={drinks} onEdit={(d) => { setEditing(d); setSheetType(d.type); }} onRepeat={repeat} onDelete={remove} />
+          ) : tab === 'summary' ? (
+            <SummaryScreen drinks={drinks} focus={focus} onViewed={markSeen} />
           ) : (
             <SettingsScreen
               drinks={drinks}
+              notificationsOn={notificationsOn}
+              onToggleNotifications={toggleNotifications}
               onImport={(imported) => setDrinks((prev) => [...prev, ...imported])}
               onClear={() => setDrinks([])}
             />
           )}
         </View>
-
-        <View style={[styles.tabBar, { paddingBottom: bottomInset }]}>
-          {TABS.map((t) => (
-            <Pressable key={t.key} style={styles.tab} onPress={() => goTo(t.key)} accessibilityRole="tab">
-              <Text style={{ fontSize: 20, opacity: tab === t.key ? 1 : 0.5 }}>{t.icon}</Text>
-              <Text style={[styles.tabLabel, tab === t.key && { color: colors.accent, fontWeight: '700' }]}>{t.label}</Text>
-            </Pressable>
-          ))}
-        </View>
       </View>
+
+      <TabBar tab={tab} onChange={setTab} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} />
+      <AddSheet type={sheetType} editing={editing} onClose={closeSheet} onSave={saveFromSheet} />
+      <Toast toast={toast} onDismiss={(id) => setToast((cur) => (cur?.id === id ? null : cur))} />
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.bg, alignItems: 'center' },
-  column: { flex: 1, width: '100%', maxWidth: MAX_WIDTH },
-  tabBar: {
-    flexDirection: 'row',
-    borderTopWidth: 1,
-    borderTopColor: colors.border,
-    backgroundColor: colors.card,
-    paddingTop: 8,
-  },
-  tab: { flex: 1, alignItems: 'center', paddingVertical: 4 },
-  tabLabel: { color: colors.muted, fontSize: 11, marginTop: 2 },
-});

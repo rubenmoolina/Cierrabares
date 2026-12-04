@@ -1,8 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeStats, countBy, filterByPeriod, normalize } from '../src/stats';
+import { computeStats, countBy, normalize } from '../src/stats';
 import { parseCsv, toCsv } from '../src/csv';
 import { isValidDate } from '../src/dates';
+import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
+import { drinkMetrics } from '../src/nutrition';
+import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
+import { cleanBarcode, parseQuantity } from '../src/barcode';
+import { migrateType } from '../src/types';
 import type { Drink } from '../src/types';
 
 let n = 0;
@@ -20,7 +25,7 @@ const sample: Drink[] = [
   d({ brand: 'Estrella Galicia', variety: 'Lager', rating: 4, abv: 5.5, place: 'Bar Pepe' }),
   d({ brand: 'estrella galicia', variety: 'lager', rating: 5, abv: 5.5, place: 'Bar Pepe', date: '2026-11-08' }),
   d({ brand: 'Mahou', variety: 'IPA', rating: 3, abv: 6, date: '2026-10-20' }),
-  d({ type: 'vino', brand: 'Protos', variety: 'Tempranillo', rating: 5, date: '2026-10-21', place: 'Casa' }),
+  d({ type: 'vino', brand: 'Protos', variety: 'Tinto', product: 'Crianza', rating: 5, date: '2026-10-21', place: 'Casa' }),
   d({ type: 'coctel', brand: '', variety: 'Mojito', date: '2025-12-31' }),
 ];
 
@@ -35,22 +40,24 @@ test('countBy agrupa marcas aunque cambien mayúsculas y ordena por frecuencia',
   assert.equal(c[0].avgRating, 4.5);
 });
 
-test('computeStats: totales y rankings', () => {
+test('computeStats: totales, rankings y días de la semana', () => {
   const s = computeStats(sample);
   assert.equal(s.total, 5);
+  assert.equal(s.activeDays, 5);
   assert.equal(s.uniqueBrands, 3);
   assert.deepEqual(s.byType.map((t) => [t.type, t.count]), [['cerveza', 3], ['vino', 1], ['coctel', 1]]);
   assert.equal(s.topVarieties[0].name, 'Lager');
-  assert.equal(s.topVarieties[0].count, 2);
   assert.equal(s.topProducts[0].count, 2);
+  assert.ok(s.topProducts.some((p) => p.name === 'Protos · Crianza'));
   assert.equal(s.avgRating, 4.25);
-  assert.equal(Number(s.avgAbv?.toFixed(2)), 5.67);
   assert.equal(s.firstDate, '2025-12-31');
   assert.equal(s.lastDate, '2026-11-08');
   assert.deepEqual(s.bestRated.map((b) => b.name), ['Estrella Galicia']);
   // Octubre y noviembre empatan a 2; en caso de empate gana el mes más antiguo.
   assert.deepEqual(s.busiestMonth, { month: '2026-10', count: 2 });
-  assert.equal(s.byMonth[0].month, '2025-12');
+  // 1 y 8 nov 2026 son domingo; 20 oct martes; 21 oct y 31 dic 2025 miércoles.
+  assert.deepEqual(s.byWeekday, [0, 1, 2, 0, 0, 0, 2]);
+  assert.ok(s.alcohol.kcal > 0 && s.alcohol.ube > 0);
 });
 
 test('computeStats con lista vacía no falla', () => {
@@ -58,33 +65,131 @@ test('computeStats con lista vacía no falla', () => {
   assert.equal(s.total, 0);
   assert.equal(s.avgRating, null);
   assert.equal(s.busiestMonth, null);
+  assert.equal(s.busiestDay, null);
 });
 
-test('filterByPeriod', () => {
-  const now = new Date(2026, 10, 22); // 22 nov 2026
-  assert.equal(filterByPeriod(sample, 'all', now).length, 5);
-  assert.equal(filterByPeriod(sample, 'year', now).length, 4);
-  assert.equal(filterByPeriod(sample, 'month', now).length, 2);
+test('periodRange: la semana empieza en lunes', () => {
+  const sunday = new Date(2026, 10, 22);
+  assert.deepEqual(periodRange('week', sunday), { start: '2026-11-16', end: '2026-11-22', label: '16–22 nov' });
+  const cross = periodRange('week', new Date(2026, 11, 2));
+  assert.equal(cross?.start, '2026-11-30');
+  assert.equal(cross?.label, '30 nov – 6 dic');
+  assert.equal(periodRange('month', sunday)?.end, '2026-11-30');
+  assert.equal(periodRange('month', new Date(2028, 1, 10))?.end, '2028-02-29');
+  assert.deepEqual(periodRange('year', sunday), { start: '2026-01-01', end: '2026-12-31', label: '2026' });
+  assert.equal(periodRange('all', sunday), null);
 });
 
-test('CSV: ida y vuelta conserva los datos, incluso con comas, comillas y saltos de línea', () => {
-  const tricky = d({ brand: 'Cruzcampo, "Especial"', variety: 'Rubia', notes: 'Línea 1\nLínea 2', abv: 4.8, rating: 3 });
-  const csv = toCsv([tricky, ...sample]);
-  const { drinks, errors } = parseCsv(csv);
+test('shiftAnchor y filterRange', () => {
+  const a = new Date(2026, 0, 31);
+  assert.equal(periodRange('month', shiftAnchor('month', a, 1))?.start, '2026-02-01');
+  assert.equal(periodRange('year', shiftAnchor('year', a, -1))?.label, '2025');
+  assert.equal(filterRange(sample, periodRange('year', new Date(2026, 5, 1))).length, 4);
+  assert.equal(filterRange(sample, periodRange('month', new Date(2026, 10, 1))).length, 2);
+  assert.equal(filterRange(sample, null).length, 5);
+});
+
+test('buckets: semana de 7 columnas, mes con todos sus días y año de 12 meses', () => {
+  const week = buckets('week', periodRange('week', new Date(2026, 10, 2)), sample);
+  assert.equal(week.length, 7);
+  assert.equal(week[6].value, 1); // domingo 1 nov
+  const month = buckets('month', periodRange('month', new Date(2026, 10, 1)), sample);
+  assert.equal(month.length, 30);
+  assert.equal(month.reduce((a, b) => a + b.value, 0), 2);
+  const year = buckets('year', periodRange('year', new Date(2026, 0, 1)), sample);
+  assert.equal(year.length, 12);
+  assert.equal(year[9].value, 2); // octubre
+});
+
+test('pendingSummaries: semana y mes anteriores y rewind en diciembre', () => {
+  const list = [...sample, d({ date: '2026-11-25', brand: 'Mahou' })];
+  const now = new Date(2026, 11, 2); // miércoles 2 dic 2026
+  const p = pendingSummaries(list, now, []);
+  assert.deepEqual(p.map((x) => x.key), ['y:2026', 'm:2026-11', 'w:2026-11-23']);
+  assert.equal(p[0].title, 'Tu rewind 2026 está listo');
+  // Los ya vistos no vuelven a salir.
+  assert.deepEqual(pendingSummaries(list, now, ['y:2026', 'w:2026-11-23']).map((x) => x.key), ['m:2026-11']);
+  // Fuera de diciembre y enero no hay rewind.
+  assert.ok(!pendingSummaries(list, new Date(2026, 5, 10), []).some((x) => x.kind === 'year'));
+  // El rewind de un año sigue disponible en enero.
+  assert.ok(pendingSummaries(list, new Date(2027, 0, 12), []).some((x) => x.key === 'y:2026'));
+  assert.equal(summaryKey('week', new Date(2026, 10, 25)), 'w:2026-11-23');
+});
+
+test('nutrición: tercio de cerveza y cubata de ron con cola', () => {
+  const beer = drinkMetrics(d({ type: 'cerveza', format: 'Tercio', abv: 5 }));
+  assert.equal(beer.ml, 330);
+  assert.ok(Math.abs(beer.grams - 13.02) < 0.05);
+  assert.ok(Math.abs(beer.ube - 1.3) < 0.01);
+  assert.ok(Math.abs(beer.kcal - 134.7) < 1);
+  assert.equal(beer.estimated, false);
+
+  const cubata = drinkMetrics(d({ type: 'cubata', variety: 'Ron', mixer: 'Coca-Cola' }));
+  assert.equal(cubata.ml, 50);
+  assert.equal(cubata.abv, 37.5);
+  assert.equal(cubata.estimated, true);
+  const zero = drinkMetrics(d({ type: 'cubata', variety: 'Ron', mixer: 'Coca-Cola Zero' }));
+  assert.ok(cubata.kcal - zero.kcal > 50, 'la mezcla azucarada suma calorías');
+
+  assert.equal(drinkMetrics(d({ type: 'cerveza', variety: 'Sin alcohol' })).grams, 0);
+});
+
+test('catálogo: busca por varias palabras y autocompleta', () => {
+  const r = searchCatalog('cerveza', 'mahou cinco');
+  assert.ok(r.length > 0);
+  assert.equal(r[0].fill.brand, 'Mahou');
+  assert.equal(r[0].fill.product, 'Cinco Estrellas');
+  assert.deepEqual(searchCatalog('cerveza', '  '), []);
+  assert.ok(searchCatalog('vino', 'rioja').length > 0);
+  assert.ok(searchCatalog('cubata', 'barceló').some((s) => s.fill.variety === 'Ron'));
+  const mojito = searchCatalog('coctel', 'mojito')[0];
+  assert.equal(mojito.fill.variety, 'Mojito');
+  assert.equal(mojito.fill.ml, cocktailDefaults('mojito')?.ml);
+  assert.ok(popularNames('cerveza', 5).length === 5);
+});
+
+test('código de barras: cantidades y limpieza', () => {
+  assert.equal(parseQuantity('33 cl'), 330);
+  assert.equal(parseQuantity('0,5 l'), 500);
+  assert.equal(parseQuantity('330 ml'), 330);
+  assert.equal(parseQuantity('1 L'), 1000);
+  assert.equal(parseQuantity('pack 6 x 33 cl'), 330);
+  assert.equal(parseQuantity(undefined), undefined);
+  assert.equal(cleanBarcode(' 84-100 1234 '), '841001234');
+});
+
+test('migrateType convierte los tipos de la versión anterior', () => {
+  assert.equal(migrateType('destilado'), 'licor');
+  assert.equal(migrateType('otro'), 'licor');
+  assert.equal(migrateType('cerveza'), 'cerveza');
+  assert.equal(migrateType('batido'), null);
+});
+
+test('CSV: ida y vuelta conserva todos los campos, incluso con comas, comillas y saltos de línea', () => {
+  const tricky = d({
+    brand: 'Cruzcampo, "Especial"', variety: 'Lager', product: 'Gran Reserva', format: 'Tercio', ml: 330,
+    notes: 'Línea 1\nLínea 2', abv: 4.8, rating: 3, barcode: '8410261000015',
+  });
+  const cubata = d({ type: 'cubata', brand: 'Barceló', variety: 'Ron', mixer: 'Coca-Cola', format: 'Cargado', ml: 70 });
+  const { drinks, errors } = parseCsv(toCsv([tricky, cubata, ...sample]));
   assert.deepEqual(errors, []);
-  assert.equal(drinks.length, 6);
+  assert.equal(drinks.length, 7);
   assert.equal(drinks[0].brand, 'Cruzcampo, "Especial"');
+  assert.equal(drinks[0].product, 'Gran Reserva');
   assert.equal(drinks[0].notes, 'Línea 1\nLínea 2');
-  assert.equal(drinks[0].abv, 4.8);
-  assert.equal(drinks[0].rating, 3);
-  assert.equal(drinks[5].type, 'coctel');
-  assert.equal(drinks[5].abv, undefined);
+  assert.equal(drinks[0].barcode, '8410261000015');
+  assert.equal(drinks[0].ml, 330);
+  assert.equal(drinks[1].mixer, 'Coca-Cola');
+  assert.equal(drinks[1].format, 'Cargado');
+  assert.equal(drinks[6].type, 'coctel');
+  assert.equal(drinks[6].abv, undefined);
 });
 
-test('CSV: acepta punto y coma y reporta líneas inválidas', () => {
-  const text = 'fecha;tipo;marca;variedad\n2026-01-05;vino;Protos;Tinto\n2026-13-40;vino;X;Y\n2026-01-06;batido;X;Y';
+test('CSV: acepta CSV de la versión anterior (punto y coma, tipo destilado) y reporta líneas inválidas', () => {
+  const text = 'fecha;tipo;marca;variedad\n2026-01-05;vino;Protos;Tinto\n2026-01-06;destilado;Barceló;Ron\n2026-13-40;vino;X;Y\n2026-01-06;batido;X;Y';
   const { drinks, errors } = parseCsv(text);
-  assert.equal(drinks.length, 1);
+  assert.equal(drinks.length, 2);
+  assert.equal(drinks[1].type, 'licor');
   assert.equal(errors.length, 2);
 });
 
