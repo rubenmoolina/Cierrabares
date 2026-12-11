@@ -1,6 +1,6 @@
 // Modelo de datos de la app. Todo el proyecto gira alrededor de `Drink`.
 
-export type DrinkType = 'cerveza' | 'vino' | 'chupito' | 'cubata' | 'coctel' | 'licor';
+export type DrinkType = 'cerveza' | 'vino' | 'chupito' | 'cubata' | 'coctel' | 'licor' | 'sidra' | 'otros';
 
 export interface Drink {
   id: string;
@@ -32,14 +32,20 @@ export interface Drink {
   createdAt: number;
 }
 
+/** Todas las categorías. Las dos últimas no tienen tarjeta en «Añadir»: se llega a ellas al escanear o cambiando la categoría en la ficha. */
 export const DRINK_TYPES: { key: DrinkType; label: string; hint: string }[] = [
-  { key: 'cerveza', label: 'Cerveza', hint: 'Caña, tercio, pinta' },
+  { key: 'cerveza', label: 'Cerveza', hint: 'Elige tu formato' },
   { key: 'vino', label: 'Vino', hint: 'Copa o botella' },
-  { key: 'chupito', label: 'Chupito', hint: 'Un trago corto' },
+  { key: 'chupito', label: 'Chupito', hint: '¿Otro, en serio?' },
   { key: 'cubata', label: 'Cubata', hint: 'Licor con mezcla' },
-  { key: 'coctel', label: 'Cóctel', hint: 'Combinados de bar' },
+  { key: 'coctel', label: 'Cóctel', hint: 'Con nombre propio' },
   { key: 'licor', label: 'Licor', hint: 'Solo o con hielo' },
+  { key: 'sidra', label: 'Sidra', hint: 'Culín o botella' },
+  { key: 'otros', label: 'Otros', hint: 'Lo que no encaja' },
 ];
+
+/** Las seis tarjetas de la pantalla «Añadir». */
+export const ADD_TYPES = DRINK_TYPES.slice(0, 6);
 
 export function typeInfo(key: DrinkType) {
   return DRINK_TYPES.find((t) => t.key === key) ?? DRINK_TYPES[0];
@@ -55,6 +61,12 @@ export function migrateType(value: unknown): DrinkType | null {
   if (value === 'destilado' || value === 'otro') return 'licor';
   if (value === 'cóctel') return 'coctel';
   return null;
+}
+
+/** Datos guardados con la categoría antigua: la sidra era una variedad de vino y ahora es una categoría. */
+export function upgradeType(type: DrinkType, variety: string): { type: DrinkType; variety: string } {
+  if (type === 'vino' && variety.trim().toLowerCase() === 'sidra') return { type: 'sidra', variety: '' };
+  return { type, variety };
 }
 
 export interface FormatOption {
@@ -92,6 +104,16 @@ export const FORMATS: Record<DrinkType, FormatOption[]> = {
     { label: 'Copa', ml: 60 },
     { label: 'Botella', ml: 700 },
   ],
+  sidra: [
+    { label: 'Culín', ml: 100 },
+    { label: 'Vaso', ml: 200 },
+    { label: 'Botella', ml: 700 },
+  ],
+  otros: [
+    { label: 'Pequeño', ml: 100 },
+    { label: 'Normal', ml: 200 },
+    { label: 'Grande', ml: 330 },
+  ],
 };
 
 const CATEGORIES = ['Ron', 'Ginebra', 'Whisky', 'Vodka', 'Tequila', 'Brandy', 'Licor', 'Crema', 'Pacharán', 'Anís', 'Orujo', 'Vermut'];
@@ -99,11 +121,13 @@ const CATEGORIES = ['Ron', 'Ginebra', 'Whisky', 'Vodka', 'Tequila', 'Brandy', 'L
 /** Opciones rápidas del campo "variedad" según el tipo. */
 export const VARIETY_CHIPS: Record<DrinkType, string[]> = {
   cerveza: ['Lager', 'Pilsner', 'IPA', 'Trigo', 'Stout', 'Tostada', 'Radler', 'Sin alcohol'],
-  vino: ['Tinto', 'Blanco', 'Rosado', 'Espumoso', 'Cava', 'Dulce', 'Generoso', 'Sidra'],
+  vino: ['Tinto', 'Blanco', 'Rosado', 'Espumoso', 'Cava', 'Dulce', 'Generoso'],
   chupito: CATEGORIES,
   cubata: CATEGORIES.slice(0, 7),
   coctel: [],
   licor: CATEGORIES,
+  sidra: ['Natural', 'Nueva expresión', 'Espumosa', 'Sin alcohol'],
+  otros: [],
 };
 
 export function drinkTitle(d: Drink): string {

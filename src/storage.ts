@@ -1,7 +1,7 @@
 // Persistencia local. En el móvil usa almacenamiento nativo; en la web, el del navegador.
 // No hay servidor ni cuentas: los datos viven en cada dispositivo.
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { migrateType } from './types';
+import { migrateType, upgradeType } from './types';
 import type { Drink } from './types';
 import { isValidDate } from './dates';
 
@@ -38,7 +38,8 @@ export async function loadDrinks(): Promise<Drink[]> {
     if (typeof d !== 'object' || d === null || typeof d.id !== 'string' || typeof d.date !== 'string' || !isValidDate(d.date)) continue;
     const type = migrateType(d.type); // convierte los tipos de la versión anterior
     if (!type) continue;
-    out.push({ ...d, type, brand: typeof d.brand === 'string' ? d.brand : '', variety: typeof d.variety === 'string' ? d.variety : '' });
+    const up = upgradeType(type, typeof d.variety === 'string' ? d.variety : '');
+    out.push({ ...d, type: up.type, brand: typeof d.brand === 'string' ? d.brand : '', variety: up.variety });
   }
   return out;
 }

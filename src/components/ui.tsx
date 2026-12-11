@@ -5,6 +5,7 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { padBottom, padTop, roundedFont, useTheme } from '../theme';
 import { tap } from '../haptics';
+import { Rise, flatten } from './Rise';
 
 /** Pantalla con título grande al estilo iOS. */
 export function Screen({
@@ -29,7 +30,11 @@ export function Screen({
         </Text>
         {right}
       </View>
-      {children}
+      {flatten(children).map((child, i) => (
+        <Rise key={(child as any)?.key ?? i} index={i + 1}>
+          {child}
+        </Rise>
+      ))}
     </ScrollView>
   );
 }

@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
+import type { ShareData } from '../components/Share';
 import { Icon } from '../components/Icon';
 import { BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
@@ -35,10 +36,13 @@ export default function SummaryScreen({
   drinks,
   focus,
   onViewed,
+  onShare,
 }: {
   drinks: Drink[];
   focus: SummaryFocus | null;
   onViewed: (key: string) => void;
+  /** Abre la hoja de compartir (la gestiona la app para que quede por encima de la barra). */
+  onShare: (data: ShareData | null) => void;
 }) {
   const { c } = useTheme();
   const [kind, setKind] = useState<PeriodKind>('week');
@@ -66,7 +70,7 @@ export default function SummaryScreen({
   const topType = stats.byType[0]?.type;
   const color = topType ? TINTS[topType].main : c.accent;
   const isCurrent = range ? range.end >= todayStr() : true;
-  const title = kind === 'year' ? `Rewind ${range?.label}` : kind === 'all' ? 'Todo el historial' : range!.label;
+  const title = kind === 'year' ? `Recap ${range?.label}` : kind === 'all' ? 'Todo el historial' : range!.label;
 
   const highlights: { icon: string; title: string; sub: string }[] = [];
   if (stats.total > 0) {
@@ -77,13 +81,46 @@ export default function SummaryScreen({
     if ((kind === 'year' || kind === 'all') && stats.busiestMonth) highlights.push({ icon: 'chart', title: `Mes más movido: ${monthLabel(stats.busiestMonth.month)}`, sub: `${stats.busiestMonth.count} bebidas` });
   }
 
+  const starItem = stats.topProducts[0] ?? stats.topBrands[0];
+  const shareData: ShareData | null =
+    stats.total === 0
+      ? null
+      : {
+          noun: kind === 'week' ? 'semana' : kind === 'month' ? 'mes' : kind === 'year' ? 'año' : 'historial',
+          period: kind === 'all' ? 'Desde que empezaste' : kind === 'year' ? `Recap ${range?.label}` : range!.label,
+          total: stats.total,
+          ube: stats.alcohol.ube,
+          kcal: stats.alcohol.kcal,
+          top: (stats.topProducts.length >= 3 ? stats.topProducts : stats.topBrands).slice(0, 3).map((x) => ({ name: x.name, count: x.count, type: x.type })),
+          star: starItem ? { name: starItem.name, count: starItem.count, type: starItem.type } : undefined,
+          busiest: stats.busiestDay && stats.busiestDay.count > 1 ? { label: dayLabel(stats.busiestDay.date), count: stats.busiestDay.count } : undefined,
+          byType: stats.byType.map((x) => ({ type: x.type, count: x.count })),
+        };
+
   const step = (delta: number) => {
     tap();
     setAnchor((a) => shiftAnchor(kind, a, delta));
   };
 
   return (
-    <Screen title="Resumen">
+    <Screen
+      title="Resumen"
+      right={
+        stats.total > 0 ? (
+          <Pressable
+            onPress={() => {
+              tap();
+              onShare(shareData);
+            }}
+            accessibilityRole="button"
+            accessibilityLabel="Compartir resumen"
+            style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.9 : 1 }] })}
+          >
+            <Icon name="share" size={21} color={c.text} />
+          </Pressable>
+        ) : undefined
+      }
+    >
       <Segmented options={KINDS} value={kind} onChange={(k) => { setKind(k as PeriodKind); setAnchor(new Date()); }} />
 
       {kind !== 'all' && (

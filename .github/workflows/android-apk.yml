@@ -64,17 +64,17 @@ jobs:
         run: ./gradlew assembleRelease --no-daemon
 
       - name: Nombrar el APK
-        run: cp android/app/build/outputs/apk/release/app-release.apk cuenta-copas-${{ github.ref_name }}-${{ github.run_number }}.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk cierrabares-${{ github.ref_name }}-${{ github.run_number }}.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: cuenta-copas-apk
-          path: cuenta-copas-*.apk
+          name: cierrabares-apk
+          path: cierrabares-*.apk
           retention-days: 30
 
       - name: Publicar en Releases
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: cuenta-copas-*.apk
+          files: cierrabares-*.apk
           generate_release_notes: true

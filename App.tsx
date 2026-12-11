@@ -1,23 +1,28 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { View } from 'react-native';
+import { Animated, Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GlassBackground } from './src/components/Glass';
-import { TabBar } from './src/components/TabBar';
-import type { Tab } from './src/components/TabBar';
+import { Pager } from './src/components/Pager';
+import { Scanner } from './src/components/Scanner';
+import { ShareSheet, StoryViewer } from './src/components/Share';
+import type { ShareData } from './src/components/Share';
+import { TABS, TabBar } from './src/components/TabBar';
 import { Toast } from './src/components/Toast';
 import type { ToastData } from './src/components/Toast';
 import AddScreen from './src/screens/AddScreen';
 import AddSheet from './src/screens/AddSheet';
+import type { Prefill } from './src/screens/AddSheet';
 import HistoryScreen from './src/screens/HistoryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import SummaryScreen from './src/screens/SummaryScreen';
 import type { SummaryFocus } from './src/screens/SummaryScreen';
+import { lookupBarcode } from './src/barcode';
 import { todayStr } from './src/dates';
 import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
 import { loadDrinks, loadSeen, loadSettings, saveDrinks, saveSeen, saveSettings } from './src/storage';
 import { pendingSummaries } from './src/summaries';
 import type { PendingSummary } from './src/summaries';
-import { MAX_WIDTH, TINTS, useTheme } from './src/theme';
+import { TINTS, MAX_WIDTH, useTheme } from './src/theme';
 import { drinkTitle, makeId } from './src/types';
 import type { Drink, DrinkType } from './src/types';
 import { notify } from './src/dialog';
@@ -26,9 +31,24 @@ export default function App() {
   const { c, isDark } = useTheme();
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loaded, setLoaded] = useState(false);
-  const [tab, setTab] = useState<Tab>('add');
-  const [sheetType, setSheetType] = useState<DrinkType | null>(null);
+  const [tabIndex, setTabIndex] = useState(0);
+  const tab = TABS[tabIndex].key;
+  const [sheet, setSheet] = useState<{ type: DrinkType; prefill?: Prefill } | null>(null);
+  const sheetType = sheet?.type ?? null;
+  const [scanOpen, setScanOpen] = useState(false);
+  const [share, setShare] = useState<{ data: ShareData | null; open: boolean; story: boolean }>({ data: null, open: false, story: false });
   const [editing, setEditing] = useState<Drink | null>(null);
+  // Posición continua del pager (0 = Añadir … 3 = Ajustes). La comparten la barra y las páginas.
+  const pos = useRef(new Animated.Value(0)).current;
+  const native = Platform.OS !== 'web';
+  const goTo = useCallback(
+    (i: number, velocity = 0) => {
+      setTabIndex(i);
+      Animated.spring(pos, { toValue: i, velocity, stiffness: 190, damping: 23, mass: 1, useNativeDriver: native }).start();
+    },
+    [pos, native],
+  );
+  const stopPager = useCallback(() => pos.stopAnimation(), [pos]);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
   const [notificationsOn, setNotificationsOn] = useState(false);
@@ -69,8 +89,8 @@ export default function App() {
 
   const openSummary = useCallback((p: PendingSummary) => {
     setFocus({ kind: p.kind, anchor: p.anchor, nonce: Date.now() });
-    setTab('summary');
-  }, []);
+    goTo(2);
+  }, [goTo]);
 
   // Al abrir la app, un aviso por el resumen más importante que aún no has visto.
   useEffect(() => {
@@ -103,7 +123,7 @@ export default function App() {
       } else {
         addDrink(d);
       }
-      setSheetType(null);
+      setSheet(null);
       setEditing(null);
     },
     [editing, addDrink, showToast],
@@ -123,7 +143,7 @@ export default function App() {
   );
 
   const closeSheet = useCallback(() => {
-    setSheetType(null);
+    setSheet(null);
     setEditing(null);
   }, []);
 
@@ -132,7 +152,7 @@ export default function App() {
       if (on) {
         const r = await enableSummaryNotifications();
         if (r !== 'ok') {
-          notify('No se han activado', r === 'denied' ? 'Permite las notificaciones de Cuenta Copas en los ajustes del móvil.' : 'Los avisos del móvil no están disponibles en la web.');
+          notify('No se han activado', r === 'denied' ? 'Permite las notificaciones de Cierrabares en los ajustes del móvil.' : 'Los avisos del móvil no están disponibles en la web.');
           return false;
         }
       } else {
@@ -147,6 +167,42 @@ export default function App() {
 
   const accent = sheetType ? TINTS[sheetType].main : c.accent;
 
+  // Escáner del acceso directo: lee el código, lo busca y abre la ficha ya clasificada.
+  const onScanned = useCallback(
+    async (raw: string) => {
+      setScanOpen(false);
+      const code = raw.replace(/\D/g, '');
+      showToast({ title: 'Buscando el código…', text: code, icon: 'scan', color: c.accent });
+      const r = await lookupBarcode(code);
+      setEditing(null);
+      if (r.status === 'found') {
+        setSheet({ type: r.type, prefill: { brand: r.brand, product: r.product, variety: r.variety, abv: r.abv, ml: r.ml, barcode: code, note: 'Detectado por el código de barras. Revisa los datos antes de añadir.' } });
+      } else {
+        setSheet({
+          type: 'otros',
+          prefill: { barcode: code, note: r.status === 'not-found' ? 'No tengo ese código. Elige la categoría y rellena la ficha a mano; el código se guarda igualmente.' : 'No he podido consultar internet. Elige la categoría y rellena la ficha a mano.' },
+        });
+      }
+    },
+    [showToast, c.accent],
+  );
+
+  const pages = !loaded
+    ? []
+    : [
+        <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeat} onScan={() => setScanOpen(true)} />,
+        <HistoryScreen key="history" drinks={drinks} onEdit={(d) => { setEditing(d); setSheet({ type: d.type }); }} onRepeat={repeat} onDelete={remove} />,
+        <SummaryScreen key="summary" drinks={drinks} focus={focus} onViewed={markSeen} onShare={(data) => setShare({ data, open: true, story: false })} />,
+        <SettingsScreen
+          key="settings"
+          drinks={drinks}
+          notificationsOn={notificationsOn}
+          onToggleNotifications={toggleNotifications}
+          onImport={(imported) => setDrinks((prev) => [...prev, ...imported])}
+          onClear={() => setDrinks([])}
+        />,
+      ];
+
   return (
     <View style={{ flex: 1 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
@@ -154,26 +210,27 @@ export default function App() {
 
       <View style={{ flex: 1, alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH }}>
-          {!loaded ? null : tab === 'add' ? (
-            <AddScreen drinks={drinks} onPick={(t) => { setEditing(null); setSheetType(t); }} onRepeat={repeat} />
-          ) : tab === 'history' ? (
-            <HistoryScreen drinks={drinks} onEdit={(d) => { setEditing(d); setSheetType(d.type); }} onRepeat={repeat} onDelete={remove} />
-          ) : tab === 'summary' ? (
-            <SummaryScreen drinks={drinks} focus={focus} onViewed={markSeen} />
-          ) : (
-            <SettingsScreen
-              drinks={drinks}
-              notificationsOn={notificationsOn}
-              onToggleNotifications={toggleNotifications}
-              onImport={(imported) => setDrinks((prev) => [...prev, ...imported])}
-              onClear={() => setDrinks([])}
-            />
-          )}
+          {loaded ? <Pager pos={pos} index={tabIndex} pages={pages} onSwipeStart={stopPager} onSwipeEnd={goTo} /> : null}
         </View>
       </View>
 
-      <TabBar tab={tab} onChange={setTab} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} />
-      <AddSheet type={sheetType} editing={editing} onClose={closeSheet} onSave={saveFromSheet} />
+      <TabBar pos={pos} index={tabIndex} onChange={goTo} onScrubStart={stopPager} onScrubEnd={goTo} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} />
+      <AddSheet
+        type={sheetType}
+        editing={editing}
+        prefill={sheet?.prefill}
+        onChangeType={(t) => setSheet((cur) => (cur ? { ...cur, type: t } : cur))}
+        onClose={closeSheet}
+        onSave={saveFromSheet}
+      />
+      <ShareSheet
+        open={share.open}
+        data={share.data}
+        onClose={() => setShare((s) => ({ ...s, open: false }))}
+        onStory={() => setShare((s) => ({ ...s, open: false, story: true }))}
+      />
+      <StoryViewer open={share.story} data={share.data} onClose={() => setShare((s) => ({ ...s, story: false }))} />
+      <Scanner open={scanOpen} onClose={() => setScanOpen(false)} onDetected={(code) => void onScanned(code)} />
       <Toast toast={toast} onDismiss={(id) => setToast((cur) => (cur?.id === id ? null : cur))} />
     </View>
   );

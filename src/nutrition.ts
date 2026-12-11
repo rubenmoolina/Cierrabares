@@ -46,6 +46,8 @@ export function defaultAbv(d: Pick<Drink, 'type' | 'variety'>): number {
   const v = normalize(d.variety);
   if (d.type === 'cerveza') return v.includes('sin alcohol') ? 0.0 : 5;
   if (d.type === 'coctel') return 12;
+  if (d.type === 'sidra') return 5.5;
+  if (d.type === 'otros') return 10;
   return TYPICAL_ABV[v] ?? (d.type === 'vino' ? 12.5 : 35);
 }
 
@@ -57,6 +59,8 @@ const TYPICAL_FORMAT: Record<Drink['type'], string> = {
   cubata: 'Normal',
   coctel: 'Copa',
   licor: 'Copa',
+  sidra: 'Culín',
+  otros: 'Normal',
 };
 
 export function defaultMl(d: Pick<Drink, 'type' | 'format'>): number {

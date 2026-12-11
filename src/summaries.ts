@@ -108,19 +108,19 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bebida' : 'bebidas'}`;
 
 /**
  * Resúmenes que ya se pueden ver y el usuario aún no ha abierto:
- * la última semana y el último mes completos, y el rewind del año
+ * la última semana y el último mes completos, y el recap del año
  * (disponible desde el 1 de diciembre hasta el 31 de enero).
  */
 export function pendingSummaries(drinks: Drink[], now: Date, seen: string[]): PendingSummary[] {
   const out: PendingSummary[] = [];
   const count = (r: Range | null) => filterRange(drinks, r).length;
 
-  const rewindYear = now.getMonth() === 11 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
-  if (rewindYear !== null) {
-    const anchor = new Date(rewindYear, 0, 1);
+  const recapYear = now.getMonth() === 11 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
+  if (recapYear !== null) {
+    const anchor = new Date(recapYear, 0, 1);
     const n = count(periodRange('year', anchor));
-    const key = `y:${rewindYear}`;
-    if (n > 0 && !seen.includes(key)) out.push({ key, kind: 'year', anchor, title: `Tu rewind ${rewindYear} está listo`, text: `${plural(n)} este año. Ábrelo para ver tu año en bebidas.` });
+    const key = `y:${recapYear}`;
+    if (n > 0 && !seen.includes(key)) out.push({ key, kind: 'year', anchor, title: `Tu recap ${recapYear} está listo`, text: `${plural(n)} este año. Ábrelo para ver tu año en bebidas.` });
   }
 
   const prevMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);

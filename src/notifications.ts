@@ -29,7 +29,7 @@ export async function enableSummaryNotifications(): Promise<'ok' | 'denied' | 'u
     trigger: { type: T.MONTHLY, day: 1, hour: 10, minute: 0, channelId: 'resumenes' },
   });
   await Notifications.scheduleNotificationAsync({
-    content: { title: 'Tu rewind del año', body: 'Tu año en bebidas está listo.' },
+    content: { title: 'Tu recap del año', body: 'Tu año en bebidas está listo.' },
     trigger: { type: T.YEARLY, day: 31, month: 12, hour: 20, minute: 0, channelId: 'resumenes' },
   });
   return 'ok';

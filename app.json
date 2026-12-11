@@ -1,20 +1,24 @@
 {
   "expo": {
-    "name": "Cuenta Copas",
-    "slug": "cuenta-copas",
-    "version": "2.0.0",
+    "name": "Cierrabares",
+    "slug": "cierrabares",
+    "version": "2.0.2",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#EEF0F6",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.cuentacopas.app"
+      "bundleIdentifier": "com.cierrabares.app",
+      "icon": {
+        "light": "./assets/icon-light.png",
+        "dark": "./assets/icon-dark.png"
+      }
     },
     "android": {
-      "package": "com.cuentacopas.app",
+      "package": "com.cierrabares.app",
       "adaptiveIcon": {
-        "backgroundColor": "#14110F",
+        "backgroundColor": "#080A14",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -30,7 +34,7 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "Cuenta Copas usa la c\u00e1mara para leer el c\u00f3digo de barras de las bebidas.",
+          "cameraPermission": "Cierrabares usa la cámara para leer el código de barras de las bebidas.",
           "recordAudioAndroid": false
         }
       ],

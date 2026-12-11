@@ -10,7 +10,7 @@ import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { drinkMetrics } from '../nutrition';
 import { TINTS, padBottom, useTheme } from '../theme';
-import { FORMATS, VARIETY_CHIPS, makeId, typeInfo } from '../types';
+import { DRINK_TYPES, FORMATS, VARIETY_CHIPS, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
 
@@ -30,7 +30,14 @@ interface Form {
   rating?: number;
 }
 
-function formFrom(d: Drink | null): Form {
+function formFrom(d: Drink | null, p?: Prefill, formatLabel?: string): Form {
+  if (!d && p) {
+    return {
+      brand: p.brand ?? '', product: p.product ?? '', variety: p.variety ?? '', region: '', mixer: '', format: formatLabel ?? '',
+      ml: p.ml === undefined ? '' : String(p.ml), abv: p.abv === undefined ? '' : String(p.abv).replace('.', ','),
+      barcode: p.barcode, place: '', notes: '', date: todayStr(),
+    };
+  }
   return {
     brand: d?.brand ?? '',
     product: d?.product ?? '',
@@ -54,7 +61,18 @@ const num = (s: string): number | undefined => {
   return Number.isFinite(n) ? n : NaN;
 };
 
-const PACKAGED: DrinkType[] = ['cerveza', 'vino', 'chupito', 'licor'];
+const PACKAGED: DrinkType[] = ['cerveza', 'vino', 'chupito', 'licor', 'sidra', 'otros'];
+
+/** Datos que trae el escáner del acceso directo: la ficha se abre ya rellena y clasificada. */
+export interface Prefill {
+  brand?: string;
+  product?: string;
+  variety?: string;
+  abv?: number;
+  ml?: number;
+  barcode: string;
+  note: string;
+}
 
 const SEARCH_HINT: Record<DrinkType, string> = {
   cerveza: 'Busca una marca: Mahou, Estrella…',
@@ -63,17 +81,23 @@ const SEARCH_HINT: Record<DrinkType, string> = {
   cubata: 'Busca el licor base: Barceló, Beefeater…',
   coctel: 'Busca un cóctel: Mojito, Spritz…',
   licor: 'Busca una marca: Licor 43, Baileys…',
+  sidra: 'Busca una sidra: El Gaitero, Trabanco…',
+  otros: 'Busca por nombre',
 };
 
 /** Fase 2: los campos de cada tipo de bebida. Todo es opcional; el catálogo y el código de barras rellenan por ti. */
 export default function AddSheet({
   type,
   editing,
+  prefill,
+  onChangeType,
   onClose,
   onSave,
 }: {
   type: DrinkType | null;
   editing: Drink | null;
+  prefill?: Prefill;
+  onChangeType: (t: DrinkType) => void;
   onClose: () => void;
   onSave: (d: Drink) => void;
 }) {
@@ -88,7 +112,8 @@ export default function AddSheet({
   const { height } = useWindowDimensions();
 
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
-  const key = `${open ? 'o' : 'c'}:${t}:${editing?.id ?? 'new'}`;
+  // Con datos del escáner el formulario se conserva al cambiar de categoría; si no, cada tipo empieza limpio.
+  const key = `${open ? 'o' : 'c'}:${prefill ? prefill.barcode : t}:${editing?.id ?? 'new'}`;
 
   return (
     <Sheet
@@ -109,7 +134,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} color={color} maxHeight={height * 0.94 - 150} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} onChangeType={onChangeType} color={color} maxHeight={height * 0.94 - 150} onSave={onSave} />
     </Sheet>
   );
 }
@@ -117,18 +142,22 @@ export default function AddSheet({
 function FormBody({
   type,
   editing,
+  prefill,
+  onChangeType,
   color,
   maxHeight,
   onSave,
 }: {
   type: DrinkType;
   editing: Drink | null;
+  prefill?: Prefill;
+  onChangeType: (t: DrinkType) => void;
   color: string;
   maxHeight: number;
   onSave: (d: Drink) => void;
 }) {
   const { c } = useTheme();
-  const [f, setF] = useState<Form>(() => formFrom(editing));
+  const [f, setF] = useState<Form>(() => formFrom(editing, prefill, prefill?.ml !== undefined ? FORMATS[type].find((x) => x.ml === prefill.ml)?.label : undefined));
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
@@ -227,7 +256,7 @@ function FormBody({
   );
   const varietyChips = VARIETY_CHIPS[type].length ? (
     <ChipsRow
-      label={type === 'cerveza' ? 'Estilo' : type === 'vino' ? 'Tipo' : type === 'cubata' ? 'Licor base' : 'Categoría'}
+      label={type === 'cerveza' ? 'Estilo' : type === 'vino' || type === 'sidra' ? 'Tipo' : type === 'cubata' ? 'Licor base' : 'Categoría'}
       options={VARIETY_CHIPS[type]}
       value={f.variety}
       color={color}
@@ -239,6 +268,24 @@ function FormBody({
   return (
     <>
       <ScrollView style={{ maxHeight }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        {prefill && !editing ? (
+          <Group header="Categoría" footer={prefill.note}>
+            <ChipsRow
+              label="Es…"
+              options={DRINK_TYPES.map((x) => x.label)}
+              value={typeInfo(type).label}
+              color={color}
+              onChange={(label) => {
+                const next = DRINK_TYPES.find((x) => x.label === label);
+                if (next && next.key !== type) {
+                  setF((p) => ({ ...p, format: '' }));
+                  onChangeType(next.key);
+                }
+              }}
+            />
+          </Group>
+        ) : null}
+
         {/* Catálogo: autocompleta la ficha */}
         <SearchBar value={search} onChangeText={setSearch} placeholder={SEARCH_HINT[type]} />
         <View style={{ marginTop: 10, marginBottom: 18 }}>
@@ -265,12 +312,15 @@ function FormBody({
           {type === 'cerveza' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Mahou, Estrella Galicia…" />}
           {type === 'vino' && <FieldRow label="Bodega" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Marqués de Cáceres…" />}
           {type === 'chupito' && <FieldRow label="Licor" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Jägermeister, Cuervo…" />}
+          {type === 'sidra' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="El Gaitero, Trabanco…" />}
+          {type === 'otros' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Marca o nombre" />}
+          {type === 'otros' && <FieldRow label="Categoría" value={f.variety} onChangeText={(v) => set('variety', v)} placeholder="Sake, hidromiel, seltzer…" />}
           {type === 'licor' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Licor 43, Baileys…" />}
           {type === 'cubata' && varietyChips}
           {type === 'cubata' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Barceló, Beefeater…" />}
           {type === 'coctel' && <FieldRow label="Cóctel" value={f.variety} onChangeText={(v) => set('variety', v)} placeholder="Mojito, Aperol Spritz…" />}
           {type !== 'coctel' && <FieldRow label={type === 'vino' ? 'Vino' : 'Referencia'} value={f.product} onChangeText={(v) => set('product', v)} placeholder={type === 'vino' ? 'Crianza, Reserva…' : 'Cinco Estrellas, Añejo…'} />}
-          {type !== 'cubata' && type !== 'coctel' && varietyChips}
+          {type !== 'cubata' && type !== 'coctel' && type !== 'otros' && varietyChips}
           {type === 'vino' && <FieldRow label="Denominación" value={f.region} onChangeText={(v) => set('region', v)} placeholder="Rioja, Rueda…" />}
           {type === 'cubata' && (
             <ChipsRow label="Mezcla" options={MIXERS} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />

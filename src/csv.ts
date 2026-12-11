@@ -1,5 +1,5 @@
 // Exportar e importar el historial como CSV (sirve de copia de seguridad).
-import { makeId, migrateType } from './types';
+import { makeId, migrateType, upgradeType } from './types';
 import type { Drink } from './types';
 import { isValidDate } from './dates';
 
@@ -108,11 +108,12 @@ export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
     const abv = num(get('graduacion'));
     const ml = num(get('ml'));
     const rating = parseInt(get('valoracion'), 10);
+    const up = upgradeType(type, get('variedad'));
     drinks.push({
       id: makeId(),
-      type,
+      type: up.type,
       brand: get('marca'),
-      variety: get('variedad'),
+      variety: up.variety,
       product: get('referencia') || undefined,
       format: get('formato') || undefined,
       ml: ml !== undefined && ml > 0 ? ml : undefined,

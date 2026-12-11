@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Platform, StyleSheet, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import type { StyleProp, ViewStyle } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { NEUTRAL_TINT, TINTS, useTheme } from '../theme';
@@ -59,12 +60,46 @@ export function Glass({
   );
 }
 
-/** Fondo de manchas de color suavizadas. Cambia de tono con la bebida elegida. */
+/**
+ * Un velo de color hecho solo con degradados radiales enormes y suaves (sin círculos ni bordes).
+ * Se dibuja con SVG, así que se ve igual en iPhone, Android y web y no necesita desenfoque.
+ */
+export function GradientLayer({ tint, id, dark }: { tint: Tint; id: string; dark: boolean }) {
+  const a = dark ? [0.8, 0.54, 0.34] : [0.3, 0.24, 0.16];
+  // [cx, cy, rx, ry, color, alpha] en fracciones de la pantalla.
+  const blobs: [number, number, number, number, string, number][] = [
+    [0.22, 0.08, 0.7, 0.46, tint.main, a[0]],
+    [0.92, 0.52, 0.64, 0.48, tint.alt, a[1]],
+    [0.08, 0.98, 0.7, 0.42, tint.main, a[2]],
+  ];
+  return (
+    <Svg width="100%" height="100%" preserveAspectRatio="none">
+      <Defs>
+        {blobs.map(([cx, cy, rx, ry, color, alpha], i) => (
+          <RadialGradient key={i} id={`${id}${i}`} cx={cx} cy={cy} r={rx} gradientTransform={`translate(${cx} ${cy}) scale(1 ${ry / rx}) translate(${-cx} ${-cy})`}>
+            <Stop offset="0" stopColor={color} stopOpacity={alpha} />
+            <Stop offset="1" stopColor={color} stopOpacity={0} />
+          </RadialGradient>
+        ))}
+      </Defs>
+      {blobs.map((_, i) => (
+        <Rect key={i} x="0" y="0" width="100%" height="100%" fill={`url(#${id}${i})`} />
+      ))}
+    </Svg>
+  );
+}
+
+const GRAIN =
+  "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")";
+
+/** Fondo de la app: degradado suave que cambia de tono con la bebida elegida y se desplaza muy despacio. */
 export function GlassBackground({ tint }: { tint: DrinkType | null }) {
   const { c, isDark } = useTheme();
+  const { width: W, height: H } = useWindowDimensions();
   const target: Tint = tint ? TINTS[tint] : NEUTRAL_TINT;
-  const [pair, setPair] = useState<{ from: Tint; to: Tint }>({ from: target, to: target });
-  const progress = useRef(new Animated.Value(1)).current;
+  const [layers, setLayers] = useState<{ prev: Tint | null; cur: Tint; n: number }>({ prev: null, cur: target, n: 0 });
+  const fade = useRef(new Animated.Value(1)).current;
+  const drift = useRef(new Animated.Value(0)).current;
   const first = useRef(true);
 
   useEffect(() => {
@@ -72,28 +107,46 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
       first.current = false;
       return;
     }
-    setPair((cur) => ({ from: cur.to, to: target }));
-    progress.setValue(0);
-    Animated.timing(progress, { toValue: 1, duration: 650, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    setLayers((l) => ({ prev: l.cur, cur: target, n: l.n + 1 }));
+    fade.setValue(0);
+    Animated.timing(fade, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: !isWeb }).start();
   }, [tint]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const col = (k: keyof Tint) => progress.interpolate({ inputRange: [0, 1], outputRange: [pair.from[k], pair.to[k]] });
-  const opacity = isDark ? 0.5 : 0.62;
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(drift, { toValue: 1, duration: 26000, easing: Easing.inOut(Easing.sin), useNativeDriver: !isWeb }),
+        Animated.timing(drift, { toValue: 0, duration: 26000, easing: Easing.inOut(Easing.sin), useNativeDriver: !isWeb }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [drift]);
+
+  const movement = {
+    position: 'absolute' as const,
+    left: -0.18 * W,
+    top: -0.18 * H,
+    width: 1.36 * W,
+    height: 1.36 * H,
+    transform: [
+      { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-0.02 * W, 0.03 * W] }) },
+      { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [-0.01 * H, 0.02 * H] }) },
+      { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) },
+    ],
+  };
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: 'hidden' }]}>
-      <Animated.View style={[styles.blob, { width: 440, height: 440, top: -150, left: -120, backgroundColor: col('main'), opacity }]} />
-      <Animated.View style={[styles.blob, { width: 400, height: 400, top: 280, right: -170, backgroundColor: col('alt'), opacity }]} />
-      <Animated.View style={[styles.blob, { width: 360, height: 360, bottom: -140, left: -90, backgroundColor: col('main'), opacity: opacity * 0.85 }]} />
-      {isWeb ? (
-        <View style={[StyleSheet.absoluteFill, webBlur(90, 1.2)]} />
-      ) : (
-        <BlurView intensity={100} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
-      )}
+      {layers.prev ? (
+        <Animated.View style={movement}>
+          <GradientLayer tint={layers.prev} id={`p${layers.n}`} dark={isDark} />
+        </Animated.View>
+      ) : null}
+      <Animated.View style={[movement, { opacity: layers.prev ? fade : 1 }]}>
+        <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} />
+      </Animated.View>
+      {isWeb ? <View style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.07 : 0.05, mixBlendMode: 'overlay', backgroundImage: GRAIN } as any]} /> : null}
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  blob: { position: 'absolute', borderRadius: 999 },
-});

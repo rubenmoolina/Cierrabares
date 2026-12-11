@@ -1,0 +1,69 @@
+import React, { createContext, useContext, useEffect, useRef } from 'react';
+import { Animated, Easing, Platform } from 'react-native';
+
+const useNative = Platform.OS !== 'web';
+
+/** Número que sube cada vez que la pestaña pasa a ser la visible. Hace que su contenido vuelva a entrar en cascada. */
+export const EnterContext = createContext(0);
+
+/** Entrada suave: sube unos píxeles y aparece. Se repite cada vez que se entra en la pestaña. */
+export function Rise({ index = 0, children }: { index?: number; children: React.ReactNode }) {
+  const key = useContext(EnterContext);
+  const v = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      if (key === 0) return; // primera carga de una pestaña que no es la visible
+    }
+    v.setValue(0);
+    Animated.timing(v, {
+      toValue: 1,
+      duration: 620,
+      delay: Math.min(index, 9) * 55,
+      easing: Easing.out(Easing.cubic),
+      useNativeDriver: useNative,
+    }).start();
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <Animated.View
+      style={{
+        opacity: v,
+        transform: [
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) },
+          { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },
+        ],
+      }}
+    >
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Web: tras arrastrar, el navegador lanza un «clic» sobre lo que quede bajo el dedo; lo descartamos en la fase de captura. */
+export function useSwallowClicks(ref: React.RefObject<any>, blockUntil: React.MutableRefObject<number>) {
+  useEffect(() => {
+    const el = ref.current as HTMLElement | null;
+    if (Platform.OS !== 'web' || !el || !el.addEventListener) return;
+    const h = (e: Event) => {
+      if (Date.now() < blockUntil.current) {
+        e.stopPropagation();
+        e.preventDefault();
+      }
+    };
+    el.addEventListener('click', h, true);
+    return () => el.removeEventListener('click', h, true);
+  }, [ref, blockUntil]);
+}
+
+/** Expande los fragmentos para poder numerar cada bloque de una pantalla. */
+export function flatten(children: React.ReactNode): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  React.Children.forEach(children, (c) => {
+    if (React.isValidElement(c) && c.type === React.Fragment) out.push(...flatten((c.props as any).children));
+    else if (c !== null && c !== undefined && c !== false) out.push(c);
+  });
+  return out;
+}

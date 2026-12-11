@@ -1,11 +1,12 @@
 import React, { useMemo } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { canScan } from '../components/Scanner';
 import { Glass } from '../components/Glass';
 import { Icon } from '../components/Icon';
 import { Group, Row, Screen } from '../components/ui';
 import { dayHeader } from '../dates';
 import { TINTS, useTheme } from '../theme';
-import { DRINK_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
+import { ADD_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { tap } from '../haptics';
 
@@ -14,10 +15,12 @@ export default function AddScreen({
   drinks,
   onPick,
   onRepeat,
+  onScan,
 }: {
   drinks: Drink[];
   onPick: (type: DrinkType) => void;
   onRepeat: (d: Drink) => void;
+  onScan: () => void;
 }) {
   const { c } = useTheme();
 
@@ -37,10 +40,10 @@ export default function AddScreen({
 
   return (
     <Screen title="Añadir">
-      <Text style={{ color: c.textSecondary, fontSize: 17, marginTop: -8, marginBottom: 18 }}>¿Qué te has tomado?</Text>
+      <Text style={{ color: c.textSecondary, fontSize: 17, marginTop: -8, marginBottom: 18 }}>¿Qué te has tomado, cierrabares?</Text>
 
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: 26 }}>
-        {DRINK_TYPES.map((t) => {
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginBottom: canScan ? 12 : 26 }}>
+        {ADD_TYPES.map((t) => {
           const color = TINTS[t.key].main;
           return (
             <Pressable
@@ -66,6 +69,29 @@ export default function AddScreen({
           );
         })}
       </View>
+
+      {canScan ? (
+        <Pressable
+          onPress={() => {
+            tap();
+            onScan();
+          }}
+          accessibilityRole="button"
+          accessibilityLabel="Escanear código de barras"
+          style={({ pressed }) => ({ marginBottom: 26, transform: [{ scale: pressed ? 0.97 : 1 }] })}
+        >
+          <Glass radius={24} contentStyle={{ flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14 }}>
+            <View style={{ width: 46, height: 46, borderRadius: 16, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="scan" size={26} color="#fff" strokeWidth={1.9} />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: c.text, fontSize: 17, fontWeight: '700' }}>Escanear código de barras</Text>
+              <Text style={{ color: c.textSecondary, fontSize: 13, marginTop: 2 }}>Rellena la ficha de manera automática con los datos básicos</Text>
+            </View>
+            <Icon name="next" size={18} color={c.textTertiary} />
+          </Glass>
+        </Pressable>
+      ) : null}
 
       {recents.length > 0 && (
         <Group header="Repetir una reciente" footer="Se añade con la fecha de hoy.">

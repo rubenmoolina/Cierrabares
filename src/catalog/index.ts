@@ -37,7 +37,9 @@ function fromItem(i: CatalogItem): Suggestion {
 
 const POOLS: Record<Exclude<DrinkType, 'coctel'>, Suggestion[]> = {
   cerveza: BEERS.map(fromItem),
-  vino: [...WINES, ...CIDERS].map(fromItem),
+  vino: WINES.map(fromItem),
+  sidra: CIDERS.map(fromItem),
+  otros: [],
   chupito: [...SHOTS, ...SPIRITS].map(fromItem),
   cubata: SPIRITS.filter((s) => s.variety !== 'Crema').map(fromItem),
   licor: [...SPIRITS, ...SHOTS].map(fromItem),

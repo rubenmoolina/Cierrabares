@@ -6,8 +6,8 @@ import { isValidDate } from '../src/dates';
 import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
 import { drinkMetrics } from '../src/nutrition';
 import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
-import { cleanBarcode, parseQuantity } from '../src/barcode';
-import { migrateType } from '../src/types';
+import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
+import { ADD_TYPES, DRINK_TYPES, FORMATS, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
 
 let n = 0;
@@ -101,17 +101,17 @@ test('buckets: semana de 7 columnas, mes con todos sus días y año de 12 meses'
   assert.equal(year[9].value, 2); // octubre
 });
 
-test('pendingSummaries: semana y mes anteriores y rewind en diciembre', () => {
+test('pendingSummaries: semana y mes anteriores y recap en diciembre', () => {
   const list = [...sample, d({ date: '2026-11-25', brand: 'Mahou' })];
   const now = new Date(2026, 11, 2); // miércoles 2 dic 2026
   const p = pendingSummaries(list, now, []);
   assert.deepEqual(p.map((x) => x.key), ['y:2026', 'm:2026-11', 'w:2026-11-23']);
-  assert.equal(p[0].title, 'Tu rewind 2026 está listo');
+  assert.equal(p[0].title, 'Tu recap 2026 está listo');
   // Los ya vistos no vuelven a salir.
   assert.deepEqual(pendingSummaries(list, now, ['y:2026', 'w:2026-11-23']).map((x) => x.key), ['m:2026-11']);
-  // Fuera de diciembre y enero no hay rewind.
+  // Fuera de diciembre y enero no hay recap.
   assert.ok(!pendingSummaries(list, new Date(2026, 5, 10), []).some((x) => x.kind === 'year'));
-  // El rewind de un año sigue disponible en enero.
+  // El recap de un año sigue disponible en enero.
   assert.ok(pendingSummaries(list, new Date(2027, 0, 12), []).some((x) => x.key === 'y:2026'));
   assert.equal(summaryKey('week', new Date(2026, 10, 25)), 'w:2026-11-23');
 });
@@ -202,4 +202,43 @@ test('isValidDate', () => {
   assert.ok(isValidDate('2026-02-28'));
   assert.ok(!isValidDate('2026-02-30'));
   assert.ok(!isValidDate('22/11/2026'));
+});
+
+test('Categorías: 8 en total, 6 tarjetas en Añadir, y todas tienen formatos', () => {
+  assert.equal(DRINK_TYPES.length, 8);
+  assert.deepEqual(ADD_TYPES.map((t) => t.key), ['cerveza', 'vino', 'chupito', 'cubata', 'coctel', 'licor']);
+  for (const t of DRINK_TYPES) assert.ok(FORMATS[t.key].length >= 1, t.key);
+});
+
+test('Datos antiguos: la sidra que era variedad de vino pasa a su categoría', () => {
+  assert.deepEqual(upgradeType('vino', 'Sidra'), { type: 'sidra', variety: '' });
+  assert.deepEqual(upgradeType('vino', 'Tinto'), { type: 'vino', variety: 'Tinto' });
+  assert.equal(parseCsv('fecha,tipo,marca,variedad\n2026-01-05,vino,El Gaitero,Sidra').drinks[0].type, 'sidra');
+});
+
+test('Escáner: clasifica con las etiquetas de Open Food Facts', () => {
+  assert.deepEqual(classifyProduct(['en:alcoholic-beverages', 'en:beers', 'en:lagers'], 'Mahou Cinco Estrellas'), { type: 'cerveza', variety: 'Lager' });
+  assert.equal(classifyProduct(['en:beers'], 'Cerveza sin alcohol 0,0', 0).variety, 'Sin alcohol');
+  assert.equal(classifyProduct(['en:beers', 'en:india-pale-ales'], 'Punk IPA').variety, 'IPA');
+  assert.deepEqual(classifyProduct(['en:wines', 'en:red-wines'], 'Protos Crianza'), { type: 'vino', variety: 'Tinto' });
+  // Espumosos y cavas son variedades de vino, no categorías aparte
+  assert.deepEqual(classifyProduct(['en:wines', 'en:sparkling-wines', 'en:cavas'], 'Cava Brut Nature'), { type: 'vino', variety: 'Cava' });
+  assert.deepEqual(classifyProduct(['en:wines', 'en:sparkling-wines'], 'Prosecco'), { type: 'vino', variety: 'Espumoso' });
+  assert.equal(classifyProduct(['en:ciders'], 'Sidra Natural El Gaitero').type, 'sidra');
+  assert.deepEqual(classifyProduct(['en:spirits', 'en:whiskies'], 'Johnnie Walker'), { type: 'licor', variety: 'Whisky' });
+  assert.equal(classifyProduct(['en:spirits', 'en:gins'], 'Larios 12').variety, 'Ginebra');
+  assert.deepEqual(classifyProduct(['en:beverages', 'en:ginger-beers'], 'Ginger beer'), { type: 'cerveza', variety: 'Lager' });
+  assert.equal(classifyProduct(['en:cocktails'], 'Mojito listo').type, 'coctel');
+  assert.equal(classifyProduct([], 'Sake Junmai').type, 'otros');
+  assert.equal(classifyProduct([], 'Rioja Reserva Tinto').type, 'vino');
+});
+
+test('Estadísticas: cada nombre guarda su categoría más habitual y Sidra sale en el desglose', () => {
+  const st = computeStats([
+    d({ type: 'sidra', brand: 'El Gaitero' }),
+    d({ type: 'sidra', brand: 'El Gaitero' }),
+    d({ type: 'cerveza', brand: 'Mahou' }),
+  ]);
+  assert.equal(st.topBrands[0].type, 'sidra');
+  assert.deepEqual(st.byType.map((t) => t.type), ['sidra', 'cerveza']);
 });

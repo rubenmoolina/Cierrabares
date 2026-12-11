@@ -11,6 +11,8 @@ export interface Count {
   name: string;
   count: number;
   avgRating: number | null;
+  /** Categoría más habitual de ese nombre (para colorear listas). */
+  type?: DrinkType;
 }
 
 export interface Stats {
@@ -41,24 +43,25 @@ function average(values: number[]): number | null {
 
 /** Cuenta ocurrencias por clave. Orden: más repetidas primero, luego alfabético. */
 export function countBy(drinks: Drink[], keyFn: (d: Drink) => string | undefined): Count[] {
-  const map = new Map<string, { name: string; count: number; sum: number; rated: number }>();
+  const map = new Map<string, { name: string; count: number; sum: number; rated: number; types: Map<DrinkType, number> }>();
   for (const d of drinks) {
     const raw = keyFn(d);
     if (!raw || !raw.trim()) continue;
     const key = normalize(raw);
     let entry = map.get(key);
     if (!entry) {
-      entry = { name: raw.trim(), count: 0, sum: 0, rated: 0 };
+      entry = { name: raw.trim(), count: 0, sum: 0, rated: 0, types: new Map() };
       map.set(key, entry);
     }
     entry.count += 1;
+    entry.types.set(d.type, (entry.types.get(d.type) ?? 0) + 1);
     if (typeof d.rating === 'number') {
       entry.sum += d.rating;
       entry.rated += 1;
     }
   }
   return [...map.values()]
-    .map((e) => ({ name: e.name, count: e.count, avgRating: e.rated ? e.sum / e.rated : null }))
+    .map((e) => ({ name: e.name, count: e.count, avgRating: e.rated ? e.sum / e.rated : null, type: [...e.types.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
 }
 

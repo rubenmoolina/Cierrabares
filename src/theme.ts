@@ -71,9 +71,11 @@ export const TINTS: Record<DrinkType, Tint> = {
   cubata: { main: '#4C6BFF', alt: '#9A4DFF' },
   coctel: { main: '#FF4F8B', alt: '#FF9A3D' },
   licor: { main: '#A855F7', alt: '#FF5CA8' },
+  sidra: { main: '#8FB339', alt: '#E0C23A' },
+  otros: { main: '#8A93A8', alt: '#5AA2FF' },
 };
 
-export const NEUTRAL_TINT: Tint = { main: '#4DA3FF', alt: '#B07CFF' };
+export const NEUTRAL_TINT: Tint = { main: '#2F6FD0', alt: '#7C4AE0' };
 
 export function useTheme() {
   const scheme = useColorScheme();
