@@ -1,6 +1,6 @@
 // Service worker mínimo: "red primero, caché de respaldo".
 // Con conexión siempre carga la versión más reciente; sin conexión abre la última que vio.
-const CACHE = 'cierrabares-v3';
+const CACHE = 'cierrabares-v4';
 
 self.addEventListener('install', () => self.skipWaiting());
 

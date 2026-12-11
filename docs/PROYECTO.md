@@ -29,7 +29,7 @@ Expo SDK 58, React Native 0.88, TypeScript, react-native-web, react-native-svg, 
 ## Cómo publicar
 1. `git push` a GitHub; etiqueta `v2.0.x` para el APK (Actions → Releases).
 2. Web: `npm run build:web` y publicar `dist` en GitHub Pages.
-3. En iPhone, cerrar y reabrir la web app (o reinstalarla) para renovar la caché del service worker (versión actual `cierrabares-v3`; súbela cuando cambie algo importante en `public/sw.js`).
+3. En iPhone, cerrar y reabrir la web app (o reinstalarla) para renovar la caché del service worker (versión actual `cierrabares-v4`; súbela cuando cambie algo importante en `public/sw.js`).
 4. Cambiar de id de paquete hace que Android trate la app como nueva: los datos de la versión «Cuenta Copas» no pasan solos (exportar CSV y importar).
 
 ## Sin verificar en dispositivo real

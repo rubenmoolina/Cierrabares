@@ -25,7 +25,22 @@ const head = `
       /* iOS (app instalada): 100% de alto se queda ~59 px corto y deja una franja negra abajo.
          Con la raíz fija a los 4 bordes de la pantalla cubre todo el alto real. */
       #root{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important;min-height:-webkit-fill-available}
+      /* Si iOS da una altura menor que la pantalla, el script de abajo fija --app-h con la altura real. */
+      html[style*="--app-h"] #root{bottom:auto;height:var(--app-h)!important}
     </style>
+    <script>
+      (function(){
+        if(!window.navigator.standalone) return;
+        function fit(){
+          var portrait = window.innerHeight >= window.innerWidth;
+          var h = Math.max(window.innerHeight, portrait ? window.screen.height : 0);
+          document.documentElement.style.setProperty('--app-h', h + 'px');
+        }
+        fit();
+        window.addEventListener('resize', fit);
+        window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
+      })();
+    </script>
 `;
 
 // viewport-fit=cover permite pintar bajo la zona del notch; los márgenes los gestiona la app con env().
