@@ -1,3 +1,4 @@
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 import { Platform, StatusBar, useColorScheme } from 'react-native';
 import type { DrinkType } from './types';
 
@@ -92,7 +93,11 @@ export function padTop(extra = 0): number | string {
 
 export function padBottom(extra = 0): number | string {
   if (Platform.OS === 'web') return `calc(env(safe-area-inset-bottom, 0px) + ${extra}px)`;
-  return (Platform.OS === 'ios' ? 22 : 10) + extra;
+  if (Platform.OS === 'android') {
+    // Android 15+ dibuja la app bajo la barra de navegación (3 botones o gestos): se suma su altura real.
+    return Math.max(initialWindowMetrics?.insets.bottom ?? 0, 10) + extra;
+  }
+  return 22 + extra;
 }
 
 export const MAX_WIDTH = 560;
