@@ -1,6 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
-import Svg, { Defs, LinearGradient as SvgGrad, Rect, Stop } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import { GradientLayer } from './Glass';
@@ -264,21 +263,12 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
               return (
                 <View key={t.type} style={{ flex: 1, maxHeight: 128 }}>
                   <Rise index={n + 1}>
-                    <View style={{ height: '100%', borderRadius: 28, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.10)', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.14)' }}>
-                      <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none">
-                        <Defs>
-                          <SvgGrad id={`trk${n}`} x1="0" y1="0" x2="1" y2="0">
-                            <Stop offset="0" stopColor={cc} stopOpacity="0.34" />
-                            <Stop offset="1" stopColor={cc} stopOpacity="0.05" />
-                          </SvgGrad>
-                        </Defs>
-                        <Rect x="0" y="0" width="100%" height="100%" fill={`url(#trk${n})`} />
-                      </Svg>
-                      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(16, (t.count / maxT) * 100)}%`, backgroundColor: cc }} />
-                      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 22 }}>
-                        <View style={{ flex: 1 }}>
-                          <Text style={{ color: white, fontSize: 34, fontWeight: '800', letterSpacing: -0.8 }}>{typeInfo(t.type).label}</Text>
-                          <Text style={{ color: 'rgba(255,255,255,0.9)', fontSize: 17, fontWeight: '700', marginTop: 8 }}>{`${Math.round((t.count / sumT) * 100)} %`}</Text>
+                    <View style={{ height: '100%', borderRadius: 28, overflow: 'hidden', backgroundColor: cc + '3A', justifyContent: 'center' }}>
+                      <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(24, (t.count / maxT) * 100)}%`, backgroundColor: cc, borderRadius: 28 }} />
+                      <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24 }}>
+                        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap' }}>
+                          <Text style={{ color: white, fontSize: 36, fontWeight: '800', letterSpacing: -0.8 }}>{typeInfo(t.type).label}</Text>
+                          <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: 24, fontWeight: '700', marginLeft: 12 }}>{`${Math.round((t.count / sumT) * 100)}%`}</Text>
                         </View>
                         <Text style={{ color: white, fontSize: 60, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -2 }}>{t.count}</Text>
                       </View>

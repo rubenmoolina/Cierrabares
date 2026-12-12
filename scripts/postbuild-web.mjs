@@ -22,22 +22,37 @@ const head = `
     <style>
       html,body{background:#EEF0F6;overscroll-behavior:none;height:100%;margin:0}
       @media (prefers-color-scheme:dark){html,body{background:#08080D}}
-      /* iOS (app instalada): 100% de alto se queda ~59 px corto y deja una franja negra abajo.
-         Con la raíz fija a los 4 bordes de la pantalla cubre todo el alto real. */
-      #root{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important;min-height:-webkit-fill-available}
-      /* Si iOS da una altura menor que la pantalla, el script de abajo fija --app-h con la altura real. */
+      /* La raíz ocupa toda la ventana. */
+      #root{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important}
+      /* iOS (app instalada, barra translúcida): al abrir, la altura disponible llega una barra de estado
+         más corta que la pantalla y deja una franja sin pintar abajo. 100vh sí es la pantalla completa. */
+      @media (display-mode: standalone){
+        html,body{height:100vh}
+        #root{bottom:auto;height:100vh!important}
+      }
+      /* Si además el script mide algo mayor, manda esa medida. */
       html[style*="--app-h"] #root{bottom:auto;height:var(--app-h)!important}
     </style>
     <script>
       (function(){
-        if(!window.navigator.standalone) return;
+        var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        if(!standalone) return;
+        var probe;
+        function vh(){
+          if(!probe){ probe=document.createElement('div'); probe.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(probe); }
+          return probe.offsetHeight;
+        }
         function fit(){
           var portrait = window.innerHeight >= window.innerWidth;
-          var h = Math.max(window.innerHeight, portrait ? window.screen.height : 0);
+          var h = Math.max(window.innerHeight, vh(), portrait ? window.screen.height : 0);
           document.documentElement.style.setProperty('--app-h', h + 'px');
         }
         fit();
+        // iOS corrige su medida unos instantes después de abrir: se vuelve a medir varias veces.
+        [100,300,600,1000,1800,3000].forEach(function(t){ setTimeout(fit,t); });
         window.addEventListener('resize', fit);
+        window.addEventListener('pageshow', fit);
+        document.addEventListener('visibilitychange', function(){ if(!document.hidden) fit(); });
         window.addEventListener('orientationchange', function(){ setTimeout(fit, 300); });
       })();
     </script>

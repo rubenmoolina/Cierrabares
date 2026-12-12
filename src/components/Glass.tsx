@@ -10,11 +10,12 @@ import type { DrinkType } from '../types';
 const isWeb = Platform.OS === 'web';
 
 const webBlur = (px: number, saturate = 1.8): any =>
-  isWeb ? { backdropFilter: `blur(${px}px) saturate(${saturate})`, WebkitBackdropFilter: `blur(${px}px) saturate(${saturate})` } : null;
+  isWeb && px > 0 ? { backdropFilter: `blur(${px}px) saturate(${saturate})`, WebkitBackdropFilter: `blur(${px}px) saturate(${saturate})` } : null;
 
 /**
- * Panel de cristal líquido: fondo translúcido que desenfoca lo que hay detrás,
- * borde con brillo y sombra suave. En móvil usa expo-blur; en web, backdrop-filter.
+ * Panel de cristal líquido: fondo translúcido con borde con brillo y sombra suave.
+ * El desenfoque de lo que hay detrás es caro (en web, backdrop-filter; en móvil, expo-blur) y sobre el fondo
+ * en degradado apenas se aprecia, así que solo se activa con `blur` en lo que flota sobre contenido: barra, hojas y avisos.
  */
 export function Glass({
   children,
@@ -22,7 +23,7 @@ export function Glass({
   contentStyle,
   radius = 24,
   strong = false,
-  blur = 28,
+  blur = 0,
   tintColor,
 }: {
   children?: React.ReactNode;
@@ -49,7 +50,7 @@ export function Glass({
       >
         {!isWeb && (
           <>
-            <BlurView intensity={blur * 2} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} />
+            {blur > 0 ? <BlurView intensity={blur * 2} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}
             <View style={[StyleSheet.absoluteFill, { backgroundColor: strong ? c.glassStrong : c.glass }]} />
           </>
         )}
@@ -92,14 +93,13 @@ export function GradientLayer({ tint, id, dark }: { tint: Tint; id: string; dark
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")";
 
-/** Fondo de la app: degradado suave que cambia de tono con la bebida elegida y se desplaza muy despacio. */
+/** Fondo de la app: degradado suave que cambia de tono con la bebida elegida. */
 export function GlassBackground({ tint }: { tint: DrinkType | null }) {
   const { c, isDark } = useTheme();
   const { width: W, height: H } = useWindowDimensions();
   const target: Tint = tint ? TINTS[tint] : NEUTRAL_TINT;
   const [layers, setLayers] = useState<{ prev: Tint | null; cur: Tint; n: number }>({ prev: null, cur: target, n: 0 });
   const fade = useRef(new Animated.Value(1)).current;
-  const drift = useRef(new Animated.Value(0)).current;
   const first = useRef(true);
 
   useEffect(() => {
@@ -112,29 +112,8 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
     Animated.timing(fade, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: !isWeb }).start();
   }, [tint]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(drift, { toValue: 1, duration: 26000, easing: Easing.inOut(Easing.sin), useNativeDriver: !isWeb }),
-        Animated.timing(drift, { toValue: 0, duration: 26000, easing: Easing.inOut(Easing.sin), useNativeDriver: !isWeb }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [drift]);
-
-  const movement = {
-    position: 'absolute' as const,
-    left: -0.18 * W,
-    top: -0.18 * H,
-    width: 1.36 * W,
-    height: 1.36 * H,
-    transform: [
-      { translateX: drift.interpolate({ inputRange: [0, 1], outputRange: [-0.02 * W, 0.03 * W] }) },
-      { translateY: drift.interpolate({ inputRange: [0, 1], outputRange: [-0.01 * H, 0.02 * H] }) },
-      { scale: drift.interpolate({ inputRange: [0, 1], outputRange: [1, 1.06] }) },
-    ],
-  };
+  // Capa un poco más grande que la pantalla, fija: moverla sin parar obligaba a repintar todo cada fotograma.
+  const movement = { position: 'absolute' as const, left: -0.06 * W, top: -0.06 * H, width: 1.12 * W, height: 1.12 * H };
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: 'hidden' }]}>
@@ -146,7 +125,7 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
       <Animated.View style={[movement, { opacity: layers.prev ? fade : 1 }]}>
         <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} />
       </Animated.View>
-      {isWeb ? <View style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.07 : 0.05, mixBlendMode: 'overlay', backgroundImage: GRAIN } as any]} /> : null}
+      {isWeb ? <View style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.035 : 0.025, backgroundImage: GRAIN } as any]} /> : null}
     </View>
   );
 }

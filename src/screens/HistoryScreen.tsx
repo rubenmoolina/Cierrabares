@@ -11,7 +11,7 @@ import { TINTS, padBottom, useTheme } from '../theme';
 import { DRINK_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 
-const PAGE = 30; // días que se muestran de golpe
+const PAGE = 14; // días que se muestran de golpe
 
 interface Props {
   drinks: Drink[];

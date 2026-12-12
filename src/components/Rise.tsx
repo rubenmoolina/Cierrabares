@@ -17,6 +17,11 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
       first.current = false;
       if (key === 0) return; // primera carga de una pestaña que no es la visible
     }
+    // Solo se anima lo primero que se ve: animar decenas de bloques a la vez (Diario) hacía ir a trompicones.
+    if (index > 8) {
+      v.setValue(1);
+      return;
+    }
     v.setValue(0);
     Animated.timing(v, {
       toValue: 1,

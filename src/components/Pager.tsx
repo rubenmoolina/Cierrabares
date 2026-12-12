@@ -1,5 +1,5 @@
-import React, { useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, PanResponder, Platform, StyleSheet, View } from 'react-native';
 import { EnterContext, useSwallowClicks } from './Rise';
 import { MAX_WIDTH } from '../theme';
 
@@ -33,9 +33,19 @@ export function Pager({
   useSwallowClicks(rootRef, blockUntil);
   const count = pages.length;
   const posNow = useRef(0);
-  useMemo(() => {
-    pos.addListener(({ value }) => (posNow.current = value));
-  }, [pos]);
+  // En la web las páginas que no se ven no se pintan (siguen montadas, con su desplazamiento y su estado).
+  const [shown, setShown] = useState<boolean[]>(() => pages.map((_, i) => i === index));
+  useEffect(() => {
+    const id = pos.addListener(({ value }) => {
+      posNow.current = value;
+      if (Platform.OS !== 'web') return;
+      setShown((cur) => {
+        const next = pages.map((_, i) => Math.abs(value - i) < 1);
+        return next.every((v, i) => v === cur[i]) ? cur : next;
+      });
+    });
+    return () => pos.removeListener(id);
+  }, [pos, pages.length]); // eslint-disable-line react-hooks/exhaustive-deps
   cur.current = index;
 
   // Cuántas veces ha pasado a ser visible cada página: hace que su contenido vuelva a entrar.
@@ -84,7 +94,7 @@ export function Pager({
           <Animated.View
             key={i}
             pointerEvents={i === index ? 'auto' : 'none'}
-            style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { scale }] }]}
+            style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { scale }] }, Platform.OS === 'web' && !shown[i] && i !== index ? ({ visibility: 'hidden' } as any) : null]}
           >
             <EnterContext.Provider value={enters.current[i]}>{page}</EnterContext.Provider>
           </Animated.View>

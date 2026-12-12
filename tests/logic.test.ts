@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeStats, countBy, normalize } from '../src/stats';
+import { computeBeerStats, computeStats, countBy, normalize } from '../src/stats';
 import { parseCsv, toCsv } from '../src/csv';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
 import { drinkMetrics } from '../src/nutrition';
 import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
 import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
-import { ADD_TYPES, DRINK_TYPES, FORMATS, migrateType, upgradeType } from '../src/types';
+import { ADD_TYPES, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
 
 let n = 0;
@@ -241,4 +241,42 @@ test('Estadísticas: cada nombre guarda su categoría más habitual y Sidra sale
   ]);
   assert.equal(st.topBrands[0].type, 'sidra');
   assert.deepEqual(st.byType.map((t) => t.type), ['sidra', 'cerveza']);
+});
+
+test('Cerveza: formatos españoles primero, sin etiquetas repetidas y las pintas al final', () => {
+  const labels = FORMATS.cerveza.map((f) => f.label);
+  assert.equal(new Set(labels).size, labels.length);
+  for (const want of ['Caña', 'Tercio', 'Copa', 'Jarra', 'Botellín 25', 'Botellín 22', 'Biberón 20']) assert.ok(labels.includes(want), want);
+  const ml = (l: string) => FORMATS.cerveza.find((f) => f.label === l)?.ml;
+  assert.deepEqual([ml('Copa'), ml('Jarra'), ml('Botellín 25'), ml('Botellín 22'), ml('Biberón 20')], [330, 500, 250, 220, 200]);
+  assert.ok(labels.indexOf('Jarra') < labels.indexOf('Pinta'));
+  assert.ok(labels.indexOf('Botellín 25') < labels.indexOf('Pinta'));
+});
+
+test('Cerveza: grifo o botella según el formato o el código de barras', () => {
+  assert.equal(beerServe({ format: 'Caña' }), 'grifo');
+  assert.equal(beerServe({ format: 'Jarra' }), 'grifo');
+  assert.equal(beerServe({ format: 'Tercio' }), 'botella');
+  assert.equal(beerServe({ format: 'Biberón 20' }), 'botella');
+  assert.equal(beerServe({ barcode: '8410793000000' }), 'botella');
+  assert.equal(beerServe({}), 'sin');
+});
+
+test('Estadísticas de cerveza: servicio, formatos, estilos, marcas y graduación media', () => {
+  assert.equal(computeBeerStats([d({ type: 'vino' })]), null);
+  const st = computeBeerStats([
+    d({ brand: 'Mahou', variety: 'Lager', format: 'Caña', ml: 200, abv: 5, date: '2026-11-06' }),
+    d({ brand: 'Mahou', variety: 'Lager', format: 'Caña', ml: 200, abv: 5, date: '2026-11-06' }),
+    d({ brand: 'Estrella', variety: 'IPA', format: 'Tercio', ml: 330, abv: 5, date: '2026-11-07' }),
+    d({ type: 'cubata', brand: 'Barceló' }),
+  ])!;
+  assert.equal(st.total, 3);
+  assert.equal(st.ml, 730);
+  assert.equal(Math.round(st.avgAbv! * 10) / 10, 5);
+  assert.deepEqual(st.serve.map((x) => [x.key, x.count]), [['grifo', 2], ['botella', 1]]);
+  assert.equal(st.byFormat[0].name, 'Caña');
+  assert.equal(st.byStyle[0].name, 'Lager');
+  assert.equal(st.byBrand[0].name, 'Mahou');
+  assert.equal(st.perActiveDay, 1.5);
+  assert.deepEqual(st.topWeekday, { index: 4, count: 2 });
 });

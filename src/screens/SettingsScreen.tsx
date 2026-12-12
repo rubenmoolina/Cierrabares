@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
+import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
 import { Button, Group, Row, Screen, TextArea } from '../components/ui';
 import { parseCsv, toCsv } from '../csv';
@@ -106,7 +107,7 @@ export default function SettingsScreen({ drinks, notificationsOn, onToggleNotifi
         </Group>
       )}
 
-      <Text style={{ color: c.textTertiary, fontSize: 12, textAlign: 'center', marginTop: 4 }}>Cierrabares · v2.0.2</Text>
+      <VersionFooter />
     </Screen>
   );
 }

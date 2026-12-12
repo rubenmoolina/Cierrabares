@@ -1,5 +1,5 @@
-import React, { useMemo, useState } from 'react';
-import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
@@ -10,7 +10,7 @@ import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { drinkMetrics } from '../nutrition';
 import { TINTS, padBottom, useTheme } from '../theme';
-import { DRINK_TYPES, FORMATS, VARIETY_CHIPS, makeId, typeInfo } from '../types';
+import { DRINK_TYPES, FORMATS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
 
@@ -90,16 +90,21 @@ export default function AddSheet({
   type,
   editing,
   prefill,
+  lastOfType,
   onChangeType,
   onClose,
   onSave,
+  onRepeatLast,
 }: {
   type: DrinkType | null;
   editing: Drink | null;
   prefill?: Prefill;
+  /** Última bebida de la categoría abierta (no de las últimas bebidas en general). */
+  lastOfType?: Drink;
   onChangeType: (t: DrinkType) => void;
   onClose: () => void;
   onSave: (d: Drink) => void;
+  onRepeatLast: (d: Drink) => void;
 }) {
   const open = type !== null;
   // Mantiene el último tipo mientras la hoja se cierra, para que no parpadee el contenido.
@@ -114,11 +119,16 @@ export default function AddSheet({
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
   // Con datos del escáner el formulario se conserva al cambiar de categoría; si no, cada tipo empieza limpio.
   const key = `${open ? 'o' : 'c'}:${prefill ? prefill.barcode : t}:${editing?.id ?? 'new'}`;
+  // Dos pasos: al elegir una categoría sale lo rápido a media pantalla; deslizando hacia arriba, el formulario completo.
+  // Editar una bebida o venir del escáner abre directamente el formulario completo.
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  const expanded = !!editing || !!prefill || expandedKey === key;
 
   return (
     <Sheet
       open={open}
       onClose={onClose}
+      onExpand={expanded ? undefined : () => setExpandedKey(key)}
       header={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 12 }}>
           <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: color + '30', alignItems: 'center', justifyContent: 'center' }}>
@@ -126,7 +136,7 @@ export default function AddSheet({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontSize: 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
-            <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>Todo es opcional. Rellena solo lo que quieras.</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desliza hacia arriba para ver todo.'}</Text>
           </View>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="x" size={18} color={c.textSecondary} />
@@ -134,7 +144,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} onChangeType={onChangeType} color={color} maxHeight={height * 0.94 - 150} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} last={lastOfType} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={height * 0.94 - 150} onSave={onSave} />
     </Sheet>
   );
 }
@@ -143,6 +153,10 @@ function FormBody({
   type,
   editing,
   prefill,
+  expanded,
+  onExpand,
+  last,
+  onRepeatLast,
   onChangeType,
   color,
   maxHeight,
@@ -151,6 +165,10 @@ function FormBody({
   type: DrinkType;
   editing: Drink | null;
   prefill?: Prefill;
+  expanded: boolean;
+  onExpand: () => void;
+  last?: Drink;
+  onRepeatLast: (d: Drink) => void;
   onChangeType: (t: DrinkType) => void;
   color: string;
   maxHeight: number;
@@ -265,6 +283,54 @@ function FormBody({
   ) : null;
   const abvRow = <FieldRow label="Graduación %" value={f.abv} onChangeText={(v) => set('abv', v)} keyboardType="decimal-pad" placeholder="Típica si lo dejas vacío" />;
 
+  if (!expanded) {
+    const brandLine = [f.brand, f.product || f.variety].filter(Boolean).join(' · ');
+    return (
+      <>
+        <ScrollView style={{ maxHeight: Math.min(maxHeight, 430) }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+          <FadeIn>
+            {last ? (
+              <Group>
+                <Row
+                  icon="repeat"
+                  iconColor={color}
+                  title="Repetir último"
+                  subtitle={[drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join(' · ')}
+                  onPress={() => onRepeatLast(last)}
+                />
+              </Group>
+            ) : null}
+            {type !== 'chupito' && <Group>{fmtChips}</Group>}
+            <Group header={brandLine ? `Marca: ${brandLine}` : 'Marca rápida'}>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
+                {popular.slice(0, 6).map((p) => (
+                  <Chip
+                    key={p}
+                    label={p}
+                    color={color}
+                    onPress={() => {
+                      const hit = searchCatalog(type, p)[0];
+                      if (hit) applyFill(hit.fill);
+                      else set('brand', p);
+                    }}
+                  />
+                ))}
+              </View>
+            </Group>
+            {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6 }}>{preview}</Text> : null}
+            {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
+          </FadeIn>
+        </ScrollView>
+        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: padBottom(12) as any, gap: 6 }}>
+          <Button label={`Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+          <Pressable onPress={onExpand} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>Más detalles ↑</Text>
+          </Pressable>
+        </View>
+      </>
+    );
+  }
+
   return (
     <>
       <ScrollView style={{ maxHeight }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
@@ -309,6 +375,8 @@ function FormBody({
         </View>
 
         <Group header="Bebida">
+          {type === 'cerveza' && fmtChips}
+          {type === 'cerveza' && <FieldRow label="Cantidad ml" value={f.ml} onChangeText={(v) => set('ml', v)} keyboardType="number-pad" placeholder="Opcional" />}
           {type === 'cerveza' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Mahou, Estrella Galicia…" />}
           {type === 'vino' && <FieldRow label="Bodega" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Marqués de Cáceres…" />}
           {type === 'chupito' && <FieldRow label="Licor" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Jägermeister, Cuervo…" />}
@@ -325,8 +393,8 @@ function FormBody({
           {type === 'cubata' && (
             <ChipsRow label="Mezcla" options={MIXERS} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
           )}
-          {type !== 'chupito' && fmtChips}
-          {type !== 'chupito' && <FieldRow label="Cantidad ml" value={f.ml} onChangeText={(v) => set('ml', v)} keyboardType="number-pad" placeholder={type === 'cubata' ? 'Licor servido' : 'Opcional'} />}
+          {type !== 'chupito' && type !== 'cerveza' && fmtChips}
+          {type !== 'chupito' && type !== 'cerveza' && <FieldRow label="Cantidad ml" value={f.ml} onChangeText={(v) => set('ml', v)} keyboardType="number-pad" placeholder={type === 'cubata' ? 'Licor servido' : 'Opcional'} />}
           {abvRow}
         </Group>
 
@@ -376,4 +444,13 @@ function FormBody({
       />
     </>
   );
+}
+
+/** Aparece con un fundido suave al cambiar de paso en la hoja. */
+function FadeIn({ children }: { children: React.ReactNode }) {
+  const o = useRef(new Animated.Value(0)).current;
+  useEffect(() => {
+    Animated.timing(o, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [o]);
+  return <Animated.View style={{ opacity: o }}>{children}</Animated.View>;
 }

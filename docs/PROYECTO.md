@@ -1,6 +1,6 @@
 # Cierrabares: estado del proyecto
 
-Documento de traspaso para seguir trabajando versión a versión. Última versión: **2.0.2**. Siguiente: **2.0.3** (correcciones y pulido).
+Documento de traspaso para seguir trabajando versión a versión. Última versión: **2.0.3**. Siguiente: **2.0.4** (correcciones y pulido).
 
 ## Qué es
 App personal para anotar bebidas alcohólicas y ver estadísticas. Sin App Store: **PWA** en GitHub Pages (iPhone y cualquiera) y **APK de Android** generado con GitHub Actions. Todos los datos viven en el dispositivo (AsyncStorage / localStorage). Única llamada a internet: consulta opcional de códigos de barras a Open Food Facts. Idioma: español. Quien la usa y prueba no programa; un amigo programador continuará el código.
@@ -24,12 +24,13 @@ Expo SDK 58, React Native 0.88, TypeScript, react-native-web, react-native-svg, 
 - Escáner: tarjeta en «Añadir» (no es una pestaña) y también dentro de cada categoría.
 - Término «recap» (nunca «rewind»). Tarjeta: título «Cierrabares, esta/este es tu {semana/mes/año}», segunda línea con el periodo, sin logo, colores por categoría, UBE y kcal, fondo oscuro.
 - Icono: vaso con dos hielos algo hundidos, líquido de un solo tono, «+» camuflado.
+- Hoja de añadir en dos pasos (rápido a media pantalla, completo al deslizar arriba); «Repetir último» es por categoría. Cerveza: formatos españoles primero y tamaño antes que estilo.
 - Una sola exportación en Ajustes con tarjeta de consejo para preguntar a una IA.
 
 ## Cómo publicar
 1. `git push` a GitHub; etiqueta `v2.0.x` para el APK (Actions → Releases).
 2. Web: `npm run build:web` y publicar `dist` en GitHub Pages.
-3. En iPhone, cerrar y reabrir la web app (o reinstalarla) para renovar la caché del service worker (versión actual `cierrabares-v4`; súbela cuando cambie algo importante en `public/sw.js`).
+3. En iPhone, cerrar y reabrir la web app (o reinstalarla) para renovar la caché del service worker (versión actual `cierrabares-v5`; súbela cuando cambie algo importante en `public/sw.js`).
 4. Cambiar de id de paquete hace que Android trate la app como nueva: los datos de la versión «Cuenta Copas» no pasan solos (exportar CSV y importar).
 
 ## Sin verificar en dispositivo real
@@ -41,5 +42,7 @@ Expo SDK 58, React Native 0.88, TypeScript, react-native-web, react-native-svg, 
 - La firma del APK es la de depuración de Expo: vale entre amigos, no para Google Play.
 - Chupito y cubata no se pueden deducir de un código de barras (un destilado se guarda como licor).
 
-## Pendiente para 2.0.3
-Recoger los fallos que encuentre el usuario al probar 2.0.2 en su móvil y añadirlos aquí antes de empezar.
+## Pendiente para 2.0.4
+- Confirmar en iPhone real (15 y 6) que desaparece el hueco inferior. Si no, abrir Ajustes, tocar 7 veces la versión y mandar el texto del panel: sirve para decidir si hace falta cambiar `apple-mobile-web-app-status-bar-style` a `black` (obliga a reinstalar la app).
+- Probar en móvil la hoja en dos pasos y las estadísticas de cerveza.
+- Recoger los fallos nuevos.

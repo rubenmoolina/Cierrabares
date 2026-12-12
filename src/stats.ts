@@ -1,6 +1,6 @@
 // Toda la lógica de estadísticas vive aquí, sin dependencias de React Native,
 // para poder probarla con `npm test`.
-import { DRINK_TYPES } from './types';
+import { DRINK_TYPES, beerServe } from './types';
 import type { Drink, DrinkType } from './types';
 import { normalize } from './text';
 import { totalsOf } from './nutrition';
@@ -122,5 +122,64 @@ export function computeStats(drinks: Drink[]): Stats {
     byWeekday,
     firstDate: dates[0] ?? null,
     lastDate: dates[dates.length - 1] ?? null,
+  };
+}
+
+export interface BeerStats {
+  total: number;
+  ml: number;
+  ube: number;
+  kcal: number;
+  /** Graduación media ponderada por cantidad. */
+  avgAbv: number | null;
+  serve: { key: 'grifo' | 'botella' | 'sin'; count: number; ml: number }[];
+  byFormat: Count[];
+  byStyle: Count[];
+  byBrand: Count[];
+  topProducts: Count[];
+  /** Cervezas por día con cerveza. */
+  perActiveDay: number;
+  /** Día de la semana con más cervezas (lunes = 0). */
+  topWeekday: { index: number; count: number } | null;
+  /** Tamaño habitual: el formato más repetido. */
+  favoriteFormat: Count | null;
+}
+
+/** Estadísticas detalladas solo de cervezas. Devuelve null si no hay ninguna. */
+export function computeBeerStats(drinks: Drink[]): BeerStats | null {
+  const beers = drinks.filter((d) => d.type === 'cerveza');
+  if (beers.length === 0) return null;
+  const t = totalsOf(beers);
+  const serve = (['grifo', 'botella', 'sin'] as const)
+    .map((key) => {
+      const list = beers.filter((d) => beerServe(d) === key);
+      return { key, count: list.length, ml: totalsOf(list).ml };
+    })
+    .filter((x) => x.count > 0);
+  const weekdays = [0, 0, 0, 0, 0, 0, 0];
+  const days = new Set<string>();
+  for (const d of beers) {
+    weekdays[weekdayIndex(d.date)] += 1;
+    days.add(d.date);
+  }
+  const best = weekdays.reduce((bi, n, i) => (n > weekdays[bi] ? i : bi), 0);
+  const byFormat = countBy(beers, (d) => d.format);
+  return {
+    total: beers.length,
+    ml: t.ml,
+    ube: t.ube,
+    kcal: t.kcal,
+    avgAbv: t.ml > 0 ? (t.grams / (t.ml * 0.789)) * 100 : null,
+    serve,
+    byFormat,
+    byStyle: countBy(beers, (d) => d.variety),
+    byBrand: countBy(beers, (d) => d.brand),
+    topProducts: countBy(beers, (d) => {
+      const second = d.product?.trim() || d.variety.trim();
+      return d.brand.trim() && second ? `${d.brand.trim()} · ${second}` : undefined;
+    }),
+    perActiveDay: beers.length / days.size,
+    topWeekday: weekdays[best] > 0 ? { index: best, count: weekdays[best] } : null,
+    favoriteFormat: byFormat[0] ?? null,
   };
 }

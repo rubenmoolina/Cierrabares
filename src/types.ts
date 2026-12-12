@@ -76,12 +76,18 @@ export interface FormatOption {
 
 /** Formatos habituales en España. En un cubata, los ml son de licor. */
 export const FORMATS: Record<DrinkType, FormatOption[]> = {
+  // Primero los formatos habituales en España; las medidas inglesas, al final.
   cerveza: [
     { label: 'Caña', ml: 200 },
     { label: 'Tercio', ml: 330 },
+    { label: 'Copa', ml: 330 },
+    { label: 'Jarra', ml: 500 },
+    { label: 'Botellín 25', ml: 250 },
+    { label: 'Botellín 22', ml: 220 },
+    { label: 'Biberón 20', ml: 200 },
     { label: 'Doble', ml: 400 },
-    { label: 'Pinta', ml: 568 },
     { label: 'Litro', ml: 1000 },
+    { label: 'Pinta', ml: 568 },
   ],
   vino: [
     { label: 'Copa', ml: 150 },
@@ -150,4 +156,16 @@ export function drinkMeta(d: Drink): string[] {
 
 export function makeId(): string {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+}
+
+/** Formatos de cerveza que salen del grifo; el resto (tercio, botellín, biberón, litro) son botella o lata. */
+const BEER_DRAUGHT = ['Caña', 'Copa', 'Jarra', 'Doble', 'Pinta'];
+const BEER_BOTTLE = ['Tercio', 'Botellín 25', 'Botellín 22', 'Biberón 20', 'Litro', 'Botellín'];
+
+/** Cómo se sirvió una cerveza, deducido del formato (o del código de barras, que implica envase). */
+export function beerServe(d: Pick<Drink, 'format' | 'barcode'>): 'grifo' | 'botella' | 'sin' {
+  if (d.format && BEER_DRAUGHT.includes(d.format)) return 'grifo';
+  if (d.format && BEER_BOTTLE.includes(d.format)) return 'botella';
+  if (d.barcode) return 'botella';
+  return 'sin';
 }

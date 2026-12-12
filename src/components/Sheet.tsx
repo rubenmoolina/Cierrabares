@@ -15,6 +15,7 @@ export function Sheet({
   header,
   children,
   footer,
+  onExpand,
 }: {
   open: boolean;
   onClose: () => void;
@@ -22,11 +23,15 @@ export function Sheet({
   header: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
+  /** Si existe, deslizar el contenido hacia arriba lo llama (hoja a medias → formulario completo). */
+  onExpand?: () => void;
 }) {
   const { c } = useTheme();
   const height = Dimensions.get('window').height;
   const y = useRef(new Animated.Value(height)).current;
   const [mounted, setMounted] = useState(open);
+  const expandRef = useRef(onExpand);
+  expandRef.current = onExpand;
 
   useEffect(() => {
     if (open) {
@@ -41,10 +46,13 @@ export function Sheet({
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => g.dy > 6 && Math.abs(g.dy) > Math.abs(g.dx),
+        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dy) > 6 && Math.abs(g.dy) > Math.abs(g.dx) && (g.dy > 0 || !!expandRef.current),
         onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
-          if (g.dy > 120 || g.vy > 0.9) onClose();
+          if (g.dy < -40 || (g.dy < -12 && g.vy < -0.6)) {
+            Animated.spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 0 }).start();
+            expandRef.current?.();
+          } else if (g.dy > 120 || g.vy > 0.9) onClose();
           else Animated.spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 4 }).start();
         },
       }),
@@ -66,7 +74,7 @@ export function Sheet({
             <View style={{ alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: c.textTertiary, marginBottom: 6 }} />
             {header}
           </View>
-          <View style={{ flexShrink: 1 }}>{children}</View>
+          <View style={{ flexShrink: 1 }} {...(onExpand ? pan.panHandlers : {})}>{children}</View>
           {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: padBottom(12) as any }}>{footer}</View> : null}
         </Glass>
       </Animated.View>

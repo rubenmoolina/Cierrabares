@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GlassBackground } from './src/components/Glass';
@@ -76,7 +76,7 @@ export default function App() {
     setToast({ ...t, id: toastId.current });
   }, []);
 
-  const pending: PendingSummary[] = loaded ? pendingSummaries(drinks, new Date(), seen) : [];
+  const pending: PendingSummary[] = useMemo(() => (loaded ? pendingSummaries(drinks, new Date(), seen) : []), [loaded, drinks, seen]);
 
   const markSeen = useCallback((key: string) => {
     setSeen((prev) => {
@@ -165,6 +165,16 @@ export default function App() {
     [],
   );
 
+  // Última bebida de la categoría abierta, para «Repetir último».
+  const lastOfType = useMemo(() => {
+    if (!sheetType) return undefined;
+    let best: Drink | undefined;
+    for (const d of drinks) {
+      if (d.type !== sheetType) continue;
+      if (!best || d.date > best.date || (d.date === best.date && d.createdAt > best.createdAt)) best = d;
+    }
+    return best;
+  }, [drinks, sheetType]);
   const accent = sheetType ? TINTS[sheetType].main : c.accent;
 
   // Escáner del acceso directo: lee el código, lo busca y abre la ficha ya clasificada.
@@ -187,7 +197,10 @@ export default function App() {
     [showToast, c.accent],
   );
 
-  const pages = !loaded
+  // Las pantallas solo se vuelven a dibujar si cambian sus datos: cambiar de pestaña, abrir una hoja o mostrar un aviso no las toca.
+  const pages = useMemo(
+    () =>
+      !loaded
     ? []
     : [
         <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeat} onScan={() => setScanOpen(true)} />,
@@ -201,7 +214,10 @@ export default function App() {
           onImport={(imported) => setDrinks((prev) => [...prev, ...imported])}
           onClear={() => setDrinks([])}
         />,
-      ];
+      ],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loaded, drinks, focus, notificationsOn, repeat, remove, markSeen, toggleNotifications],
+  );
 
   return (
     <View style={{ flex: 1 }}>
@@ -219,9 +235,14 @@ export default function App() {
         type={sheetType}
         editing={editing}
         prefill={sheet?.prefill}
+        lastOfType={lastOfType}
         onChangeType={(t) => setSheet((cur) => (cur ? { ...cur, type: t } : cur))}
         onClose={closeSheet}
         onSave={saveFromSheet}
+        onRepeatLast={(d) => {
+          repeat(d);
+          closeSheet();
+        }}
       />
       <ShareSheet
         open={share.open}

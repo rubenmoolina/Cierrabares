@@ -1,5 +1,14 @@
 # Cambios
 
+## 2.0.3
+- **iOS, hueco blanco abajo:** causa documentada: al abrir la app instalada con la barra de estado translúcida, iOS da una altura una barra de estado más corta que la pantalla y deja sin pintar una franja. Ahora la raíz usa `100vh` en modo app instalada, se mide varias veces tras abrir y, además, la zona sin pintar ya no es negra. Incluye un panel de diagnóstico: en Ajustes, 7 toques seguidos sobre «Cierrabares · v2.0.3» muestran las medidas de pantalla (con botón de copiar).
+- **Cerveza:** nuevos formatos (copa 33 cl, jarra 50 cl, botellín 25 y 22 cl, biberón 20 cl) y orden español primero, pintas al final. En la ficha el tamaño va antes que el estilo.
+- **Estadísticas de cerveza:** nuevo bloque «Cerveza al detalle» (total, litros, graduación media, UBE, kcal, día más cervecero), grifo o botella, formatos, estilos, marcas y cervezas favoritas.
+- **Hoja en dos pasos:** al elegir una categoría sale a media pantalla con «Repetir último» (de esa categoría), tamaño y marca rápida; deslizando hacia arriba (o «Más detalles») se abre el formulario completo.
+- **Recap, último slide:** porcentaje junto al nombre, barras con extremo redondeado y zona vacía del mismo color, más clara.
+- **Rendimiento:** quitado el desenfoque en las tarjetas (solo en barra, hojas y avisos) y el movimiento continuo del fondo; las pantallas dejan de repintarse al cambiar de pestaña; las páginas ocultas no se pintan; menos animaciones simultáneas en el Diario. Medido en 500 bebidas: tareas largas de 1314 ms a 0 ms, fotograma más lento de 150 ms a 33 ms.
+- Limpieza: imagen sin uso (`splash-icon.png`) y código sin uso fuera.
+
 ## 2.0.2 (Cierrabares)
 - Renombrada de «Cuenta Copas» a **Cierrabares** (id `com.cierrabares.app`; las claves de datos siguen siendo `cuenta-copas:*` para no perder datos).
 - Pestañas deslizables y barra inferior arrastrable de punta a punta (`Pager`, `TabBar`).
