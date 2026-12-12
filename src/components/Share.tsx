@@ -256,7 +256,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
       tint: heroTint(data),
       node: (
         <View style={{ flex: 1, paddingTop: 30, paddingBottom: 8, gap: 18 }}>
-          <Rise index={0}><Text style={{ color: white, fontSize: 44, fontWeight: '800', letterSpacing: -1.5 }}>Así se repartió</Text></Rise>
+          <Rise index={0}><Text style={{ color: white, fontSize: 44, fontWeight: '800', letterSpacing: -1.5 }}>Cómo se ha repartido</Text></Rise>
           <View style={{ flex: 1, gap: 12, justifyContent: 'center' }}>
             {rowsT.map((t, n) => {
               const cc = col(t.type);
