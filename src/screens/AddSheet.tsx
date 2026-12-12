@@ -9,6 +9,7 @@ import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { drinkMetrics } from '../nutrition';
+import { normalize } from '../text';
 import { TINTS, padBottom, useTheme } from '../theme';
 import { DRINK_TYPES, FORMATS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
@@ -303,18 +304,27 @@ function FormBody({
             {type !== 'chupito' && <Group>{fmtChips}</Group>}
             <Group header={brandLine ? `Marca: ${brandLine}` : 'Marca rápida'}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
-                {popular.slice(0, 6).map((p) => (
-                  <Chip
-                    key={p}
-                    label={p}
-                    color={color}
-                    onPress={() => {
-                      const hit = searchCatalog(type, p)[0];
-                      if (hit) applyFill(hit.fill);
-                      else set('brand', p);
-                    }}
-                  />
-                ))}
+                {popular.slice(0, 6).map((p) => {
+                  const active = [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));
+                  return (
+                    <Chip
+                      key={p}
+                      label={p}
+                      color={color}
+                      active={active}
+                      onPress={() => {
+                        if (active) {
+                          // Volver a pulsar la marca elegida la quita.
+                          setF((cur) => ({ ...cur, brand: '', product: '', variety: '' }));
+                          return;
+                        }
+                        const hit = searchCatalog(type, p)[0];
+                        if (hit) applyFill(hit.fill);
+                        else set('brand', p);
+                      }}
+                    />
+                  );
+                })}
               </View>
             </Group>
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6 }}>{preview}</Text> : null}
