@@ -1,7 +1,7 @@
 {
   "name": "Cierrabares",
   "short_name": "Cierrabares",
-  "description": "Registra tus cervezas, vinos y cócteles y mira tus estadísticas.",
+  "description": "Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",

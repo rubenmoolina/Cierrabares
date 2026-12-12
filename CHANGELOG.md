@@ -7,6 +7,9 @@
 - **Hoja en dos pasos:** al elegir una categoría sale a media pantalla con «Repetir último» (de esa categoría), tamaño y marca rápida; deslizando hacia arriba (o «Más detalles») se abre el formulario completo.
 - **Recap, último slide:** porcentaje junto al nombre, barras con extremo redondeado y zona vacía del mismo color, más clara.
 - **Rendimiento:** quitado el desenfoque en las tarjetas (solo en barra, hojas y avisos) y el movimiento continuo del fondo; las pantallas dejan de repintarse al cambiar de pestaña; las páginas ocultas no se pintan; menos animaciones simultáneas en el Diario. Medido en 500 bebidas: tareas largas de 1314 ms a 0 ms, fotograma más lento de 150 ms a 33 ms.
+- **Menú rápido:** la marca elegida se resalta igual que el formato (y se desmarca al tocarla de nuevo).
+- **Recap:** barras de progreso y botón de cerrar por debajo de la franja translúcida que iOS 26 pinta arriba.
+- Descripción de la app en la web (`description`, Open Graph y manifest).
 - Limpieza: imagen sin uso (`splash-icon.png`) y código sin uso fuera.
 
 ## 2.0.2 (Cierrabares)

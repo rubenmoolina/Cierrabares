@@ -2,6 +2,7 @@
   "expo": {
     "name": "Cierrabares",
     "slug": "cierrabares",
+    "description": "Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil.",
     "version": "2.0.3",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
