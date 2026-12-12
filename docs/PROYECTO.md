@@ -1,6 +1,6 @@
 # Cierrabares: estado del proyecto
 
-Documento de traspaso para seguir trabajando versión a versión. Última versión: **2.0.4**. Siguiente: **2.0.4** (correcciones y pulido).
+Documento de traspaso para seguir trabajando versión a versión. Última versión: **2.0.3**. Siguiente: **2.0.4** (correcciones y pulido).
 
 ## Qué es
 App personal para anotar bebidas alcohólicas y ver estadísticas. Sin App Store: **PWA** en GitHub Pages (iPhone y cualquiera) y **APK de Android** generado con GitHub Actions. Todos los datos viven en el dispositivo (AsyncStorage / localStorage). Única llamada a internet: consulta opcional de códigos de barras a Open Food Facts. Idioma: español. Quien la usa y prueba no programa; un amigo programador continuará el código.

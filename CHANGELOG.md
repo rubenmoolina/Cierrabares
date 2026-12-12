@@ -1,12 +1,10 @@
 # Cambios
 
-## 2.0.4
+## 2.0.3
 - **Android:** los botones de abajo (Añadir bebida, barra de pestañas) ya no quedan bajo la barra de navegación de 3 botones o gestos (Samsung y otros): se suma la altura real de esa barra.
 - **Menú rápido:** la marca elegida se resalta igual que el formato (y se desmarca al tocarla de nuevo).
 - **Recap:** barras de progreso y botón de cerrar por debajo de la franja translúcida que iOS 26 pinta arriba.
 - Descripción de la app en la web (`description`, Open Graph y manifest) y `versionCode` de Android para poder actualizar encima.
-
-## 2.0.3
 - **iOS, hueco blanco abajo:** causa documentada: al abrir la app instalada con la barra de estado translúcida, iOS da una altura una barra de estado más corta que la pantalla y deja sin pintar una franja. Ahora la raíz usa `100vh` en modo app instalada, se mide varias veces tras abrir y, además, la zona sin pintar ya no es negra. Incluye un panel de diagnóstico: en Ajustes, 7 toques seguidos sobre «Cierrabares · v2.0.3» muestran las medidas de pantalla (con botón de copiar).
 - **Cerveza:** nuevos formatos (copa 33 cl, jarra 50 cl, botellín 25 y 22 cl, biberón 20 cl) y orden español primero, pintas al final. En la ficha el tamaño va antes que el estilo.
 - **Estadísticas de cerveza:** nuevo bloque «Cerveza al detalle» (total, litros, graduación media, UBE, kcal, día más cervecero), grifo o botella, formatos, estilos, marcas y cervezas favoritas.
