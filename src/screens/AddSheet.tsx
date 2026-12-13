@@ -5,7 +5,7 @@ import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
 import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
-import { useKeyboardHeight, useInsets as useInsetsHook } from '../insets';
+import { useKeyboardBox, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
@@ -121,7 +121,9 @@ export default function AddSheet({
   const info = typeInfo(t);
   const { c } = useTheme();
   const { height } = useWindowDimensions();
-  const kb = useKeyboardHeight();
+  const kbBox = useKeyboardBox();
+  const kb = kbBox.kb;
+  const visibleH = kb ? (Platform.OS === 'web' ? kbBox.height : height - kb) - 8 : height * 0.94;
   const ins = useInsetsHook();
 
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
@@ -158,7 +160,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, (kb ? height - kb - 8 : height * 0.94) - 118 - 128 - (Platform.OS === 'web' ? 34 : ins.bottom))} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, visibleH - 118 - 128 - (kb ? 0 : Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} onSave={onSave} />
     </Sheet>
   );
 }
@@ -176,6 +178,7 @@ function FormBody({
   onChangeType,
   color,
   maxHeight,
+  keyboard,
   onSave,
 }: {
   type: DrinkType;
@@ -190,6 +193,8 @@ function FormBody({
   onChangeType: (t: DrinkType) => void;
   color: string;
   maxHeight: number;
+  /** Con el teclado abierto no hace falta dejar sitio a la barra de gestos. */
+  keyboard?: boolean;
   onSave: (d: Drink) => void;
 }) {
   const { c } = useTheme();
@@ -345,7 +350,7 @@ function FormBody({
     ) : null;
 
   const footer = (showToggle: 'more' | 'less' | null) => (
-    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: pb(12) as any, gap: 8 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: (keyboard ? 12 : pb(12)) as any, gap: 8 }}>
       <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
       {showToggle ? (
         <Pressable

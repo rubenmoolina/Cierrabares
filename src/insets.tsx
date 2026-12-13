@@ -78,21 +78,41 @@ export function useInsets(): Insets {
   }, [top, bottom, guess]);
 }
 
+export interface KeyboardBox {
+  /** Altura que tapa el teclado (con la barra de autorrelleno en iPhone). 0 si no hay. */
+  kb: number;
+  /** Zona realmente visible (web): arriba y alto respecto a la ventana de la página. */
+  top: number;
+  height: number;
+}
+
+/** iPhone con la app añadida a inicio: ahí la barra de autorrelleno del teclado se dibuja encima y la vista no la descuenta. */
+function iosStandalone(): boolean {
+  const g = globalThis as any;
+  const ios = /iPhone|iPad|iPod/.test(g.navigator?.userAgent ?? '');
+  return ios && (g.navigator?.standalone === true || !!g.matchMedia?.('(display-mode: standalone)')?.matches);
+}
+const ACCESSORY_BAR = 50;
+
 /**
- * Altura del teclado que tapa la pantalla (0 si no hay). La hoja de añadir sube esa altura
+ * Teclado que tapa la pantalla y zona visible. La hoja de añadir se coloca justo en esa zona
  * para que lo que escribes no se mueva ni quede tapado.
- * - Web: visualViewport (en iPhone el teclado no cambia la ventana, solo la vista).
+ * - Web: visualViewport. En iPhone el teclado no cambia la ventana, solo la vista; además Safari desplaza la página,
+ *   por eso se usa la posición real de la zona visible (offsetTop) y no solo el alto.
  * - Móvil: eventos del teclado; en Android se mide contra la ventana real por si el sistema ya la redimensiona.
  */
-export function useKeyboardHeight(): number {
-  const [h, setH] = React.useState(0);
+export function useKeyboardBox(): KeyboardBox {
+  const [box, setBox] = React.useState<KeyboardBox>({ kb: 0, top: 0, height: 0 });
   React.useEffect(() => {
     if (Platform.OS === 'web') {
       const vv = (globalThis as any).visualViewport;
       if (!vv) return;
       const update = () => {
-        const kb = Math.round((globalThis as any).innerHeight - vv.height - vv.offsetTop);
-        setH(kb > 120 ? kb : 0);
+        const raw = Math.round((globalThis as any).innerHeight - vv.height - vv.offsetTop);
+        if (raw > 120) {
+          const extra = iosStandalone() ? ACCESSORY_BAR : 0;
+          setBox({ kb: raw + extra, top: Math.round(vv.offsetTop), height: Math.round(vv.height - extra) });
+        } else setBox((b) => (b.kb === 0 ? b : { kb: 0, top: 0, height: 0 }));
       };
       update();
       vv.addEventListener('resize', update);
@@ -104,13 +124,18 @@ export function useKeyboardHeight(): number {
     }
     const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
       const win = Dimensions.get('window').height;
-      setH(Platform.OS === 'ios' ? e.endCoordinates.height : Math.max(0, Math.round(win - e.endCoordinates.screenY)));
+      const kb = Platform.OS === 'ios' ? e.endCoordinates.height : Math.max(0, Math.round(win - e.endCoordinates.screenY));
+      setBox({ kb, top: 0, height: win - kb });
     });
-    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setH(0));
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setBox({ kb: 0, top: 0, height: 0 }));
     return () => {
       show.remove();
       hide.remove();
     };
   }, []);
-  return h;
+  return box;
+}
+
+export function useKeyboardHeight(): number {
+  return useKeyboardBox().kb;
 }
