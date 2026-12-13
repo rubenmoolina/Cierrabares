@@ -8,10 +8,11 @@ import { RankBadge } from './Asco';
 import { Rise, EnterContext } from './Rise';
 import { Sheet } from './Sheet';
 import { Button } from './ui';
-import { NEUTRAL_TINT, TINTS, roundedFont, useTheme } from '../theme';
+import { NEUTRAL_TINT, TINTS, kindTint, roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { typeInfo } from '../types';
-import type { DrinkType } from '../types';
+import { kindLabel } from '../types';
+import type { DrinkType, StatKind } from '../types';
 import { tap } from '../haptics';
 
 /** Lo necesario para pintar la tarjeta y las historias de un resumen. */
@@ -26,7 +27,7 @@ export interface ShareData {
   top: { name: string; count: number; type?: DrinkType }[];
   star?: { name: string; count: number; type?: DrinkType };
   busiest?: { label: string; count: number };
-  byType: { type: DrinkType; count: number }[];
+  byType: { type: StatKind; count: number }[];
   /** Ascómetro del periodo (si está activado). */
   /** Rango de toda la vida (Ascómetro). */
   rank?: { title: string; icon: string };
@@ -35,8 +36,8 @@ export interface ShareData {
 
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-const col = (t?: DrinkType) => (t ? TINTS[t].main : NEUTRAL_TINT.main);
-const heroTint = (d: ShareData) => (d.byType[0] ? { main: NEUTRAL_TINT.main, alt: TINTS[d.byType[0].type].main } : NEUTRAL_TINT);
+const col = (t?: StatKind) => (t ? kindTint(t).main : NEUTRAL_TINT.main);
+const heroTint = (d: ShareData) => (d.byType[0] ? { main: NEUTRAL_TINT.main, alt: kindTint(d.byType[0].type).main } : NEUTRAL_TINT);
 
 /**
  * Tarjeta vertical (9:16) pensada para historias. Siempre oscura para que se vea igual en todas partes.
@@ -49,7 +50,7 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
   const sum = Math.max(1, data.byType.reduce((a, t) => a + t.count, 0));
   const GOLD = '#F5B83D';
   const a = data.asco;
-  const label = (t: string) => ({ cerveza: 'Cerveza', vino: 'Vino', chupito: 'Chupito', cubata: 'Cubata', coctel: 'Cóctel', licor: 'Licor', sidra: 'Sidra', otros: 'Otros' } as Record<string, string>)[t] ?? t;
+  const label = (t: string) => ({ cerveza: 'Cerveza', vino: 'Vino', chupito: 'Chupito', cubata: 'Cubata', coctel: 'Cóctel', licor: 'Licor', carajillo: 'Carajillo', sidra: 'Sidra', otros: 'Otros' } as Record<string, string>)[t] ?? t;
   const rankName = data.rank ? data.rank.title.split(',')[0] : '';
   return (
     <View style={{ width, height: (width * 16) / 9, borderRadius: flat ? 0 : 26 * s, overflow: 'hidden', backgroundColor: '#080A14', paddingHorizontal: 20 * s, paddingTop: 20 * s, paddingBottom: 16 * s, justifyContent: 'space-between' }}>
@@ -340,7 +341,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
                       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(24, (t.count / maxT) * 100)}%`, backgroundColor: cc, borderRadius: 28 }} />
                       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24 }}>
                         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap' }}>
-                          <Text style={{ color: white, fontSize: 36, fontWeight: '800', letterSpacing: -0.8 }}>{typeInfo(t.type).label}</Text>
+                          <Text style={{ color: white, fontSize: 36, fontWeight: '800', letterSpacing: -0.8 }}>{kindLabel(t.type)}</Text>
                           <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: 24, fontWeight: '700', marginLeft: 12 }}>{`${Math.round((t.count / sumT) * 100)}%`}</Text>
                         </View>
                         <Text style={{ color: white, fontSize: 60, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -2 }}>{t.count}</Text>

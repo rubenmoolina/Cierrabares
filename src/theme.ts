@@ -1,5 +1,5 @@
 import { Platform, useColorScheme } from 'react-native';
-import type { DrinkType } from './types';
+import type { DrinkType, StatKind } from './types';
 
 export interface Palette {
   bg: string;
@@ -74,6 +74,10 @@ export const TINTS: Record<DrinkType, Tint> = {
   sidra: { main: '#8FB339', alt: '#E0C23A' },
   otros: { main: '#8A93A8', alt: '#5AA2FF' },
 };
+
+/** El carajillo cuenta aparte del licor, con su propio color (café). */
+export const KIND_TINTS: Record<StatKind, Tint> = { ...TINTS, carajillo: { main: '#B07A4F', alt: '#E0A66B' } };
+export const kindTint = (k: StatKind): Tint => KIND_TINTS[k];
 
 export const NEUTRAL_TINT: Tint = { main: '#2F6FD0', alt: '#7C4AE0' };
 

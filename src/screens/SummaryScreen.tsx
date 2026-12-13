@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
-import { computeBeerStats, computeStats, typeRows } from '../stats';
+import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
@@ -14,8 +14,8 @@ import { ALL_CARDS, ASCO_WARNING, RANKS, SECRET_LINES, formatPts, lineFor, rankF
 import { AscoCardView, DIAMOND, RankBadge } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
-import { roundedFont, TINTS, useTheme } from '../theme';
-import { typeInfo } from '../types';
+import { kindTint, roundedFont, TINTS, useTheme } from '../theme';
+import { kindIcon, kindLabel } from '../types';
 import type { Drink } from '../types';
 import { tap } from '../haptics';
 
@@ -32,8 +32,6 @@ const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado
 const SERVE_LABEL = { grifo: 'De grifo', botella: 'Botella o lata', sin: 'Sin indicar' } as const;
 const SERVE_COLOR = { grifo: TINTS.cerveza.main, botella: TINTS.cerveza.alt, sin: '#8A93A8' } as const;
 const beerColor = TINTS.cerveza.main;
-/** Color del carajillo en el reparto: café, aparte del morado del licor. */
-const typeColor = (k: string) => (k === 'carajillo' ? '#B07A4F' : TINTS[k as keyof typeof TINTS].main);
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 const rows = (counts: Count[], limit = 6): BarRow[] =>
   counts.slice(0, limit).map((x) => ({ label: x.name, value: x.count, sub: x.avgRating !== null ? `★ ${fmt(x.avgRating)}` : undefined }));
@@ -77,7 +75,6 @@ export default function SummaryScreen({
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
-  const types = useMemo(() => typeRows(list), [list]);
   // Días que abarca lo que miras (hasta hoy si el periodo aún no ha acabado) para repartir la media de cada país.
   const europe = useMemo(() => {
     if (!beer || kind === 'night') return null;
@@ -100,14 +97,14 @@ export default function SummaryScreen({
   }, [kind, anchor, list.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const topType = stats.byType[0]?.type;
-  const color = topType ? TINTS[topType].main : c.accent;
+  const color = topType ? kindTint(topType).main : c.accent;
   const isCurrent = range ? range.end >= todayStr() : true;
   const title = kind === 'year' ? `Recap ${range?.label}` : kind === 'all' ? 'Todo el historial' : range!.label;
   const dayOf = (k: string) => { const [y, m, d] = k.split('-').map(Number); return dayLabel(k) || `${d}/${m}/${y}`; };
 
   const highlights: { icon: string; title: string; sub: string }[] = [];
   if (stats.total > 0) {
-    if (topType) highlights.push({ icon: topType, title: `Lo que más: ${typeInfo(topType).label.toLowerCase()}`, sub: `${stats.byType[0].count} de ${stats.total} bebidas` });
+    if (topType) highlights.push({ icon: kindIcon(topType), title: `Lo que más: ${kindLabel(topType).toLowerCase()}`, sub: `${stats.byType[0].count} de ${stats.total} bebidas` });
     if (stats.topBrands[0]) highlights.push({ icon: 'star', title: `Marca estrella: ${stats.topBrands[0].name}`, sub: `${stats.topBrands[0].count} ${stats.topBrands[0].count === 1 ? 'vez' : 'veces'}` });
     if (stats.topPlaces[0]) highlights.push({ icon: 'search', title: `Lugar favorito: ${stats.topPlaces[0].name}`, sub: `${stats.topPlaces[0].count} ${stats.topPlaces[0].count === 1 ? 'vez' : 'veces'}` });
     if (stats.busiestDay && stats.busiestDay.count > 1) highlights.push({ icon: 'sparkle', title: `Día más movido: ${dayLabel(stats.busiestDay.date)}`, sub: `${stats.busiestDay.count} bebidas` });
@@ -261,11 +258,11 @@ export default function SummaryScreen({
 
           <Group header="Por tipo">
             <View style={{ padding: 16, gap: 14 }}>
-              <StackBar segments={types.map((t) => ({ color: typeColor(t.key), value: t.count }))} />
-              {types.map((t) => (
-                <View key={t.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: typeColor(t.key) }} />
-                  <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{t.label}</Text>
+              <StackBar segments={stats.byType.map((t) => ({ color: kindTint(t.type).main, value: t.count }))} />
+              {stats.byType.map((t) => (
+                <View key={t.type} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: kindTint(t.type).main }} />
+                  <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{kindLabel(t.type)}</Text>
                   <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{t.count}</Text>
                 </View>
               ))}

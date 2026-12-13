@@ -54,6 +54,24 @@ export const TYPE_PAIRS: Partial<Record<DrinkType, [DrinkType, DrinkType]>> = {
   sidra: ['vino', 'sidra'],
 };
 
+/** Categoría a efectos de estadísticas: las de bebida y el carajillo, que se añade desde Licor pero cuenta aparte. */
+export type StatKind = DrinkType | 'carajillo';
+
+/** Un carajillo es un licor (o un cóctel, que también lo trae) con «Carajillo» en el formato, la variedad o la referencia. Única regla para toda la app. */
+export function isCarajillo(d: Pick<Drink, 'type' | 'format' | 'variety' | 'product'>): boolean {
+  return (d.type === 'licor' || d.type === 'coctel') && [d.format, d.variety, d.product].some((x) => !!x && x.toLowerCase().includes('carajillo'));
+}
+
+export const statKind = (d: Pick<Drink, 'type' | 'format' | 'variety' | 'product'>): StatKind => (isCarajillo(d) ? 'carajillo' : d.type);
+
+/** Nombre de una categoría de estadísticas. */
+export function kindLabel(k: StatKind): string {
+  return k === 'carajillo' ? 'Carajillo' : typeInfo(k).label;
+}
+
+/** Icono: el carajillo usa el del licor. */
+export const kindIcon = (k: StatKind): DrinkType => (k === 'carajillo' ? 'licor' : k);
+
 export function typeInfo(key: DrinkType) {
   return DRINK_TYPES.find((t) => t.key === key) ?? DRINK_TYPES[0];
 }

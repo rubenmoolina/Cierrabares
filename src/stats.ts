@@ -1,7 +1,7 @@
 // Toda la lógica de estadísticas vive aquí, sin dependencias de React Native,
 // para poder probarla con `npm test`.
-import { DRINK_TYPES, beerServe } from './types';
-import type { Drink, DrinkType } from './types';
+import { DRINK_TYPES, beerServe, statKind } from './types';
+import type { Drink, DrinkType, StatKind } from './types';
 import { normalize } from './text';
 import { totalsOf } from './nutrition';
 
@@ -21,7 +21,8 @@ export interface Stats {
   uniqueBrands: number;
   avgRating: number | null;
   alcohol: { grams: number; ube: number; kcal: number; ml: number };
-  byType: { type: DrinkType; count: number }[];
+  /** Reparto por categoría, de más a menos. El carajillo cuenta aparte del licor. */
+  byType: { type: StatKind; count: number }[];
   topBrands: Count[];
   topVarieties: Count[];
   topProducts: Count[];
@@ -74,7 +75,11 @@ export function weekdayIndex(date: string): number {
 export function computeStats(drinks: Drink[]): Stats {
   const topBrands = countBy(drinks, (d) => d.brand);
 
-  const byType = DRINK_TYPES.map((t) => ({ type: t.key, count: drinks.filter((d) => d.type === t.key).length }))
+  const kinds: StatKind[] = DRINK_TYPES.flatMap((t) => (t.key === 'licor' ? ['licor' as const, 'carajillo' as const] : [t.key]));
+  const kindCount = new Map<StatKind, number>();
+  for (const d of drinks) kindCount.set(statKind(d), (kindCount.get(statKind(d)) ?? 0) + 1);
+  const byType = kinds
+    .map((k) => ({ type: k, count: kindCount.get(k) ?? 0 }))
     .filter((t) => t.count > 0)
     .sort((a, b) => b.count - a.count);
 
@@ -184,21 +189,4 @@ export function computeBeerStats(drinks: Drink[]): BeerStats | null {
   };
 }
 
-/** El carajillo se añade desde Licor, pero en el Resumen cuenta como categoría independiente. */
-export function isCarajillo(d: Drink): boolean {
-  return d.type === 'licor' && [d.format, d.variety, d.product].some((x) => !!x && x.toLowerCase().includes('carajillo'));
-}
-
-export interface TypeRow {
-  /** Tipo de bebida o 'carajillo'. */
-  key: DrinkType | 'carajillo';
-  label: string;
-  count: number;
-}
-
-/** Reparto por categoría para el Resumen: de más a menos, con el carajillo aparte del licor. */
-export function typeRows(drinks: Drink[]): TypeRow[] {
-  const rows: TypeRow[] = DRINK_TYPES.map((t) => ({ key: t.key as TypeRow['key'], label: t.label, count: drinks.filter((d) => d.type === t.key && !isCarajillo(d)).length }));
-  rows.splice(rows.findIndex((r) => r.key === 'licor') + 1, 0, { key: 'carajillo', label: 'Carajillo', count: drinks.filter(isCarajillo).length });
-  return rows.filter((r) => r.count > 0).sort((a, b) => b.count - a.count);
-}
+export { isCarajillo } from './types';

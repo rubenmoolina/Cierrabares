@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, typeRows } from '../src/stats';
+import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from '../src/stats';
 import { parseCsv, toCsv } from '../src/csv';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
@@ -9,6 +9,7 @@ import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
 import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
 import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
+import { kindIcon, kindLabel, statKind } from '../src/types';
 
 let n = 0;
 const d = (over: Partial<Drink>): Drink => ({
@@ -296,7 +297,12 @@ test('Carajillo: se cuenta como categoría propia en el Resumen aunque se añada
   assert.equal(isCarajillo(mk({ variety: 'Carajillo', brand: 'Licor 43' })), true);
   assert.equal(isCarajillo(mk({ variety: 'Ron' })), false);
   assert.equal(isCarajillo(mk({ type: 'cerveza', format: 'Carajillo' })), false);
-  assert.deepEqual(typeRows([mk({ format: 'Carajillo' }), mk({ variety: 'Ron' }), mk({ type: 'sidra' })]).map((r) => [r.key, r.count]), [['licor', 1], ['carajillo', 1], ['sidra', 1]]);
+  assert.equal(isCarajillo(mk({ type: 'coctel', variety: 'Carajillo' })), true);
+  assert.equal(isCarajillo(mk({ type: 'coctel', variety: 'Mojito' })), false);
+  assert.deepEqual(computeStats([mk({ format: 'Carajillo' }), mk({ variety: 'Ron' }), mk({ type: 'sidra' })]).byType.map((r) => [r.type, r.count]), [['licor', 1], ['carajillo', 1], ['sidra', 1]]);
+  assert.equal(statKind(mk({ product: 'Carajillo' })), 'carajillo');
+  assert.equal(kindLabel('carajillo'), 'Carajillo');
+  assert.equal(kindIcon('carajillo'), 'licor');
 });
 
 // ---- Catálogo: búsqueda tolerante, catálogo personal, remoto y búsqueda en internet ----

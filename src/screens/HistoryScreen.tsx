@@ -7,10 +7,13 @@ import { dayHeader, dayLabel } from '../dates';
 import { confirmAsync } from '../dialog';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../stats';
-import { TINTS, useTheme } from '../theme';
+import { kindTint, TINTS, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { DRINK_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
-import type { Drink, DrinkType } from '../types';
+import { DRINK_TYPES, drinkMeta, drinkTitle, kindIcon, kindLabel, statKind, typeInfo } from '../types';
+import type { Drink, StatKind } from '../types';
+
+/** Filtros del Diario: las categorías de siempre y, tras Licor, el Carajillo (que cuenta aparte). */
+const FILTERS: StatKind[] = DRINK_TYPES.flatMap((t) => (t.key === 'licor' ? ['licor' as const, 'carajillo' as const] : [t.key]));
 
 const PAGE = 14; // días que se muestran de golpe
 
@@ -27,7 +30,7 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
   const { c } = useTheme();
   const { pb } = useInsets();
   const [query, setQuery] = useState('');
-  const [typeFilter, setTypeFilter] = useState<DrinkType | null>(null);
+  const [typeFilter, setTypeFilter] = useState<StatKind | null>(null);
   const [days, setDays] = useState(PAGE);
   const [selected, setSelected] = useState<Drink | null>(null);
   const [lastSelected, setLastSelected] = useState<Drink | null>(null);
@@ -41,7 +44,7 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
   const groups = useMemo(() => {
     const q = normalize(query);
     const list = drinks
-      .filter((d) => !typeFilter || d.type === typeFilter)
+      .filter((d) => !typeFilter || statKind(d) === typeFilter)
       .filter((d) => !q || normalize([d.brand, d.product ?? '', d.variety, d.region ?? '', d.mixer ?? '', d.place ?? '', d.notes ?? ''].join(' ')).includes(q))
       .sort((a, b) => b.date.localeCompare(a.date) || b.createdAt - a.createdAt);
     const map = new Map<string, Drink[]>();
@@ -68,8 +71,8 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
             <SearchBar value={query} onChangeText={setQuery} placeholder="Marca, variedad, lugar…" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
               <Chip label="Todo" active={typeFilter === null} onPress={() => setTypeFilter(null)} />
-              {DRINK_TYPES.map((t) => (
-                <Chip key={t.key} label={t.label} active={typeFilter === t.key} color={TINTS[t.key].main} onPress={() => setTypeFilter(typeFilter === t.key ? null : t.key)} />
+              {FILTERS.map((k) => (
+                <Chip key={k} label={kindLabel(k)} active={typeFilter === k} color={kindTint(k).main} onPress={() => setTypeFilter(typeFilter === k ? null : k)} />
               ))}
             </ScrollView>
             <Text style={{ color: c.textSecondary, fontSize: 13, marginBottom: 14, marginLeft: 4 }}>
@@ -84,8 +87,8 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
                   {list.map((d) => (
                     <Row
                       key={d.id}
-                      icon={d.type}
-                      iconColor={TINTS[d.type].main}
+                      icon={kindIcon(statKind(d))}
+                      iconColor={kindTint(statKind(d)).main}
                       title={drinkTitle(d)}
                       subtitle={[...drinkMeta(d), d.place].filter(Boolean).join(' · ') || typeInfo(d.type).label}
                       right={d.rating ? <Stars value={d.rating} size={12} /> : undefined}
