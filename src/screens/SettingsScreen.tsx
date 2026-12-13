@@ -3,7 +3,7 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
 import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
-import { ASCO_LEVELS } from '../asco';
+import { ASCO_LEVELS, ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
 import { parseCsv, toCsv } from '../csv';
 import { dateToStr } from '../dates';
@@ -80,7 +80,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
 
       <Group
         header="Ascómetro"
-        footer="Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
+        footer={`Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria.\n\n⚠️ ${ASCO_WARNING}`}
       >
         <Row
           icon="chapa"

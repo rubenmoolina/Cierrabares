@@ -316,3 +316,8 @@ export function rankFor(points: number): { rank: Rank; index: number; next: Rank
   });
   return { rank: RANKS[i], index: i, next: RANKS[i + 1] ?? null };
 }
+
+/** Aviso permanente: el Ascómetro es una broma y no anima a beber. */
+export const ASCO_WARNING =
+  'Esto no te anima a beber: es una pulla. Cada nivel que subes, tu abuela te da menos propina, la que te gusta se aleja un poco más y en casa ya van haciendo la maleta. Subir de rango es dar más asco, no ganar nada.';
+export const ASCO_WARNING_SHORT = 'No te animamos a beber: cada nivel que subes, tu abuela te da menos propina y en casa te miran peor.';

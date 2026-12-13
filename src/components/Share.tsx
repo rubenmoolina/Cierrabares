@@ -265,6 +265,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
               {a.worst ? <Rise index={3}><Text style={{ color: '#F5B83D', fontSize: 24, fontWeight: '800' }}>{`Tu peor noche: ${a.worst}`}</Text></Rise> : null}
             </View>
             <View style={{ gap: 10 }}>
+              <Rise index={3}><Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, lineHeight: 17 }}>⚠️ No te animamos a beber: cada nivel que subes, tu abuela te da menos propina y en casa te miran peor.</Text></Rise>
               {a.cards.slice(0, 3).map((k, n) => (
                 <Rise key={k.name} index={4 + n}>
                   <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { formatPts, lineFor } from '../asco';
+import { ASCO_WARNING_SHORT, formatPts, lineFor } from '../asco';
 import type { AscoCard, AscoLevel, EarnedCard, Rank } from '../asco';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
@@ -122,6 +122,7 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
                 <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{rankUp.line}</Text>
               </View>
             ) : null}
+            <Text style={{ color: c.textTertiary, fontSize: 11.5, lineHeight: 15, textAlign: 'center', marginTop: 4 }}>{`⚠️ ${ASCO_WARNING_SHORT}`}</Text>
             {extra > 0 ? <Text style={{ color: DIAMOND, fontSize: 13.5, fontWeight: '800' }}>{`y ${extra} tarjeta${extra === 1 ? '' : 's'} más en Resumen`}</Text> : null}
           </Glass>
         </Pressable>

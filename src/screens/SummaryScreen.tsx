@@ -9,7 +9,7 @@ import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
-import { ALL_CARDS, RANKS, formatPts, lineFor, rankFor, summarize } from '../asco';
+import { ALL_CARDS, ASCO_WARNING, RANKS, formatPts, lineFor, rankFor, summarize } from '../asco';
 import { AscoCardView, DIAMOND, RankBadge } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
@@ -194,7 +194,7 @@ export default function SummaryScreen({
           {asco && asco.tally.length > 0 && (
             <Group
               header="Ascómetro"
-              footer={showAllCards ? 'Las tarjetas en gris aún no las has conseguido. Cada una dice cómo.' : `Tarjetas conseguidas en este periodo: ${asco.tally.length} de ${ALL_CARDS.length}.`}
+              footer={`${showAllCards ? 'Las tarjetas en gris aún no las has conseguido. Cada una dice cómo.' : `Tarjetas conseguidas en este periodo: ${asco.tally.length} de ${ALL_CARDS.length}.`}\n\n⚠️ ${ASCO_WARNING}`}
             >
               {life ? (
                 <View>
