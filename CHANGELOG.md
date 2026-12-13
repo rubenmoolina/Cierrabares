@@ -11,6 +11,8 @@
 - Easter eggs del Ascómetro: tarjetas de Nochebuena, Nochevieja, 1 de enero, San Fermín, martes/viernes 13, agua, «casa de mi madre», carajillo de obrero, litrona + carajillo, 10 noches en el mismo sitio y 100 bebidas. Un toque en la insignia de tu rango suelta una frase secreta; un toque en el aviso de la abuela (Ajustes) cambia su mensaje.
 - Imagen de compartir rehecha: reparto por tipo, lo más pedido, bebida estrella y bloque del Ascómetro (rango, chapas, mejor tarjeta y aviso de la abuela).
 - Arreglado en la versión web: el botón Compartir no generaba la imagen (faltaba html2canvas-pro). La vista previa se ajusta a la altura de la pantalla.
+- Hoja de añadir: el contenido rápido se desplaza sin abrir el formulario (ya se llega a las marcas); botón «Más detalles / Menos detalles» grande y en el mismo sitio en los dos modos; transición con altura animada; en cóctel primero la receta (se colorea al elegirla) y luego el tamaño.
+- Android: respaldo que mide la barra de botones del sistema por la diferencia entre pantalla y ventana, para que no tape el botón de abajo.
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 

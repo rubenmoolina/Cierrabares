@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
 import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
-import { useKeyboardHeight } from '../insets';
+import { useKeyboardHeight, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
@@ -122,6 +122,7 @@ export default function AddSheet({
   const { c } = useTheme();
   const { height } = useWindowDimensions();
   const kb = useKeyboardHeight();
+  const ins = useInsetsHook();
 
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
   // Con datos del escáner el formulario se conserva al cambiar de categoría; si no, cada tipo empieza limpio.
@@ -149,7 +150,7 @@ export default function AddSheet({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontSize: 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
-            <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desliza hacia arriba para ver todo.'}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desplaza para ver más o pulsa «Más detalles».'}</Text>
           </View>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="x" size={18} color={c.textSecondary} />
@@ -157,7 +158,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, (kb ? height - kb - 8 : height * 0.94) - 150 - 44)} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, (kb ? height - kb - 8 : height * 0.94) - 118 - 128 - (Platform.OS === 'web' ? 34 : ins.bottom))} onSave={onSave} />
     </Sheet>
   );
 }
@@ -193,6 +194,25 @@ function FormBody({
 }) {
   const { c } = useTheme();
   const { pb } = useInsets();
+  // Altura animada de la zona desplazable: al pasar de rápido a completo (y al revés) crece o se encoge sin saltos.
+  const hAnim = useRef(new Animated.Value(0)).current;
+  const [ready, setReady] = useState(false);
+  const [quickH, setQuickH] = useState(0);
+  const target = expanded ? maxHeight : quickH ? Math.min(quickH, maxHeight, 460) : 0;
+  useEffect(() => {
+    if (!target) return;
+    if (!ready) {
+      hAnim.setValue(target);
+      setReady(true);
+      return;
+    }
+    Animated.timing(hAnim, { toValue: target, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+  }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
+  const scrollRef = useRef<any>(null);
+  useEffect(() => {
+    scrollRef.current?.scrollTo?.({ y: 0, animated: false });
+  }, [expanded]);
+  const scrollSize = ready ? { height: hAnim } : { maxHeight: Math.min(maxHeight, 460) };
   const [f, setF] = useState<Form>(() => formFrom(editing, prefill, prefill?.ml !== undefined ? FORMATS[type].find((x) => x.ml === prefill.ml)?.label : undefined));
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -315,11 +335,64 @@ function FormBody({
   ) : null;
   const abvRow = <FieldRow label="Graduación %" value={f.abv} onChangeText={(v) => set('abv', v)} keyboardType="decimal-pad" placeholder="Típica si lo dejas vacío" />;
 
+  const footer = (showToggle: 'more' | 'less' | null) => (
+    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: pb(12) as any, gap: 8 }}>
+      <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+      {showToggle ? (
+        <Pressable
+          onPress={showToggle === 'more' ? onExpand : onCollapse}
+          accessibilityRole="button"
+          accessibilityLabel={showToggle === 'more' ? 'Más detalles' : 'Menos detalles'}
+          style={{ height: 46, borderRadius: 15, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
+        >
+          <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>{showToggle === 'more' ? 'Más detalles' : 'Menos detalles'}</Text>
+          <Text style={{ color, fontSize: 18, fontWeight: '800' }}>{showToggle === 'more' ? '↑' : '↓'}</Text>
+        </Pressable>
+      ) : null}
+    </View>
+  );
+
   if (!expanded) {
-    const brandLine = [f.brand, f.product || f.variety].filter(Boolean).join(' · ');
+    // Cóctel: lo que se pide es la receta (con ella se conoce el tamaño); en el resto, primero el formato.
+    const isCoctel = type === 'coctel';
+    const brandLine = isCoctel ? f.variety : [f.brand, f.product || f.variety].filter(Boolean).join(' · ');
+    const brandGroup = (
+      <Group header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
+          {popular.slice(0, 6).map((p) => {
+            const active = isCoctel ? !!f.variety.trim() && normalize(f.variety) === normalize(p) : [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));
+            return (
+              <Chip
+                key={p}
+                label={p}
+                color={color}
+                active={active}
+                onPress={() => {
+                  if (active) {
+                    // Volver a pulsar la elegida la quita.
+                    setF((cur) => ({ ...cur, brand: '', product: '', variety: '' }));
+                    return;
+                  }
+                  const hit = searchCatalog(type, p)[0];
+                  if (hit) applyFill(hit.fill);
+                  else set(isCoctel ? 'variety' : 'brand', p);
+                }}
+              />
+            );
+          })}
+        </View>
+      </Group>
+    );
     return (
       <>
-        <ScrollView style={{ maxHeight: Math.min(maxHeight, 430) }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <Animated.ScrollView
+          ref={scrollRef}
+          style={scrollSize}
+          onContentSizeChange={(_, h) => setQuickH(Math.round(h))}
+          contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           <FadeIn>
             {last ? (
               <Group>
@@ -332,54 +405,27 @@ function FormBody({
                 />
               </Group>
             ) : null}
+            {isCoctel && brandGroup}
             {type !== 'chupito' && <Group>{fmtChips}</Group>}
             {type === 'cubata' && (
               <Group>
                 <ChipsRow label="Mezcla" options={mixersQuick} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
               </Group>
             )}
-            <Group header={brandLine ? `Marca: ${brandLine}` : 'Marca rápida'}>
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
-                {popular.slice(0, 6).map((p) => {
-                  const active = [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));
-                  return (
-                    <Chip
-                      key={p}
-                      label={p}
-                      color={color}
-                      active={active}
-                      onPress={() => {
-                        if (active) {
-                          // Volver a pulsar la marca elegida la quita.
-                          setF((cur) => ({ ...cur, brand: '', product: '', variety: '' }));
-                          return;
-                        }
-                        const hit = searchCatalog(type, p)[0];
-                        if (hit) applyFill(hit.fill);
-                        else set('brand', p);
-                      }}
-                    />
-                  );
-                })}
-              </View>
-            </Group>
+            {!isCoctel && brandGroup}
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6 }}>{preview}</Text> : null}
             {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
           </FadeIn>
-        </ScrollView>
-        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: pb(12) as any, gap: 6 }}>
-          <Button label={`Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
-          <Pressable onPress={onExpand} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
-            <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>Más detalles ↑</Text>
-          </Pressable>
-        </View>
+        </Animated.ScrollView>
+        {footer('more')}
       </>
     );
   }
 
   return (
     <>
-      <ScrollView style={{ maxHeight }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <FadeIn>
         {prefill && !editing ? (
           <Group header="Categoría" footer={prefill.note}>
             <ChipsRow
@@ -477,15 +523,9 @@ function FormBody({
 
         {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
         {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
-      </ScrollView>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: pb(12) as any }}>
-        <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
-        {!editing && !prefill ? (
-          <Pressable onPress={onCollapse} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
-            <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>Menos detalles ↓</Text>
-          </Pressable>
-        ) : null}
-      </View>
+        </FadeIn>
+      </Animated.ScrollView>
+      {footer(!editing && !prefill ? 'less' : null)}
       <Scanner
         open={scanOpen}
         onClose={() => setScanOpen(false)}

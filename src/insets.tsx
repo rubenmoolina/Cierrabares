@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { Dimensions, Keyboard, Platform, StatusBar } from 'react-native';
+import { Dimensions, Keyboard, Platform, StatusBar, useWindowDimensions } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
@@ -38,8 +38,26 @@ export interface Insets {
   pb: (extra?: number) => number | string;
 }
 
+/**
+ * Respaldo para Android: algunos móviles (Xiaomi/MIUI, Samsung con 3 botones) no declaran la altura de la barra de botones
+ * y la app se dibuja por debajo. En ese caso la ventana mide menos que la pantalla real; la diferencia es esa barra.
+ * Se descarta lo que sea solo la barra de estado y lo que no tenga sentido (menos de 20 o más de 80 dp).
+ */
+export function androidNavGuess(screenH: number, windowH: number): number {
+  if (Platform.OS !== 'android') return 0;
+  const diff = Math.round(screenH - windowH);
+  const sb = Math.round(StatusBar.currentHeight ?? 0);
+  if (diff < 20) return 0;
+  if (sb && Math.abs(diff - sb) <= 6) return 0;
+  if (diff <= 80) return diff;
+  const rest = diff - sb;
+  return rest >= 20 && rest <= 80 ? rest : 0;
+}
+
 export function useInsets(): Insets {
   const { top, bottom } = useContext(Ctx);
+  const win = useWindowDimensions();
+  const guess = androidNavGuess(Dimensions.get('screen').height, win.height);
   return useMemo<Insets>(() => {
     if (Platform.OS === 'web') {
       return {
@@ -51,8 +69,9 @@ export function useInsets(): Insets {
     }
     // Android: si el sistema no da la altura de la barra de estado, se usa la del propio sistema como respaldo.
     const t = Math.max(top, Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0);
-    return { top: t, bottom, pt: (e = 0) => t + e, pb: (e = 0) => bottom + e };
-  }, [top, bottom]);
+    const b = Math.max(bottom, guess);
+    return { top: t, bottom: b, pt: (e = 0) => t + e, pb: (e = 0) => b + e };
+  }, [top, bottom, guess]);
 }
 
 /**

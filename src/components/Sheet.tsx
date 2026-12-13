@@ -24,7 +24,7 @@ export function Sheet({
   header: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  /** Si existe, deslizar el contenido hacia arriba lo llama (hoja a medias → formulario completo). */
+  /** Si existe, arrastrar la cabecera hacia arriba lo llama (hoja a medias → formulario completo). El contenido se desplaza libremente. */
   onExpand?: () => void;
 }) {
   const { c } = useTheme();
@@ -77,7 +77,7 @@ export function Sheet({
             <View style={{ alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: c.textTertiary, marginBottom: 6 }} />
             {header}
           </View>
-          <View style={{ flexShrink: 1 }} {...(onExpand ? pan.panHandlers : {})}>{children}</View>
+          <View style={{ flexShrink: 1 }}>{children}</View>
           {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: (kb ? 12 : pb(12)) as any }}>{footer}</View> : null}
         </Glass>
       </Animated.View>
