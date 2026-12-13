@@ -13,6 +13,7 @@
 - Arreglado en la versión web: el botón Compartir no generaba la imagen (faltaba html2canvas-pro). La vista previa se ajusta a la altura de la pantalla.
 - Hoja de añadir: el contenido rápido se desplaza sin abrir el formulario (ya se llega a las marcas); botón «Más detalles / Menos detalles» grande y en el mismo sitio en los dos modos; transición con altura animada; en cóctel primero la receta (se colorea al elegirla) y luego el tamaño.
 - Android: respaldo que mide la barra de botones del sistema por la diferencia entre pantalla y ventana, para que no tape el botón de abajo.
+- Android: margen inferior mínimo de 16 dp (hay móviles que declaran 0 con la barra puesta) y el diagnóstico incluye marca, modelo y versión de Android.
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 

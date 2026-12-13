@@ -43,6 +43,9 @@ export interface Insets {
  * y la app se dibuja por debajo. En ese caso la ventana mide menos que la pantalla real; la diferencia es esa barra.
  * Se descarta lo que sea solo la barra de estado y lo que no tenga sentido (menos de 20 o más de 80 dp).
  */
+/** Margen inferior mínimo en Android (dp): la altura típica de la barra de gestos. */
+export const ANDROID_MIN_BOTTOM = 16;
+
 export function androidNavGuess(screenH: number, windowH: number): number {
   if (Platform.OS !== 'android') return 0;
   const diff = Math.round(screenH - windowH);
@@ -69,7 +72,8 @@ export function useInsets(): Insets {
     }
     // Android: si el sistema no da la altura de la barra de estado, se usa la del propio sistema como respaldo.
     const t = Math.max(top, Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0);
-    const b = Math.max(bottom, guess);
+    // Margen mínimo en Android: hay móviles (Xiaomi HyperOS, Samsung One UI) que declaran 0 con la barra puesta; nunca se pega al borde.
+    const b = Math.max(bottom, guess, Platform.OS === 'android' ? ANDROID_MIN_BOTTOM : 0);
     return { top: t, bottom: b, pt: (e = 0) => t + e, pb: (e = 0) => b + e };
   }, [top, bottom, guess]);
 }

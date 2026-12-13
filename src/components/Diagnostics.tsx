@@ -11,6 +11,7 @@ function measure(native?: { top: number; bottom: number }): string {
     const scr = Dimensions.get('screen');
     return [
       `Cierrabares ${APP_VERSION} · ${Platform.OS} ${String(Platform.Version)}`,
+      ...(Platform.OS === 'android' ? [`móvil ${[(Platform.constants as any)?.Manufacturer, (Platform.constants as any)?.Model].filter(Boolean).join(' ')} · Android ${(Platform.constants as any)?.Release ?? ''}`] : []),
       `márgenes del sistema arriba ${native?.top ?? 0} · abajo ${native?.bottom ?? 0}`,
       `StatusBar.currentHeight ${StatusBar.currentHeight ?? 'n/d'}`,
       `ventana ${Math.round(win.width)}×${Math.round(win.height)} · pantalla ${Math.round(scr.width)}×${Math.round(scr.height)}`,
