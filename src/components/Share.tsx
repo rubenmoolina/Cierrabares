@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import { GradientLayer } from './Glass';
@@ -180,6 +180,9 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
   const { c } = useTheme();
   const ref = useRef<any>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const { height: winH } = useWindowDimensions();
+  // La tarjeta se ajusta a la altura disponible (hoja al 94 % menos cabecera, botones y márgenes).
+  const cardW = Math.max(150, Math.min(228, ((winH * 0.94 - 300) * 9) / 16));
   useEffect(() => {
     if (open) setMsg(null);
   }, [open]);
@@ -199,7 +202,7 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
       {data ? (
         <View style={{ alignItems: 'center', paddingHorizontal: 16, paddingBottom: 18, gap: 14 }}>
           <View ref={ref} collapsable={false}>
-            <ShareCard data={data} width={228} />
+            <ShareCard data={data} width={cardW} />
           </View>
           {msg ? <Text style={{ color: c.danger, fontSize: 14 }}>{msg}</Text> : null}
           <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}>
