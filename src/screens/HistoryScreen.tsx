@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
@@ -19,9 +19,11 @@ interface Props {
   onEdit: (d: Drink) => void;
   onRepeat: (d: Drink) => void;
   onDelete: (d: Drink) => void;
+  /** Avisa de que la hoja de detalle está abierta (la barra de pestañas se esconde para no taparla). */
+  onSheet?: (open: boolean) => void;
 }
 
-export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete }: Props) {
+export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSheet }: Props) {
   const { c } = useTheme();
   const { pb } = useInsets();
   const [query, setQuery] = useState('');
@@ -31,6 +33,10 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete }: Pr
   const [lastSelected, setLastSelected] = useState<Drink | null>(null);
   if (selected && selected !== lastSelected) setLastSelected(selected);
   const shown = selected ?? lastSelected;
+  const isOpen = selected !== null;
+  useEffect(() => {
+    onSheet?.(isOpen);
+  }, [isOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const groups = useMemo(() => {
     const q = normalize(query);

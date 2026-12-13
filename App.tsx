@@ -49,6 +49,7 @@ function Main() {
   const [loaded, setLoaded] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
   const tab = TABS[tabIndex].key;
+  const [diarySheet, setDiarySheet] = useState(false);
   const [sheet, setSheet] = useState<{ type: DrinkType; prefill?: Prefill } | null>(null);
   const sheetType = sheet?.type ?? null;
   const [scanOpen, setScanOpen] = useState(false);
@@ -258,7 +259,7 @@ function Main() {
     ? []
     : [
         <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeat} onScan={() => setScanOpen(true)} />,
-        <HistoryScreen key="history" drinks={drinks} onEdit={(d) => { setEditing(d); setSheet({ type: d.type }); }} onRepeat={repeat} onDelete={remove} />,
+        <HistoryScreen key="history" drinks={drinks} onEdit={(d) => { setEditing(d); setSheet({ type: d.type }); }} onRepeat={repeat} onDelete={remove} onSheet={setDiarySheet} />,
         <SummaryScreen key="summary" drinks={drinks} focus={focus} settings={settings} onViewed={markSeen} onShare={(data) => setShare({ data, open: true, story: false })} />,
         <SettingsScreen
           key="settings"
@@ -286,7 +287,7 @@ function Main() {
         </View>
       </View>
 
-      <TabBar pos={pos} index={tabIndex} onChange={goTo} onScrubStart={stopPager} onScrubEnd={goTo} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} />
+      <TabBar pos={pos} index={tabIndex} onChange={goTo} onScrubStart={stopPager} onScrubEnd={goTo} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} hidden={diarySheet} />
       <AddSheet
         type={sheetType}
         editing={editing}

@@ -92,3 +92,11 @@ test('easter eggs: Nochebuena, agua, casa de mi madre y carajillo de obrero', ()
   assert.ok(ids([at('2026-11-13', 22)], '2026-11-13').includes('supersticion')); // viernes 13
   assert.ok(!ids([at('2026-12-12', 22)], '2026-12-12').includes('supersticion'));
 });
+
+test('no llames a tu ex: 4 bebidas con alguna de madrugada', () => {
+  const ds = [at('2026-12-12', 22), at('2026-12-12', 23), at('2026-12-13', 0), at('2026-12-13', 2)];
+  const ids = cardsForNight(nightFacts('2026-12-12', ds)).map((e) => e.card.id);
+  assert.ok(ids.includes('ex'));
+  const early = [at('2026-12-12', 20), at('2026-12-12', 21), at('2026-12-12', 22), at('2026-12-12', 23)];
+  assert.ok(!cardsForNight(nightFacts('2026-12-12', early)).map((e) => e.card.id).includes('ex'));
+});

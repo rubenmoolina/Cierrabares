@@ -14,6 +14,7 @@
 - Hoja de añadir: el contenido rápido se desplaza sin abrir el formulario (ya se llega a las marcas); botón «Más detalles / Menos detalles» grande y en el mismo sitio en los dos modos; transición con altura animada; en cóctel primero la receta (se colorea al elegirla) y luego el tamaño.
 - Android: respaldo que mide la barra de botones del sistema por la diferencia entre pantalla y ventana, para que no tape el botón de abajo.
 - Android: margen inferior mínimo de 16 dp (hay móviles que declaran 0 con la barra puesta) y el diagnóstico incluye marca, modelo y versión de Android.
+- Nueva tarjeta «No llames a tu ex» (4 bebidas o más con alguna de madrugada). Resumen: «Tu cerveza frente a Europa» compara tus litros con la media de 7 países. Diario: la barra de pestañas se esconde con la hoja de detalle abierta (tapaba la información). Imagen de compartir: menos datos abajo y sin esquinas blancas al exportar.
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 

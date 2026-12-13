@@ -9,6 +9,7 @@ import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
+import { europeCompare } from '../europe';
 import { ALL_CARDS, ASCO_WARNING, RANKS, SECRET_LINES, formatPts, lineFor, rankFor, summarize } from '../asco';
 import { AscoCardView, DIAMOND, RankBadge } from '../components/Asco';
 import type { Settings } from '../storage';
@@ -74,6 +75,15 @@ export default function SummaryScreen({
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
+  // Días que abarca lo que miras (hasta hoy si el periodo aún no ha acabado) para repartir la media de cada país.
+  const europe = useMemo(() => {
+    if (!beer || kind === 'night') return null;
+    const today = todayStr();
+    const start = range ? range.start : list.reduce((m, d) => (d.date < m ? d.date : m), today);
+    const end = range && range.end < today ? range.end : today;
+    const ms = new Date(end + 'T12:00:00').getTime() - new Date(start + 'T12:00:00').getTime();
+    return europeCompare(beer.ml / 1000, Math.round(ms / 86400000) + 1);
+  }, [beer, kind, range, list]);
   const cols = useMemo(() => buckets(kind, range, list), [kind, range, list]);
   const asco = useMemo(() => (settings.asco ? summarize(list) : null), [settings.asco, list]);
   const level = settings.ascoLevel;
@@ -289,6 +299,15 @@ export default function SummaryScreen({
                   ))}
                 </View>
               </Group>
+
+              {europe && (
+                <Group header="Tu cerveza frente a Europa" footer="Lo que le tocaría en estos mismos días a un habitante medio de cada país (litros por persona y año, repartidos por días). Cifras aproximadas de Kirin y de asociaciones cerveceras, 2019-2024: cada fuente cuenta distinto, así que es solo para hacerse una idea.">
+                  <BarList rows={europe.rows.map((r) => ({ label: r.you ? 'Tú' : r.name, value: r.litres, valueLabel: `${fmt(r.litres)} l` }))} color={beerColor} />
+                  <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
+                    <Text style={{ color: c.text, fontSize: 14.5, fontWeight: '600', lineHeight: 20 }}>{europe.line}</Text>
+                  </View>
+                </Group>
+              )}
 
               {beer.byFormat.length > 0 && <Group header="Por formato"><BarList rows={rows(beer.byFormat, 8)} color={beerColor} /></Group>}
               {beer.byStyle.length > 0 && <Group header="Por estilo"><BarList rows={rows(beer.byStyle, 8)} color={beerColor} /></Group>}

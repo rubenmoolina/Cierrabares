@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { useTheme, MAX_WIDTH } from '../theme';
@@ -29,6 +29,7 @@ export function TabBar({
   onScrubEnd,
   accent,
   badge,
+  hidden,
 }: {
   pos: Animated.Value;
   index: number;
@@ -37,6 +38,8 @@ export function TabBar({
   onScrubEnd: (target: number, velocity: number) => void;
   accent: string;
   badge?: Tab | null;
+  /** Se esconde (con fundido) mientras hay una hoja abierta encima, para que no tape su contenido. */
+  hidden?: boolean;
 }) {
   const { c } = useTheme();
   const { pb } = useInsets();
@@ -111,10 +114,15 @@ export function TabBar({
   stretchOut.pop();
   const scaleX = pos.interpolate({ inputRange: stretchIn, outputRange: stretchOut, extrapolate: 'clamp' });
 
+  const hide = useRef(new Animated.Value(hidden ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(hide, { toValue: hidden ? 1 : 0, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [hidden, hide]);
+
   return (
-    <View
-      pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(10) as any, zIndex: 20 }}
+    <Animated.View
+      pointerEvents={hidden ? 'none' : 'box-none'}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(10) as any, zIndex: 20, opacity: hide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: hide.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) }] }}
     >
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 16 }}>
         <Glass radius={32} strong blur={34} tintColor={c.glass} contentStyle={{ padding: 6 }}>
@@ -160,6 +168,6 @@ export function TabBar({
           </View>
         </Glass>
       </View>
-    </View>
+    </Animated.View>
   );
 }
