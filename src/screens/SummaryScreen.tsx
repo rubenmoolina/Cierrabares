@@ -168,8 +168,8 @@ export default function SummaryScreen({
             </Text>
             {asco && asco.points > 0 ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
-                <Icon name="diamond" size={16} color={DIAMOND} strokeWidth={2} />
-                <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>{`${formatPts(asco.points)} de Ascómetro${asco.worst && kind !== 'night' ? ` · peor noche: ${asco.worst.level.toLowerCase()}` : asco.nights[0] && kind === 'night' ? ` · ${asco.nights[0].level.toLowerCase()}` : ''}`}</Text>
+                <Icon name="chapa" size={16} color={DIAMOND} strokeWidth={2} />
+                <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>{`${formatPts(asco.points)} chapas de Ascómetro${asco.worst && kind !== 'night' ? ` · peor noche: ${asco.worst.level.toLowerCase()}` : asco.nights[0] && kind === 'night' ? ` · ${asco.nights[0].level.toLowerCase()}` : ''}`}</Text>
               </View>
             ) : null}
           </Glass>

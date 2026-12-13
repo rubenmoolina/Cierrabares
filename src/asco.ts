@@ -1,4 +1,4 @@
-// Ascómetro: tarjetas con mote, categoría y puntos 💎 que dicen lo que eres a tu manera.
+// Ascómetro: tarjetas con mote, categoría y chapas que dicen lo que eres a tu manera.
 // No premia beber más: cada tarjeta es una pulla. Sin dependencias de React Native.
 import type { Drink, DrinkType } from './types';
 import { drinkMetrics } from './nutrition';
@@ -33,7 +33,7 @@ export interface AscoCard {
   id: string;
   name: string;
   category: string;
-  /** 💎 por conseguirla. */
+  /** Chapas por conseguirla. */
   pts: number;
   scope: 'night' | 'period';
   /** Frases en tres intensidades: suave, normal, sin piedad. {n} = el número que dispara la tarjeta. */
@@ -235,7 +235,7 @@ export function formatPts(n: number): string {
 }
 
 export interface AscoSummary {
-  /** 💎 totales: suma de todas las tarjetas conseguidas. */
+  /** chapas totales: suma de todas las tarjetas conseguidas. */
   points: number;
   nights: { key: string; facts: NightFacts; level: string; cards: EarnedCard[] }[];
   periodCards: EarnedCard[];

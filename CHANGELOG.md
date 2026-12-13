@@ -7,7 +7,7 @@
 - **Cubata:** el paso rápido incluye la mezcla (las que más pides primero).
 - **Catálogo:** Ámbar (1900, 1900 sin filtrar, Gran Reserva, Triple 0…), búsqueda tolerante a palabras de más y fila «Usar lo escrito». Las marcas rápidas aprenden de tus bebidas.
 - **Teclado:** la hoja de añadir sube con el teclado en vez de saltar.
-- **Ascómetro (nuevo):** 47 tarjetas con mote, categoría, 💎 y frase en tres intensidades; aviso animado al conseguir una; colección en Resumen y diapositiva en el recap. Se apaga en Ajustes.
+- **Ascómetro (nuevo):** 47 tarjetas con mote, categoría, chapas y frase en tres intensidades; aviso animado al conseguir una; colección en Resumen y diapositiva en el recap. Se apaga en Ajustes.
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 

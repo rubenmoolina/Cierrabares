@@ -80,11 +80,11 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
 
       <Group
         header="Ascómetro"
-        footer="Tarjetas con mote, 💎 y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
+        footer="Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
       >
         <Row
-          icon="diamond"
-          iconColor="#4CC9F0"
+          icon="chapa"
+          iconColor="#F5B83D"
           title="Ascómetro"
           subtitle={settings.asco ? 'Avisos con tarjetas, puntos y frases' : 'Apagado: sin avisos ni tarjetas'}
           right={<Switch value={settings.asco} onValueChange={(v) => onSettings({ asco: v })} trackColor={{ true: c.ok }} />}

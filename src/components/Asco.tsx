@@ -8,7 +8,7 @@ import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { tap } from '../haptics';
 
-export const DIAMOND = '#4CC9F0';
+export const DIAMOND = '#F5B83D';
 
 const CAT_COLOR: Record<string, string> = {
   Cerveza: '#F5A623', Formato: '#E8A33D', Cubata: '#5B7CFA', Mezcla: '#B070F0', Chupito: '#F0555A', Vino: '#C0405E', Licor: '#9B6BFF',
@@ -16,14 +16,14 @@ const CAT_COLOR: Record<string, string> = {
 };
 export const catColor = (cat: string) => CAT_COLOR[cat] ?? '#8A93A8';
 
-/** Tarjeta del Ascómetro: 💎 y puntos a la izquierda, mote, categoría y la frase. `locked` la deja en gris con su pista. */
+/** Tarjeta del Ascómetro: chapa y puntos a la izquierda, mote, categoría y la frase. `locked` la deja en gris con su pista. */
 export function AscoCardView({ earned, card, level, times, locked, compact }: { earned?: EarnedCard; card: AscoCard; level: AscoLevel; times?: number; locked?: boolean; compact?: boolean }) {
   const { c } = useTheme();
   const cc = catColor(card.category);
   return (
     <View style={{ flexDirection: 'row', gap: 12, padding: compact ? 12 : 14, alignItems: 'center', opacity: locked ? 0.55 : 1 }}>
       <View style={{ width: 64, alignItems: 'center', gap: 2 }}>
-        <Icon name="diamond" size={30} color={locked ? c.textTertiary : DIAMOND} strokeWidth={1.8} />
+        <Icon name="chapa" size={30} color={locked ? c.textTertiary : DIAMOND} strokeWidth={1.8} />
         <Text style={{ color: locked ? c.textTertiary : c.text, fontSize: 15, fontWeight: '800', fontFamily: roundedFont }}>{formatPts(card.pts)}</Text>
       </View>
       <View style={{ flex: 1, gap: 3 }}>
@@ -94,9 +94,10 @@ export function AscoPopup({ cards, level, onClose }: { cards: EarnedCard[] | nul
           <Glass strong radius={30} blur={30} tintColor={cc + '22'} contentStyle={{ padding: 22, alignItems: 'center', gap: 10 }}>
             <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '800', letterSpacing: 0.4 }}>ASCÓMETRO</Text>
             <Animated.View style={{ transform: [{ rotate: rot }] }}>
-              <Icon name="diamond" size={64} color={DIAMOND} strokeWidth={1.6} />
+              <Icon name="chapa" size={64} color={DIAMOND} strokeWidth={1.6} />
             </Animated.View>
             <Text style={{ color: c.text, fontSize: 40, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -1 }}>{`+${formatPts(pts)}`}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '700', marginTop: -8 }}>chapas</Text>
             <Text style={{ color: c.text, fontSize: 22, fontWeight: '800', textAlign: 'center', lineHeight: 27 }}>{top.card.name}</Text>
             <View style={{ backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}>
               <Text style={{ color: cc, fontSize: 12.5, fontWeight: '700' }}>{top.card.category}</Text>

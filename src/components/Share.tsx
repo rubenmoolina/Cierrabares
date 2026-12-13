@@ -255,14 +255,14 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
     if (data.asco && data.asco.cards.length > 0) {
       const a = data.asco;
       out.push({
-        tint: { main: '#4CC9F0', alt: NEUTRAL_TINT.main },
+        tint: { main: '#F5B83D', alt: NEUTRAL_TINT.main },
         node: (
           <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 30 }}>
             <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu Ascómetro</Text></Rise>
             <View>
-              <Rise index={1}><Icon name="diamond" size={56} color="#4CC9F0" strokeWidth={1.6} /></Rise>
+              <Rise index={1}><Icon name="chapa" size={56} color="#4CC9F0" strokeWidth={1.6} /></Rise>
               <Rise index={2}><CountUp to={a.points} style={{ color: white, fontSize: 96, fontWeight: '800', letterSpacing: -4, fontFamily: roundedFont, lineHeight: 102 }} /></Rise>
-              {a.worst ? <Rise index={3}><Text style={{ color: '#4CC9F0', fontSize: 24, fontWeight: '800' }}>{`Tu peor noche: ${a.worst}`}</Text></Rise> : null}
+              {a.worst ? <Rise index={3}><Text style={{ color: '#F5B83D', fontSize: 24, fontWeight: '800' }}>{`Tu peor noche: ${a.worst}`}</Text></Rise> : null}
             </View>
             <View style={{ gap: 10 }}>
               {a.cards.slice(0, 3).map((k, n) => (
@@ -270,7 +270,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
                   <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <Text style={{ color: white, fontSize: 20, fontWeight: '800', flexShrink: 1 }}>{k.name}</Text>
-                      <Text style={{ color: '#4CC9F0', fontSize: 18, fontWeight: '800' }}>{`💎 ${k.pts}`}</Text>
+                      <Text style={{ color: '#F5B83D', fontSize: 18, fontWeight: '800' }}>{`${k.pts} chapas`}</Text>
                     </View>
                     <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 20, marginTop: 4 }}>{k.line}</Text>
                   </View>
