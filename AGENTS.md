@@ -39,3 +39,17 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Normas del dueño del proyecto (Cierrabares)
+
+El dueño no programa y habla español. Un amigo programador continuará el código.
+
+- Responde en **español sencillo y conciso**. Explica los pasos de GitHub uno a uno, sin dar nada por sabido.
+- **Avisa antes de tocar GitHub** (lanzar workflows, renombrar, cambiar visibilidad, borrar o reemplazar Releases) y espera el OK. Subir cambios de código ya pedidos es normal.
+- **No compiles el APK** (`android-apk.yml`) sin que el dueño diga que la versión está cerrada. Para probar se usa la web.
+- **Sé honesto con lo no probado**: di siempre qué no se ha podido comprobar en un móvil real (iPhone, Android, APK).
+- Antes de proponer un cambio de nombre, dirección o ruta de la web, explica qué se rompe (`baseUrl` en `app.json`, enlaces, datos de los usuarios).
+- Los datos de los usuarios viven solo en su dispositivo. Cualquier cambio que pueda perderlos se explica antes, con la opción de exportar el CSV.
+- Para dudas de dirección de la web: `https://rubenmoolina.github.io/Cierrabares/`. Los APK están en las Releases del repositorio; se conservan las versiones antiguas.
+- El Cóctel es naranja y el Chupito verde azulado: no los acerques a otros colores.
+- No escribas contenido satírico ni insultante sobre personas reales con nombre.
