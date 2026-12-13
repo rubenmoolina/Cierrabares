@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Glass } from './Glass';
 import { useTheme, MAX_WIDTH } from '../theme';
-import { useInsets } from '../insets';
+import { useInsets, useKeyboardHeight } from '../insets';
 
 const useNative = Platform.OS !== 'web';
 
@@ -30,6 +30,7 @@ export function Sheet({
   const { c } = useTheme();
   const { pb } = useInsets();
   const height = useWindowDimensions().height;
+  const kb = useKeyboardHeight();
   const y = useRef(new Animated.Value(height)).current;
   const [mounted, setMounted] = useState(open);
   const expandRef = useRef(onExpand);
@@ -66,18 +67,18 @@ export function Sheet({
   const scrim = y.interpolate({ inputRange: [0, height], outputRange: [1, 0], extrapolate: 'clamp' });
 
   return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 50, alignItems: 'center', justifyContent: 'flex-end' }]}>
+    <View style={[StyleSheet.absoluteFill, { zIndex: 50, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: kb }]}>
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: scrim }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Cerrar" />
       </Animated.View>
-      <Animated.View style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: '94%', transform: [{ translateY: y }] }}>
+      <Animated.View style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: kb ? height - kb - 8 : '94%', transform: [{ translateY: y }] }}>
         <Glass strong radius={34} blur={40} style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
           <View {...pan.panHandlers} style={{ paddingTop: 8 }}>
             <View style={{ alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: c.textTertiary, marginBottom: 6 }} />
             {header}
           </View>
           <View style={{ flexShrink: 1 }} {...(onExpand ? pan.panHandlers : {})}>{children}</View>
-          {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: pb(12) as any }}>{footer}</View> : null}
+          {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: (kb ? 12 : pb(12)) as any }}>{footer}</View> : null}
         </Glass>
       </Animated.View>
     </View>

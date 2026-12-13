@@ -5,6 +5,7 @@ import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
 import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
+import { useKeyboardHeight } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
@@ -93,6 +94,7 @@ export default function AddSheet({
   editing,
   prefill,
   lastOfType,
+  history,
   onChangeType,
   onClose,
   onSave,
@@ -103,6 +105,8 @@ export default function AddSheet({
   prefill?: Prefill;
   /** Última bebida de la categoría abierta (no de las últimas bebidas en general). */
   lastOfType?: Drink;
+  /** Todas las bebidas, para aprender tus marcas y mezclas más repetidas. */
+  history: Drink[];
   onChangeType: (t: DrinkType) => void;
   onClose: () => void;
   onSave: (d: Drink) => void;
@@ -117,6 +121,7 @@ export default function AddSheet({
   const info = typeInfo(t);
   const { c } = useTheme();
   const { height } = useWindowDimensions();
+  const kb = useKeyboardHeight();
 
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
   // Con datos del escáner el formulario se conserva al cambiar de categoría; si no, cada tipo empieza limpio.
@@ -152,7 +157,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={height * 0.94 - 150 - (Platform.OS === "web" ? 0 : 0) - 44} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, (kb ? height - kb - 8 : height * 0.94) - 150 - 44)} onSave={onSave} />
     </Sheet>
   );
 }
@@ -165,6 +170,7 @@ function FormBody({
   onExpand,
   onCollapse,
   last,
+  history,
   onRepeatLast,
   onChangeType,
   color,
@@ -178,6 +184,7 @@ function FormBody({
   onExpand: () => void;
   onCollapse: () => void;
   last?: Drink;
+  history: Drink[];
   onRepeatLast: (d: Drink) => void;
   onChangeType: (t: DrinkType) => void;
   color: string;
@@ -196,7 +203,14 @@ function FormBody({
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const formats = FORMATS[type];
   const suggestions = useMemo(() => searchCatalog(type, search), [type, search]);
-  const popular = useMemo(() => popularNames(type, 8), [type]);
+  const popular = useMemo(() => popularNames(type, 8, history), [type, history]);
+  // Mezclas ordenadas por las que más pides tú; si no hay historial, las clásicas primero.
+  const mixersQuick = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const d of history) if (d.type === 'cubata' && d.mixer) n.set(d.mixer, (n.get(d.mixer) ?? 0) + 1);
+    const mine = [...n.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]).filter((m) => MIXERS.includes(m));
+    return [...new Set([...mine, ...MIXERS])].slice(0, 8);
+  }, [history]);
 
   function applyFill(fill: Fill) {
     setF((p) => ({
@@ -271,18 +285,25 @@ function FormBody({
     return `≈ ${m.ube.toFixed(1).replace('.', ',')} UBE · ${Math.round(m.kcal)} kcal${m.estimated ? ' (estimado con valores típicos)' : ''}`;
   })();
 
-  const fmtChips = (
-    <ChipsRow
-      label={type === 'cubata' ? 'Cantidad de licor' : type === 'coctel' ? 'Tamaño' : 'Formato'}
-      options={formats.map((x) => x.label)}
-      value={f.format}
-      color={color}
-      onChange={(label) => {
-        const opt = formats.find((x) => x.label === label);
-        setF((p) => ({ ...p, format: label, ml: opt ? String(opt.ml) : p.ml }));
-      }}
-    />
-  );
+  const pickFormat = (label: string) => {
+    const opt = formats.find((x) => x.label === label);
+    setF((p) => ({ ...p, format: label, ml: opt ? String(opt.ml) : p.ml, variety: label === 'Carajillo' && type === 'licor' && !p.variety ? 'Carajillo' : p.variety }));
+  };
+  const fmtChips =
+    type === 'cerveza' ? (
+      <>
+        <ChipsRow label="Formato · grifo" options={formats.filter((x) => x.group === 'grifo').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+        <ChipsRow label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+      </>
+    ) : (
+      <ChipsRow
+        label={type === 'cubata' ? 'Cantidad de licor' : type === 'coctel' ? 'Tamaño' : 'Formato'}
+        options={formats.map((x) => x.label)}
+        value={f.format}
+        color={color}
+        onChange={pickFormat}
+      />
+    );
   const varietyChips = VARIETY_CHIPS[type].length ? (
     <ChipsRow
       label={type === 'cerveza' ? 'Estilo' : type === 'vino' || type === 'sidra' ? 'Tipo' : type === 'cubata' ? 'Licor base' : 'Categoría'}
@@ -312,6 +333,11 @@ function FormBody({
               </Group>
             ) : null}
             {type !== 'chupito' && <Group>{fmtChips}</Group>}
+            {type === 'cubata' && (
+              <Group>
+                <ChipsRow label="Mezcla" options={mixersQuick} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
+              </Group>
+            )}
             <Group header={brandLine ? `Marca: ${brandLine}` : 'Marca rápida'}>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
                 {popular.slice(0, 6).map((p) => {
@@ -381,9 +407,12 @@ function FormBody({
                 {suggestions.map((s) => (
                   <Row key={s.key} icon={type} iconColor={color} title={s.title} subtitle={s.subtitle} onPress={() => applyFill(s.fill)} />
                 ))}
+                <Row icon="plus" iconColor={color} title={`Usar «${search.trim()}»`} subtitle="Tal cual, sin catálogo" onPress={() => applyFill({ brand: search.trim() })} />
               </Group>
             ) : (
-              <Text style={{ color: c.textSecondary, fontSize: 14, marginLeft: 4 }}>No está en el catálogo. Rellena los campos a mano.</Text>
+              <Group>
+                <Row icon="plus" iconColor={color} title={`Usar «${search.trim()}»`} subtitle="No está en el catálogo: se guarda tal cual" onPress={() => applyFill({ brand: search.trim() })} />
+              </Group>
             )
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>

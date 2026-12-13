@@ -8,7 +8,10 @@ import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
-import { buckets, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
+import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
+import { ALL_CARDS, formatPts, lineFor, summarize } from '../asco';
+import { AscoCardView, DIAMOND } from '../components/Asco';
+import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
 import { roundedFont, TINTS, useTheme } from '../theme';
 import { typeInfo } from '../types';
@@ -16,6 +19,8 @@ import type { Drink } from '../types';
 import { tap } from '../haptics';
 
 const KINDS: { key: PeriodKind; label: string }[] = [
+  { key: 'night', label: 'Noche' },
+  { key: 'weekend', label: 'Finde' },
   { key: 'week', label: 'Semana' },
   { key: 'month', label: 'Mes' },
   { key: 'year', label: 'Año' },
@@ -39,10 +44,12 @@ export interface SummaryFocus {
 export default function SummaryScreen({
   drinks,
   focus,
+  settings,
   onViewed,
   onShare,
 }: {
   drinks: Drink[];
+  settings: Settings;
   focus: SummaryFocus | null;
   onViewed: (key: string) => void;
   /** Abre la hoja de compartir (la gestiona la app para que quede por encima de la barra). */
@@ -50,6 +57,7 @@ export default function SummaryScreen({
 }) {
   const { c } = useTheme();
   const [kind, setKind] = useState<PeriodKind>('week');
+  const [showAllCards, setShowAllCards] = useState(false);
   const [anchor, setAnchor] = useState<Date>(() => new Date());
 
   // Al llegar desde un aviso, saltamos al periodo que anunciaba.
@@ -60,11 +68,13 @@ export default function SummaryScreen({
     }
   }, [focus?.nonce]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const range = useMemo(() => periodRange(kind, anchor), [kind, anchor]);
+  const range = useMemo(() => periodRange(kind, anchor, { weekendStart: settings.weekendStart }), [kind, anchor, settings.weekendStart]);
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
   const cols = useMemo(() => buckets(kind, range, list), [kind, range, list]);
+  const asco = useMemo(() => (settings.asco ? summarize(list) : null), [settings.asco, list]);
+  const level = settings.ascoLevel;
 
   // Abrir un periodo cerrado cuenta como haber visto su resumen.
   useEffect(() => {
@@ -76,6 +86,7 @@ export default function SummaryScreen({
   const color = topType ? TINTS[topType].main : c.accent;
   const isCurrent = range ? range.end >= todayStr() : true;
   const title = kind === 'year' ? `Recap ${range?.label}` : kind === 'all' ? 'Todo el historial' : range!.label;
+  const dayOf = (k: string) => { const [y, m, d] = k.split('-').map(Number); return dayLabel(k) || `${d}/${m}/${y}`; };
 
   const highlights: { icon: string; title: string; sub: string }[] = [];
   if (stats.total > 0) {
@@ -91,7 +102,7 @@ export default function SummaryScreen({
     stats.total === 0
       ? null
       : {
-          noun: kind === 'week' ? 'semana' : kind === 'month' ? 'mes' : kind === 'year' ? 'año' : 'historial',
+          noun: kind === 'night' ? 'noche' : kind === 'weekend' ? 'finde' : kind === 'week' ? 'semana' : kind === 'month' ? 'mes' : kind === 'year' ? 'año' : 'historial',
           period: kind === 'all' ? 'Desde que empezaste' : kind === 'year' ? `Recap ${range?.label}` : range!.label,
           total: stats.total,
           ube: stats.alcohol.ube,
@@ -100,6 +111,7 @@ export default function SummaryScreen({
           star: starItem ? { name: starItem.name, count: starItem.count, type: starItem.type } : undefined,
           busiest: stats.busiestDay && stats.busiestDay.count > 1 ? { label: dayLabel(stats.busiestDay.date), count: stats.busiestDay.count } : undefined,
           byType: stats.byType.map((x) => ({ type: x.type, count: x.count })),
+          asco: asco && asco.tally.length ? { points: asco.points, worst: asco.worst ? `${dayOf(asco.worst.key)} · ${asco.worst.level}` : undefined, cards: asco.tally.slice(0, 3).map((t) => ({ name: t.card.name, pts: t.card.pts, line: lineFor(t.sample, level) })) } : undefined,
         };
 
   const step = (delta: number) => {
@@ -126,7 +138,7 @@ export default function SummaryScreen({
         ) : undefined
       }
     >
-      <Segmented options={KINDS} value={kind} onChange={(k) => { setKind(k as PeriodKind); setAnchor(new Date()); }} />
+      <Segmented options={KINDS} value={kind} onChange={(k) => { setKind(k as PeriodKind); setAnchor(defaultAnchor(k as PeriodKind, new Date())); }} />
 
       {kind !== 'all' && (
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginVertical: 14 }}>
@@ -146,7 +158,7 @@ export default function SummaryScreen({
       ) : (
         <>
           <Glass radius={30} strong tintColor={color + '26'} contentStyle={{ padding: 22, gap: 6 }} style={{ marginBottom: 16 }}>
-            <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>{kind === 'year' ? `Tu año en bebidas` : kind === 'all' ? 'En total' : 'En este periodo'}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>{kind === 'year' ? `Tu año en bebidas` : kind === 'all' ? 'En total' : kind === 'night' ? 'En esta noche' : 'En este periodo'}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
               <Text style={{ color, fontSize: 64, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -2 }}>{stats.total}</Text>
               <Text style={{ color: c.text, fontSize: 20, fontWeight: '700' }}>{stats.total === 1 ? 'bebida' : 'bebidas'}</Text>
@@ -154,6 +166,12 @@ export default function SummaryScreen({
             <Text style={{ color: c.textSecondary, fontSize: 15, lineHeight: 21 }}>
               {`En ${stats.activeDays} ${stats.activeDays === 1 ? 'día' : 'días'}, con ${stats.uniqueBrands} ${stats.uniqueBrands === 1 ? 'marca distinta' : 'marcas distintas'}.${stats.avgRating !== null ? ` Valoración media ★ ${fmt(stats.avgRating)}.` : ''}`}
             </Text>
+            {asco && asco.points > 0 ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                <Icon name="diamond" size={16} color={DIAMOND} strokeWidth={2} />
+                <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>{`${formatPts(asco.points)} de Ascómetro${asco.worst && kind !== 'night' ? ` · peor noche: ${asco.worst.level.toLowerCase()}` : asco.nights[0] && kind === 'night' ? ` · ${asco.nights[0].level.toLowerCase()}` : ''}`}</Text>
+              </View>
+            ) : null}
           </Glass>
 
           <Group footer="Cálculo orientativo a partir de la graduación y el formato. 1 UBE = 10 g de alcohol. No es información médica.">
@@ -164,11 +182,25 @@ export default function SummaryScreen({
             </View>
           </Group>
 
-          <Group header={kind === 'week' ? 'Por día' : kind === 'month' ? 'Por día del mes' : 'Por mes'}>
+          {cols.length > 0 && <Group header={kind === 'night' ? 'Por franja (según la hora a la que apuntaste)' : kind === 'week' || kind === 'weekend' ? 'Por día' : kind === 'month' ? 'Por día del mes' : 'Por mes'}>
             <View style={{ padding: 16 }}>
               <ColumnChart data={cols} color={color} />
             </View>
-          </Group>
+          </Group>}
+
+          {asco && asco.tally.length > 0 && (
+            <Group
+              header="Ascómetro"
+              footer={showAllCards ? 'Las tarjetas en gris aún no las has conseguido. Cada una dice cómo.' : `Tarjetas conseguidas en este periodo: ${asco.tally.length} de ${ALL_CARDS.length}.`}
+            >
+              {asco.tally.slice(0, showAllCards ? 99 : 4).map((t) => (
+                <AscoCardView key={t.card.id} card={t.card} earned={t.sample} level={level} times={t.times} />
+              ))}
+              {showAllCards &&
+                ALL_CARDS.filter((cd) => !asco.tally.some((t) => t.card.id === cd.id)).map((cd) => <AscoCardView key={cd.id} card={cd} level={level} locked />)}
+              <Row title={showAllCards ? 'Ver menos' : 'Ver colección completa'} subtitle={showAllCards ? undefined : `${ALL_CARDS.length} tarjetas, con las que aún te faltan`} onPress={() => setShowAllCards((v) => !v)} chevron />
+            </Group>
+          )}
 
           {highlights.length > 0 && (
             <Group header={kind === 'year' ? 'Lo mejor de tu año' : 'Destacados'}>

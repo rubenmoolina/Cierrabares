@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useMemo } from 'react';
-import { Platform, StatusBar } from 'react-native';
+import { Dimensions, Keyboard, Platform, StatusBar } from 'react-native';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 /**
@@ -53,4 +53,41 @@ export function useInsets(): Insets {
     const t = Math.max(top, Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0);
     return { top: t, bottom, pt: (e = 0) => t + e, pb: (e = 0) => bottom + e };
   }, [top, bottom]);
+}
+
+/**
+ * Altura del teclado que tapa la pantalla (0 si no hay). La hoja de añadir sube esa altura
+ * para que lo que escribes no se mueva ni quede tapado.
+ * - Web: visualViewport (en iPhone el teclado no cambia la ventana, solo la vista).
+ * - Móvil: eventos del teclado; en Android se mide contra la ventana real por si el sistema ya la redimensiona.
+ */
+export function useKeyboardHeight(): number {
+  const [h, setH] = React.useState(0);
+  React.useEffect(() => {
+    if (Platform.OS === 'web') {
+      const vv = (globalThis as any).visualViewport;
+      if (!vv) return;
+      const update = () => {
+        const kb = Math.round((globalThis as any).innerHeight - vv.height - vv.offsetTop);
+        setH(kb > 120 ? kb : 0);
+      };
+      update();
+      vv.addEventListener('resize', update);
+      vv.addEventListener('scroll', update);
+      return () => {
+        vv.removeEventListener('resize', update);
+        vv.removeEventListener('scroll', update);
+      };
+    }
+    const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
+      const win = Dimensions.get('window').height;
+      setH(Platform.OS === 'ios' ? e.endCoordinates.height : Math.max(0, Math.round(win - e.endCoordinates.screenY)));
+    });
+    const hide = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide', () => setH(0));
+    return () => {
+      show.remove();
+      hide.remove();
+    };
+  }, []);
+  return h;
 }

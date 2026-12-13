@@ -2,7 +2,9 @@ import React, { useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
-import { Button, Group, Row, Screen, TextArea } from '../components/ui';
+import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
+import { ASCO_LEVELS } from '../asco';
+import type { Settings } from '../storage';
 import { parseCsv, toCsv } from '../csv';
 import { dateToStr } from '../dates';
 import { confirmAsync, notify } from '../dialog';
@@ -14,12 +16,14 @@ import type { Drink } from '../types';
 interface Props {
   drinks: Drink[];
   notificationsOn: boolean;
+  settings: Settings;
+  onSettings: (patch: Partial<Settings>) => void;
   onToggleNotifications: (on: boolean) => Promise<boolean>;
   onImport: (drinks: Drink[]) => void;
   onClear: () => void;
 }
 
-export default function SettingsScreen({ drinks, notificationsOn, onToggleNotifications, onImport, onClear }: Props) {
+export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, onImport, onClear }: Props) {
   const { c } = useTheme();
   const [importOpen, setImportOpen] = useState(false);
   const [text, setText] = useState('');
@@ -72,6 +76,32 @@ export default function SettingsScreen({ drinks, notificationsOn, onToggleNotifi
             />
           }
         />
+      </Group>
+
+      <Group
+        header="Ascómetro"
+        footer="Tarjetas con mote, 💎 y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
+      >
+        <Row
+          icon="diamond"
+          iconColor="#4CC9F0"
+          title="Ascómetro"
+          subtitle={settings.asco ? 'Avisos con tarjetas, puntos y frases' : 'Apagado: sin avisos ni tarjetas'}
+          right={<Switch value={settings.asco} onValueChange={(v) => onSettings({ asco: v })} trackColor={{ true: c.ok }} />}
+        />
+        {settings.asco && (
+          <View style={{ padding: 14, gap: 8 }}>
+            <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600' }}>Intensidad de las frases</Text>
+            <Segmented options={ASCO_LEVELS} value={settings.ascoLevel} onChange={(k) => onSettings({ ascoLevel: k as Settings['ascoLevel'] })} />
+          </View>
+        )}
+      </Group>
+
+      <Group header="Resumen" footer="Una noche va de las 6:00 a las 6:00: la madrugada del domingo cuenta en la noche del sábado.">
+        <View style={{ padding: 14, gap: 8 }}>
+          <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600' }}>El fin de semana empieza el</Text>
+          <Segmented options={[{ key: '4', label: 'Viernes' }, { key: '5', label: 'Sábado' }]} value={String(settings.weekendStart)} onChange={(k) => onSettings({ weekendStart: k === '5' ? 5 : 4 })} />
+        </View>
       </Group>
 
       <Group header="Tus datos" footer="Todo se guarda solo en este dispositivo. Exporta de vez en cuando para no perderlo si cambias de móvil o borras los datos del navegador.">

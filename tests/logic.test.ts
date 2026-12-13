@@ -243,14 +243,21 @@ test('Estadísticas: cada nombre guarda su categoría más habitual y Sidra sale
   assert.deepEqual(st.byType.map((t) => t.type), ['sidra', 'cerveza']);
 });
 
-test('Cerveza: formatos españoles primero, sin etiquetas repetidas y las pintas al final', () => {
+test('Cerveza: grifo y botella/lata separados, sin Doble, con yonkilata y litrona', () => {
   const labels = FORMATS.cerveza.map((f) => f.label);
   assert.equal(new Set(labels).size, labels.length);
   for (const want of ['Caña', 'Tercio', 'Copa', 'Jarra', 'Botellín 25', 'Botellín 22', 'Biberón 20']) assert.ok(labels.includes(want), want);
   const ml = (l: string) => FORMATS.cerveza.find((f) => f.label === l)?.ml;
   assert.deepEqual([ml('Copa'), ml('Jarra'), ml('Botellín 25'), ml('Botellín 22'), ml('Biberón 20')], [330, 500, 250, 220, 200]);
-  assert.ok(labels.indexOf('Jarra') < labels.indexOf('Pinta'));
-  assert.ok(labels.indexOf('Botellín 25') < labels.indexOf('Pinta'));
+  assert.ok(!labels.includes('Doble') && !labels.includes('Litro'));
+  assert.deepEqual([ml('Lata 33'), ml('Yonkilata 50'), ml('Litrona')], [330, 500, 1000]);
+  const grp = (g: string) => FORMATS.cerveza.filter((f) => f.group === g).map((f) => f.label);
+  assert.deepEqual(grp('grifo'), ['Caña', 'Copa', 'Jarra', 'Pinta']);
+  assert.ok(grp('botella').includes('Yonkilata 50') && grp('botella').includes('Tercio'));
+  assert.equal(beerServe({ format: 'Yonkilata 50' }), 'botella');
+  assert.equal(beerServe({ format: 'Litrona' }), 'botella');
+  // bebidas antiguas con «Doble» o «Litro» siguen contando bien
+  assert.equal(drinkMetrics({ id: 'x', type: 'cerveza', brand: '', variety: '', format: 'Doble', date: '2026-01-01', createdAt: 1 }).ml, 400);
 });
 
 test('Cerveza: grifo o botella según el formato o el código de barras', () => {

@@ -1,5 +1,5 @@
 // Estimaciones orientativas de alcohol y calorías. No son datos médicos.
-import { FORMATS } from './types';
+import { FORMATS, formatMl } from './types';
 import type { Drink } from './types';
 import { normalize } from './text';
 
@@ -17,6 +17,7 @@ const TYPICAL_ABV: Record<string, number> = {
   vermut: 15,
   licor: 28,
   crema: 17,
+  carajillo: 33,
   tinto: 13,
   blanco: 12,
   rosado: 12,
@@ -58,12 +59,14 @@ const TYPICAL_FORMAT: Record<Drink['type'], string> = {
   chupito: 'Chupito',
   cubata: 'Normal',
   coctel: 'Copa',
-  licor: 'Copa',
+  licor: 'Copa 50',
   sidra: 'Culín',
   otros: 'Normal',
 };
 
 export function defaultMl(d: Pick<Drink, 'type' | 'format'>): number {
+  const old = formatMl(d.type, d.format);
+  if (old !== undefined) return old;
   const list = FORMATS[d.type];
   return (list.find((f) => f.label === d.format) ?? list.find((f) => f.label === TYPICAL_FORMAT[d.type]) ?? list[0]).ml;
 }
@@ -88,7 +91,7 @@ export function drinkMetrics(d: Drink): Metrics {
     ube: grams / 10,
     kcal,
     // La cantidad se conoce si hay ml o un formato elegido (tercio, copa...).
-    estimated: d.abv === undefined || (d.ml === undefined && !FORMATS[d.type].some((f) => f.label === d.format)),
+    estimated: d.abv === undefined || (d.ml === undefined && formatMl(d.type, d.format) === undefined),
   };
 }
 

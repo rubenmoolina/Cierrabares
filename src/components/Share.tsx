@@ -26,6 +26,8 @@ export interface ShareData {
   star?: { name: string; count: number; type?: DrinkType };
   busiest?: { label: string; count: number };
   byType: { type: DrinkType; count: number }[];
+  /** Ascómetro del periodo (si está activado). */
+  asco?: { points: number; worst?: string; cards: { name: string; pts: number; line: string }[] };
 }
 
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
@@ -46,7 +48,7 @@ export function ShareCard({ data, width = 240 }: { data: ShareData; width?: numb
       </View>
 
       <View>
-        <Text style={{ color: '#fff', fontSize: 25 * s, fontWeight: '800', letterSpacing: -0.6 * s, lineHeight: 29 * s }}>{`Cierrabares, ${data.noun === 'semana' ? 'esta' : 'este'} es tu ${data.noun}`}</Text>
+        <Text style={{ color: '#fff', fontSize: 25 * s, fontWeight: '800', letterSpacing: -0.6 * s, lineHeight: 29 * s }}>{`Cierrabares, ${['semana', 'noche'].includes(data.noun) ? 'esta' : 'este'} es tu ${data.noun}`}</Text>
         <Text style={{ color: hero, fontSize: 16 * s, fontWeight: '700', marginTop: 6 * s }}>{data.period}</Text>
       </View>
 
@@ -191,7 +193,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
       node: (
         <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 36 }}>
           <View>
-            <Rise index={0}><Text style={{ color: white, fontSize: 34, fontWeight: '800', letterSpacing: -1, lineHeight: 40 }}>{`Cierrabares, ${data.noun === 'semana' ? 'esta' : 'este'} es tu ${data.noun}`}</Text></Rise>
+            <Rise index={0}><Text style={{ color: white, fontSize: 34, fontWeight: '800', letterSpacing: -1, lineHeight: 40 }}>{`Cierrabares, ${['semana', 'noche'].includes(data.noun) ? 'esta' : 'este'} es tu ${data.noun}`}</Text></Rise>
             <Rise index={1}><Text style={{ color: hero, fontSize: 22, fontWeight: '800', marginTop: 8 }}>{data.period}</Text></Rise>
           </View>
           <View>
@@ -249,6 +251,36 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
           </View>
         ),
       });
+
+    if (data.asco && data.asco.cards.length > 0) {
+      const a = data.asco;
+      out.push({
+        tint: { main: '#4CC9F0', alt: NEUTRAL_TINT.main },
+        node: (
+          <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 30 }}>
+            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu Ascómetro</Text></Rise>
+            <View>
+              <Rise index={1}><Icon name="diamond" size={56} color="#4CC9F0" strokeWidth={1.6} /></Rise>
+              <Rise index={2}><CountUp to={a.points} style={{ color: white, fontSize: 96, fontWeight: '800', letterSpacing: -4, fontFamily: roundedFont, lineHeight: 102 }} /></Rise>
+              {a.worst ? <Rise index={3}><Text style={{ color: '#4CC9F0', fontSize: 24, fontWeight: '800' }}>{`Tu peor noche: ${a.worst}`}</Text></Rise> : null}
+            </View>
+            <View style={{ gap: 10 }}>
+              {a.cards.slice(0, 3).map((k, n) => (
+                <Rise key={k.name} index={4 + n}>
+                  <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <Text style={{ color: white, fontSize: 20, fontWeight: '800', flexShrink: 1 }}>{k.name}</Text>
+                      <Text style={{ color: '#4CC9F0', fontSize: 18, fontWeight: '800' }}>{`💎 ${k.pts}`}</Text>
+                    </View>
+                    <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 20, marginTop: 4 }}>{k.line}</Text>
+                  </View>
+                </Rise>
+              ))}
+            </View>
+          </View>
+        ),
+      });
+    }
 
     const rowsT = data.byType.slice(0, 6);
     const maxT = Math.max(1, ...rowsT.map((t) => t.count));

@@ -3,6 +3,12 @@
 ## 2.0.4 (en curso)
 - **Android, márgenes del sistema:** una sola fuente (`src/insets.tsx`) que mide en vivo la barra de estado y la barra de botones o gestos. Hoja de añadir, compartir, recap, escáner, avisos y barra de pestañas la usan; se acabaron los botones tapados por los botones del móvil.
 - **Menú en dos pasos:** al abrir una categoría vuelve a empezar en el paso rápido (antes recordaba que ya se había ampliado) y el formulario completo tiene «Menos detalles ↓».
+- **Formatos:** cerveza separada en grifo y botella/lata; nuevos Lata 33, Yonkilata 50 (lata de 50 cl) y Litrona (1 L); se quita Doble (las bebidas antiguas siguen contando bien). Licor: se quita Chupito y se añaden Copa 50, Copa 70, Vaso con hielo, Botella 70 cl y 1 L, más Carajillo.
+- **Cubata:** el paso rápido incluye la mezcla (las que más pides primero).
+- **Catálogo:** Ámbar (1900, 1900 sin filtrar, Gran Reserva, Triple 0…), búsqueda tolerante a palabras de más y fila «Usar lo escrito». Las marcas rápidas aprenden de tus bebidas.
+- **Teclado:** la hoja de añadir sube con el teclado en vez de saltar.
+- **Ascómetro (nuevo):** 47 tarjetas con mote, categoría, 💎 y frase en tres intensidades; aviso animado al conseguir una; colección en Resumen y diapositiva en el recap. Se apaga en Ajustes.
+- **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 
 ## 2.0.3

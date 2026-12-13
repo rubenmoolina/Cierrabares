@@ -1,0 +1,111 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Glass } from './Glass';
+import { Icon } from './Icon';
+import { formatPts, lineFor } from '../asco';
+import type { AscoCard, AscoLevel, EarnedCard } from '../asco';
+import { roundedFont, useTheme } from '../theme';
+import { useInsets } from '../insets';
+import { tap } from '../haptics';
+
+export const DIAMOND = '#4CC9F0';
+
+const CAT_COLOR: Record<string, string> = {
+  Cerveza: '#F5A623', Formato: '#E8A33D', Cubata: '#5B7CFA', Mezcla: '#B070F0', Chupito: '#F0555A', Vino: '#C0405E', Licor: '#9B6BFF',
+  Horario: '#3FB6A8', Calendario: '#4C9AFF', Lugar: '#4CAF7A', Volumen: '#E5542D', Constancia: '#E5542D', Marca: '#46A0C8',
+};
+export const catColor = (cat: string) => CAT_COLOR[cat] ?? '#8A93A8';
+
+/** Tarjeta del Ascómetro: 💎 y puntos a la izquierda, mote, categoría y la frase. `locked` la deja en gris con su pista. */
+export function AscoCardView({ earned, card, level, times, locked, compact }: { earned?: EarnedCard; card: AscoCard; level: AscoLevel; times?: number; locked?: boolean; compact?: boolean }) {
+  const { c } = useTheme();
+  const cc = catColor(card.category);
+  return (
+    <View style={{ flexDirection: 'row', gap: 12, padding: compact ? 12 : 14, alignItems: 'center', opacity: locked ? 0.55 : 1 }}>
+      <View style={{ width: 64, alignItems: 'center', gap: 2 }}>
+        <Icon name="diamond" size={30} color={locked ? c.textTertiary : DIAMOND} strokeWidth={1.8} />
+        <Text style={{ color: locked ? c.textTertiary : c.text, fontSize: 15, fontWeight: '800', fontFamily: roundedFont }}>{formatPts(card.pts)}</Text>
+      </View>
+      <View style={{ flex: 1, gap: 3 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', flexShrink: 1 }}>{card.name}</Text>
+          {times && times > 1 ? <Text style={{ color: DIAMOND, fontSize: 13, fontWeight: '800' }}>{`×${times}`}</Text> : null}
+        </View>
+        <View style={{ alignSelf: 'flex-start', backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
+          <Text style={{ color: cc, fontSize: 11.5, fontWeight: '700' }}>{card.category}</Text>
+        </View>
+        <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{locked ? `Cómo se consigue: ${card.hint}.` : earned ? lineFor(earned, level) : ''}</Text>
+      </View>
+    </View>
+  );
+}
+
+/** Aviso animado que sale al conseguir una tarjeta nueva. Se cierra solo o tocándolo. */
+export function AscoPopup({ cards, level, onClose }: { cards: EarnedCard[] | null; level: AscoLevel; onClose: () => void }) {
+  const { c } = useTheme();
+  const { pt } = useInsets();
+  const a = useRef(new Animated.Value(0)).current;
+  const spin = useRef(new Animated.Value(0)).current;
+  const [pts, setPts] = useState(0);
+  const [shown, setShown] = useState<EarnedCard[] | null>(null);
+  const native = Platform.OS !== 'web';
+
+  useEffect(() => {
+    if (!cards || cards.length === 0) return;
+    setShown(cards);
+    setPts(0);
+    a.setValue(0);
+    spin.setValue(0);
+    Animated.spring(a, { toValue: 1, stiffness: 170, damping: 13, mass: 0.9, useNativeDriver: native }).start();
+    Animated.timing(spin, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+    const target = cards[0].card.pts;
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      const p = Math.min(1, (Date.now() - t0) / 900);
+      setPts(Math.round(target * (1 - Math.pow(1 - p, 3))));
+      if (p >= 1) clearInterval(iv);
+    }, 40);
+    const timer = setTimeout(() => close(), 6500);
+    return () => {
+      clearInterval(iv);
+      clearTimeout(timer);
+    };
+  }, [cards]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function close() {
+    Animated.timing(a, { toValue: 0, duration: 220, useNativeDriver: native }).start(() => {
+      setShown(null);
+      onClose();
+    });
+  }
+
+  if (!shown) return null;
+  const top = shown[0];
+  const extra = shown.length - 1;
+  const rot = spin.interpolate({ inputRange: [0, 1], outputRange: ['-25deg', '0deg'] });
+  const cc = catColor(top.card.category);
+  return (
+    <View style={[StyleSheet.absoluteFill, { zIndex: 90, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 22 }]} pointerEvents="box-none">
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: a }]}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => { tap(); close(); }} accessibilityLabel="Cerrar Ascómetro" />
+      </Animated.View>
+      <Animated.View style={{ width: '100%', maxWidth: 380, marginTop: pt(0) as any, opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
+        <Pressable onPress={() => { tap(); close(); }} accessibilityRole="button">
+          <Glass strong radius={30} blur={30} tintColor={cc + '22'} contentStyle={{ padding: 22, alignItems: 'center', gap: 10 }}>
+            <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '800', letterSpacing: 0.4 }}>ASCÓMETRO</Text>
+            <Animated.View style={{ transform: [{ rotate: rot }] }}>
+              <Icon name="diamond" size={64} color={DIAMOND} strokeWidth={1.6} />
+            </Animated.View>
+            <Text style={{ color: c.text, fontSize: 40, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -1 }}>{`+${formatPts(pts)}`}</Text>
+            <Text style={{ color: c.text, fontSize: 22, fontWeight: '800', textAlign: 'center', lineHeight: 27 }}>{top.card.name}</Text>
+            <View style={{ backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}>
+              <Text style={{ color: cc, fontSize: 12.5, fontWeight: '700' }}>{top.card.category}</Text>
+            </View>
+            <Text style={{ color: c.textSecondary, fontSize: 16, lineHeight: 22, textAlign: 'center' }}>{lineFor(top, level)}</Text>
+            {extra > 0 ? <Text style={{ color: DIAMOND, fontSize: 13.5, fontWeight: '800' }}>{`y ${extra} tarjeta${extra === 1 ? '' : 's'} más en Resumen`}</Text> : null}
+          </Glass>
+        </Pressable>
+      </Animated.View>
+    </View>
+  );
+}

@@ -1,0 +1,71 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { ALL_CARDS, cardsForNight, freshCards, lineFor, nightFacts, nightLevel, summarize } from '../src/asco';
+import { currentNight, nightOf } from '../src/nights';
+import type { Drink } from '../src/types';
+
+let id = 0;
+function d(p: Partial<Drink>): Drink {
+  id += 1;
+  return { id: String(id), type: 'cerveza', brand: '', variety: '', date: '2026-12-12', createdAt: new Date(2026, 11, 12, 22, 0).getTime() + id, ...p } as Drink;
+}
+const at = (date: string, h: number, p: Partial<Drink> = {}) => {
+  const [y, m, day] = date.split('-').map(Number);
+  return d({ date, createdAt: new Date(y, m - 1, day, h, 0).getTime(), ...p });
+};
+
+test('la madrugada del domingo cuenta en la noche del sábado', () => {
+  assert.equal(nightOf(at('2026-12-13', 2)), '2026-12-12');
+  assert.equal(nightOf(at('2026-12-13', 7)), '2026-12-13');
+  // añadida con retraso: sin hora conocida, vale su fecha
+  assert.equal(nightOf(d({ date: '2026-12-10', createdAt: new Date(2026, 11, 13, 2).getTime() })), '2026-12-10');
+  assert.equal(currentNight(new Date(2026, 11, 13, 3)), '2026-12-12');
+  assert.equal(currentNight(new Date(2026, 11, 13, 20)), '2026-12-13');
+});
+
+test('10 cervezas: estopa; 5 cubatas: la llave no entra', () => {
+  const beers = Array.from({ length: 10 }, () => at('2026-12-12', 22, { format: 'Tercio' }));
+  const f = nightFacts('2026-12-12', beers);
+  const ids = cardsForNight(f).map((e) => e.card.id);
+  assert.ok(ids.includes('cana10') && ids.includes('cana6') && ids.includes('cana3'));
+  assert.equal(nightLevel(f.score), 'Vas como estopa');
+  const cub = Array.from({ length: 5 }, () => at('2026-12-12', 23, { type: 'cubata', variety: 'Ron', format: 'Normal' }));
+  const e = cardsForNight(nightFacts('2026-12-12', cub)).find((x) => x.card.id === 'cub5')!;
+  assert.match(lineFor(e, 'normal'), /5 cubatas: no aciertas a meter la llave/);
+});
+
+test('litrona y yonkilata', () => {
+  const f = nightFacts('2026-12-12', [at('2026-12-12', 22, { format: 'Litrona' }), at('2026-12-12', 22, { format: 'Yonkilata 50' })]);
+  const ids = cardsForNight(f).map((e) => e.card.id);
+  assert.ok(ids.includes('litrona') && ids.includes('yonki'));
+});
+
+test('madrugada de 4 a 6 y carajillo', () => {
+  const ds = [at('2026-12-13', 5, { type: 'licor', format: 'Carajillo', variety: 'Carajillo' })];
+  const ids = cardsForNight(nightFacts('2026-12-12', ds)).map((e) => e.card.id);
+  assert.ok(ids.includes('madruga') && ids.includes('caraj'));
+});
+
+test('freshCards no repite lo ya avisado', () => {
+  const ds = Array.from({ length: 3 }, () => at('2026-12-12', 22));
+  const first = freshCards(ds, '2026-12-12', []);
+  assert.equal(first[0].card.id, 'cana3');
+  assert.equal(freshCards(ds, '2026-12-12', ['2026-12-12:cana3']).length, 0);
+});
+
+test('resumen: puntos, peor noche y rachas', () => {
+  const ds = [at('2026-12-10', 22), at('2026-12-11', 22), at('2026-12-12', 22), at('2026-12-12', 23), at('2026-12-12', 23)];
+  const s = summarize(ds);
+  assert.ok(s.tally.some((t) => t.card.id === 'racha3'));
+  assert.equal(s.worst?.key, '2026-12-12');
+  assert.equal(s.points, s.nights.flatMap((n) => n.cards).concat(s.periodCards).reduce((a, e) => a + e.card.pts, 0));
+});
+
+test('las tarjetas tienen frases y puntos válidos', () => {
+  for (const c of ALL_CARDS) {
+    assert.equal(c.lines.length, 3);
+    assert.ok(c.pts >= 100 && c.pts <= 9000, c.id);
+    assert.ok(c.name && c.hint && c.category);
+  }
+  assert.equal(new Set(ALL_CARDS.map((c) => c.id)).size, ALL_CARDS.length);
+});

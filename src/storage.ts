@@ -11,6 +11,11 @@ const SETTINGS_KEY = 'cuenta-copas:settings:v1';
 
 export interface Settings {
   notifications: boolean;
+  /** Ascómetro: tarjetas con puntos y frases. */
+  asco: boolean;
+  ascoLevel: 'suave' | 'normal' | 'bestia';
+  /** Primer día del finde: 4 = viernes, 5 = sábado. */
+  weekendStart: 4 | 5;
 }
 
 async function readJson(key: string): Promise<unknown> {
@@ -55,7 +60,22 @@ export const saveSeen = (seen: string[]) => writeJson(SEEN_KEY, seen.slice(-60))
 
 export async function loadSettings(): Promise<Settings> {
   const v = (await readJson(SETTINGS_KEY)) as Partial<Settings> | null;
-  return { notifications: v?.notifications === true };
+  return {
+    notifications: v?.notifications === true,
+    asco: v?.asco !== false,
+    ascoLevel: v?.ascoLevel === 'suave' || v?.ascoLevel === 'bestia' ? v.ascoLevel : 'normal',
+    weekendStart: v?.weekendStart === 5 ? 5 : 4,
+  };
 }
 
 export const saveSettings = (s: Settings) => writeJson(SETTINGS_KEY, s);
+
+const ASCO_KEY = 'cuenta-copas:asco:v1';
+
+/** Tarjetas del Ascómetro ya avisadas («noche:id»), para no repetir el aviso. */
+export async function loadAscoSeen(): Promise<string[]> {
+  const v = await readJson(ASCO_KEY);
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+}
+
+export const saveAscoSeen = (seen: string[]) => writeJson(ASCO_KEY, seen.slice(-400));

@@ -19,7 +19,12 @@ import type { SummaryFocus } from './src/screens/SummaryScreen';
 import { lookupBarcode } from './src/barcode';
 import { todayStr } from './src/dates';
 import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
-import { loadDrinks, loadSeen, loadSettings, saveDrinks, saveSeen, saveSettings } from './src/storage';
+import { loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
+import type { Settings } from './src/storage';
+import { AscoPopup } from './src/components/Asco';
+import { freshCards } from './src/asco';
+import type { EarnedCard } from './src/asco';
+import { currentNight } from './src/nights';
 import { pendingSummaries } from './src/summaries';
 import type { PendingSummary } from './src/summaries';
 import { TINTS, MAX_WIDTH, useTheme } from './src/theme';
@@ -62,16 +67,23 @@ function Main() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
   const [notificationsOn, setNotificationsOn] = useState(false);
+  const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, ascoLevel: 'normal', weekendStart: 4 });
+  const ascoSeen = useRef<string[]>([]);
+  const [popup, setPopup] = useState<EarnedCard[] | null>(null);
   const [focus, setFocus] = useState<SummaryFocus | null>(null);
   const announced = useRef(false);
   const toastId = useRef(0);
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
 
   useEffect(() => {
     (async () => {
-      const [d, s, st] = await Promise.all([loadDrinks(), loadSeen(), loadSettings()]);
+      const [d, s, st, as] = await Promise.all([loadDrinks(), loadSeen(), loadSettings(), loadAscoSeen()]);
       setDrinks(d);
       setSeen(s);
       setNotificationsOn(st.notifications);
+      setSettings(st);
+      ascoSeen.current = as;
       setLoaded(true);
     })();
   }, []);
@@ -112,7 +124,20 @@ function Main() {
 
   const addDrink = useCallback(
     (d: Drink) => {
-      setDrinks((prev) => [...prev, d]);
+      setDrinks((prev) => {
+        const next = [...prev, d];
+        // Ascómetro: ¿esta bebida desbloquea alguna tarjeta nueva de esta noche?
+        if (settingsRef.current.asco) {
+          const night = currentNight(new Date());
+          const fresh = freshCards(next, night, ascoSeen.current);
+          if (fresh.length) {
+            ascoSeen.current = [...ascoSeen.current, ...fresh.map((e) => `${night}:${e.card.id}`)];
+            void saveAscoSeen(ascoSeen.current);
+            setTimeout(() => setPopup(fresh), 700);
+          }
+        }
+        return next;
+      });
       showToast({
         title: 'Añadida',
         text: drinkTitle(d),
@@ -152,6 +177,14 @@ function Main() {
     [showToast, c.danger],
   );
 
+  const changeSettings = useCallback((patch: Partial<Settings>) => {
+    setSettings((cur) => {
+      const n = { ...cur, ...patch };
+      void saveSettings(n);
+      return n;
+    });
+  }, []);
+
   const closeSheet = useCallback(() => {
     setSheet(null);
     setEditing(null);
@@ -169,7 +202,11 @@ function Main() {
         await disableSummaryNotifications();
       }
       setNotificationsOn(on);
-      void saveSettings({ notifications: on });
+      setSettings((cur) => {
+        const n = { ...cur, notifications: on };
+        void saveSettings(n);
+        return n;
+      });
       return true;
     },
     [],
@@ -215,18 +252,20 @@ function Main() {
     : [
         <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeat} onScan={() => setScanOpen(true)} />,
         <HistoryScreen key="history" drinks={drinks} onEdit={(d) => { setEditing(d); setSheet({ type: d.type }); }} onRepeat={repeat} onDelete={remove} />,
-        <SummaryScreen key="summary" drinks={drinks} focus={focus} onViewed={markSeen} onShare={(data) => setShare({ data, open: true, story: false })} />,
+        <SummaryScreen key="summary" drinks={drinks} focus={focus} settings={settings} onViewed={markSeen} onShare={(data) => setShare({ data, open: true, story: false })} />,
         <SettingsScreen
           key="settings"
           drinks={drinks}
           notificationsOn={notificationsOn}
+          settings={settings}
+          onSettings={changeSettings}
           onToggleNotifications={toggleNotifications}
           onImport={(imported) => setDrinks((prev) => [...prev, ...imported])}
           onClear={() => setDrinks([])}
         />,
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loaded, drinks, focus, notificationsOn, repeat, remove, markSeen, toggleNotifications],
+    [loaded, drinks, focus, notificationsOn, settings, changeSettings, repeat, remove, markSeen, toggleNotifications],
   );
 
   return (
@@ -246,6 +285,7 @@ function Main() {
         editing={editing}
         prefill={sheet?.prefill}
         lastOfType={lastOfType}
+        history={drinks}
         onChangeType={(t) => setSheet((cur) => (cur ? { ...cur, type: t } : cur))}
         onClose={closeSheet}
         onSave={saveFromSheet}
@@ -262,6 +302,7 @@ function Main() {
       />
       <StoryViewer open={share.story} data={share.data} onClose={() => setShare((s) => ({ ...s, story: false }))} />
       <Scanner open={scanOpen} onClose={() => setScanOpen(false)} onDetected={(code) => void onScanned(code)} />
+      <AscoPopup cards={popup} level={settings.ascoLevel} onClose={() => setPopup(null)} />
       <Toast toast={toast} onDismiss={(id) => setToast((cur) => (cur?.id === id ? null : cur))} />
     </View>
   );
