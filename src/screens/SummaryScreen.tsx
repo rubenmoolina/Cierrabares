@@ -115,6 +115,7 @@ export default function SummaryScreen({
           star: starItem ? { name: starItem.name, count: starItem.count, type: starItem.type } : undefined,
           busiest: stats.busiestDay && stats.busiestDay.count > 1 ? { label: dayLabel(stats.busiestDay.date), count: stats.busiestDay.count } : undefined,
           byType: stats.byType.map((x) => ({ type: x.type, count: x.count })),
+          rank: life ? { title: life.rank.title, icon: life.rank.icon } : undefined,
           asco: asco && asco.tally.length ? { points: asco.points, worst: asco.worst ? `${dayOf(asco.worst.key)} · ${asco.worst.level}` : undefined, cards: asco.tally.slice(0, 3).map((t) => ({ name: t.card.name, pts: t.card.pts, line: lineFor(t.sample, level) })) } : undefined,
         };
 

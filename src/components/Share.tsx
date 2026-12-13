@@ -4,6 +4,7 @@ import { captureRef } from 'react-native-view-shot';
 import * as Sharing from 'expo-sharing';
 import { GradientLayer } from './Glass';
 import { Icon } from './Icon';
+import { RankBadge } from './Asco';
 import { Rise, EnterContext } from './Rise';
 import { Sheet } from './Sheet';
 import { Button } from './ui';
@@ -27,6 +28,8 @@ export interface ShareData {
   busiest?: { label: string; count: number };
   byType: { type: DrinkType; count: number }[];
   /** Ascómetro del periodo (si está activado). */
+  /** Rango de toda la vida (Ascómetro). */
+  rank?: { title: string; icon: string };
   asco?: { points: number; worst?: string; cards: { name: string; pts: number; line: string }[] };
 }
 
@@ -40,44 +43,100 @@ export function ShareCard({ data, width = 240 }: { data: ShareData; width?: numb
   const s = width / 270;
   const hero = col(data.byType[0]?.type);
   const sum = Math.max(1, data.byType.reduce((a, t) => a + t.count, 0));
-  const footer = data.busiest ? `Día más movido: ${data.busiest.label} · ${plural(data.busiest.count, 'bebida', 'bebidas')}` : data.star ? `Bebida estrella: ${data.star.name}` : null;
+  const GOLD = '#F5B83D';
+  const a = data.asco;
+  const best = a?.cards[0];
+  const label = (t: string) => ({ cerveza: 'Cerveza', vino: 'Vino', chupito: 'Chupito', cubata: 'Cubata', coctel: 'Cóctel', licor: 'Licor', sidra: 'Sidra', otros: 'Otros' } as Record<string, string>)[t] ?? t;
   return (
-    <View style={{ width, height: (width * 16) / 9, borderRadius: 26 * s, overflow: 'hidden', backgroundColor: '#080A14', padding: 20 * s, justifyContent: 'space-between' }}>
+    <View style={{ width, height: (width * 16) / 9, borderRadius: 26 * s, overflow: 'hidden', backgroundColor: '#080A14', paddingHorizontal: 18 * s, paddingTop: 16 * s, paddingBottom: 12 * s, justifyContent: 'space-between' }}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <GradientLayer tint={heroTint(data)} id="card" dark />
       </View>
 
+      {/* Cabecera */}
       <View>
-        <Text style={{ color: '#fff', fontSize: 25 * s, fontWeight: '800', letterSpacing: -0.6 * s, lineHeight: 29 * s }}>{`Cierrabares, ${['semana', 'noche'].includes(data.noun) ? 'esta' : 'este'} es tu ${data.noun}`}</Text>
-        <Text style={{ color: hero, fontSize: 16 * s, fontWeight: '700', marginTop: 6 * s }}>{data.period}</Text>
+        <Text style={{ color: hero, fontSize: 11 * s, fontWeight: '800', letterSpacing: 1.6 * s }}>CIERRABARES</Text>
+        <Text style={{ color: '#fff', fontSize: 23 * s, fontWeight: '800', letterSpacing: -0.5 * s, lineHeight: 27 * s, marginTop: 3 * s }}>{`${['semana', 'noche'].includes(data.noun) ? 'Esta' : 'Este'} es tu ${data.noun}`}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13.5 * s, fontWeight: '600', marginTop: 2 * s }}>{data.period}</Text>
       </View>
 
+      {/* Total y reparto */}
       <View>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * s }}>
-          <Text style={{ color: '#fff', fontSize: 98 * s, fontWeight: '800', letterSpacing: -4 * s, fontFamily: roundedFont, lineHeight: 104 * s }}>{data.total}</Text>
-          <Text style={{ color: hero, fontSize: 22 * s, fontWeight: '800' }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text>
+          <Text style={{ color: '#fff', fontSize: 54 * s, fontWeight: '800', letterSpacing: -2 * s, fontFamily: roundedFont, lineHeight: 57 * s }}>{data.total}</Text>
+          <Text style={{ color: hero, fontSize: 19 * s, fontWeight: '800' }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text>
         </View>
-        <Text style={{ color: 'rgba(255,255,255,0.78)', fontSize: 15 * s, fontWeight: '600', marginTop: 2 * s }}>{`${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
-        <View style={{ flexDirection: 'row', height: 11 * s, borderRadius: 6 * s, overflow: 'hidden', gap: 2 * s, marginTop: 14 * s }}>
+        <Text style={{ color: 'rgba(255,255,255,0.78)', fontSize: 13 * s, fontWeight: '600', marginTop: 1 * s }}>{`${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
+        <View style={{ flexDirection: 'row', height: 9 * s, borderRadius: 5 * s, overflow: 'hidden', gap: 2 * s, marginTop: 10 * s }}>
           {data.byType.map((t) => (
             <View key={t.type} style={{ flex: t.count / sum, backgroundColor: col(t.type) }} />
           ))}
         </View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10 * s, rowGap: 2 * s, marginTop: 6 * s }}>
+          {data.byType.slice(0, 4).map((t) => (
+            <View key={t.type} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 * s }}>
+              <View style={{ width: 7 * s, height: 7 * s, borderRadius: 4 * s, backgroundColor: col(t.type) }} />
+              <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 11 * s, fontWeight: '600' }}>{`${label(t.type)} ${t.count}`}</Text>
+            </View>
+          ))}
+        </View>
       </View>
 
-      <View style={{ gap: 7 * s }}>
+      {/* Lo más pedido */}
+      <View style={{ gap: 5 * s }}>
         {data.top.slice(0, 3).map((t) => {
           const cc = col(t.type);
           return (
-            <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: cc + '2E', borderRadius: 14 * s, overflow: 'hidden', borderWidth: 1, borderColor: cc + '55' }}>
-              <View style={{ width: 5 * s, alignSelf: 'stretch', backgroundColor: cc }} />
-              <Text numberOfLines={1} style={{ flex: 1, color: '#fff', fontSize: 16 * s, fontWeight: '700', paddingVertical: 10 * s, paddingHorizontal: 11 * s }}>{t.name}</Text>
-              <Text style={{ color: '#fff', fontSize: 17 * s, fontWeight: '800', fontFamily: roundedFont, paddingRight: 13 * s }}>{`×${t.count}`}</Text>
+            <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: cc + '2E', borderRadius: 11 * s, overflow: 'hidden', borderWidth: 1, borderColor: cc + '55' }}>
+              <View style={{ width: 4 * s, alignSelf: 'stretch', backgroundColor: cc }} />
+              <Text numberOfLines={1} style={{ flex: 1, color: '#fff', fontSize: 13.5 * s, fontWeight: '700', paddingVertical: 5 * s, paddingHorizontal: 9 * s }}>{t.name}</Text>
+              <Text style={{ color: '#fff', fontSize: 14 * s, fontWeight: '800', fontFamily: roundedFont, paddingRight: 11 * s }}>{`×${t.count}`}</Text>
             </View>
           );
         })}
-        {footer ? <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.7)', fontSize: 12.5 * s, marginTop: 4 * s }}>{footer}</Text> : null}
+        {(data.busiest && data.noun !== 'noche') || data.star ? (
+          <View style={{ flexDirection: 'row', gap: 6 * s, marginTop: 1 * s }}>
+            {data.busiest && data.noun !== 'noche' ? (
+              <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10 * s, paddingVertical: 5 * s, paddingHorizontal: 8 * s }}>
+                <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 9.5 * s, fontWeight: '700' }}>Día más movido</Text>
+                <Text numberOfLines={1} style={{ color: '#fff', fontSize: 11.5 * s, fontWeight: '700' }}>{`${data.busiest.label} · ${data.busiest.count}`}</Text>
+              </View>
+            ) : null}
+            {data.star ? (
+              <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 10 * s, paddingVertical: 5 * s, paddingHorizontal: 8 * s }}>
+                <Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 9.5 * s, fontWeight: '700' }}>Bebida estrella</Text>
+                <Text numberOfLines={1} style={{ color: '#fff', fontSize: 11.5 * s, fontWeight: '700' }}>{data.star.name}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
       </View>
+
+      {/* Ascómetro */}
+      {a ? (
+        <View style={{ backgroundColor: 'rgba(245,184,61,0.13)', borderColor: GOLD + '99', borderWidth: 1.2, borderRadius: 16 * s, padding: 9 * s, gap: 5 * s }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 9 * s }}>
+            {data.rank ? <RankBadge icon={data.rank.icon} size={40 * s} /> : <Icon name="chapa" size={34 * s} color={GOLD} />}
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: GOLD, fontSize: 9.5 * s, fontWeight: '800', letterSpacing: 0.8 * s }}>ASCÓMETRO</Text>
+              <Text numberOfLines={3} style={{ color: '#fff', fontSize: 11 * s, fontWeight: '800', lineHeight: 13.5 * s }}>{data.rank ? `Has alcanzado al ilustre ${data.rank.title}` : 'Tus chapas'}</Text>
+            </View>
+          </View>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 * s }}>
+            <Icon name="chapa" size={20 * s} color={GOLD} />
+            <Text style={{ color: '#fff', fontSize: 17 * s, fontWeight: '800', fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
+            <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 11 * s, fontWeight: '600', flex: 1 }} numberOfLines={1}>chapas</Text>
+          </View>
+          {best ? (
+            <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.14)', paddingTop: 5 * s }}>
+              <Text numberOfLines={1} style={{ color: '#fff', fontSize: 11.5 * s, fontWeight: '800' }}>{best.name}</Text>
+              <Text numberOfLines={2} style={{ color: 'rgba(255,255,255,0.78)', fontSize: 10.5 * s, lineHeight: 13.5 * s }}>{best.line}</Text>
+            </View>
+          ) : null}
+        </View>
+      ) : null}
+
+      <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9.5 * s, textAlign: 'center' }}>{a ? 'No bebas, porfi, te lo dice tu abu 👵' : 'Cierrabares · tu diario de barra'}</Text>
     </View>
   );
 }
@@ -140,7 +199,7 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
       {data ? (
         <View style={{ alignItems: 'center', paddingHorizontal: 16, paddingBottom: 18, gap: 14 }}>
           <View ref={ref} collapsable={false}>
-            <ShareCard data={data} width={214} />
+            <ShareCard data={data} width={228} />
           </View>
           {msg ? <Text style={{ color: c.danger, fontSize: 14 }}>{msg}</Text> : null}
           <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}>

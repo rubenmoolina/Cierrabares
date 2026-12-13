@@ -9,6 +9,7 @@
 - **Teclado:** la hoja de añadir sube con el teclado en vez de saltar.
 - **Ascómetro (nuevo):** 47 tarjetas con mote, categoría, chapas y frase en tres intensidades; aviso animado al conseguir una; colección en Resumen y diapositiva en el recap. Se apaga en Ajustes.
 - Easter eggs del Ascómetro: tarjetas de Nochebuena, Nochevieja, 1 de enero, San Fermín, martes/viernes 13, agua, «casa de mi madre», carajillo de obrero, litrona + carajillo, 10 noches en el mismo sitio y 100 bebidas. Un toque en la insignia de tu rango suelta una frase secreta; un toque en el aviso de la abuela (Ajustes) cambia su mensaje.
+- Imagen de compartir rehecha: reparto por tipo, lo más pedido, bebida estrella y bloque del Ascómetro (rango, chapas, mejor tarjeta y aviso de la abuela).
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 
