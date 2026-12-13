@@ -183,3 +183,22 @@ export function computeBeerStats(drinks: Drink[]): BeerStats | null {
     favoriteFormat: byFormat[0] ?? null,
   };
 }
+
+/** El carajillo se añade desde Licor, pero en el Resumen cuenta como categoría independiente. */
+export function isCarajillo(d: Drink): boolean {
+  return d.type === 'licor' && [d.format, d.variety, d.product].some((x) => !!x && x.toLowerCase().includes('carajillo'));
+}
+
+export interface TypeRow {
+  /** Tipo de bebida o 'carajillo'. */
+  key: DrinkType | 'carajillo';
+  label: string;
+  count: number;
+}
+
+/** Reparto por categoría para el Resumen: de más a menos, con el carajillo aparte del licor. */
+export function typeRows(drinks: Drink[]): TypeRow[] {
+  const rows: TypeRow[] = DRINK_TYPES.map((t) => ({ key: t.key as TypeRow['key'], label: t.label, count: drinks.filter((d) => d.type === t.key && !isCarajillo(d)).length }));
+  rows.splice(rows.findIndex((r) => r.key === 'licor') + 1, 0, { key: 'carajillo', label: 'Carajillo', count: drinks.filter(isCarajillo).length });
+  return rows.filter((r) => r.count > 0).sort((a, b) => b.count - a.count);
+}

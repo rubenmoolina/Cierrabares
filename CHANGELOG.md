@@ -15,7 +15,7 @@
 - Android: respaldo que mide la barra de botones del sistema por la diferencia entre pantalla y ventana, para que no tape el botón de abajo.
 - Android: margen inferior mínimo de 16 dp (hay móviles que declaran 0 con la barra puesta) y el diagnóstico incluye marca, modelo y versión de Android.
 - Nueva tarjeta «No llames a tu ex» (4 bebidas o más con alguna de madrugada). Resumen: «Tu cerveza frente a Europa» compara tus litros con la media de 7 países. Diario: la barra de pestañas se esconde con la hoja de detalle abierta (tapaba la información). Imagen de compartir: menos datos abajo y sin esquinas blancas al exportar.
-- Añadir: seis tarjetas (Cerveza, Vino, Cubata, Cóctel, Licor y Otros). El chupito se entra desde Licor y la sidra desde Vino con un selector dentro de la hoja; en el Resumen siguen siendo categorías propias. «Más detalles» con el mismo redondeo que «Añadir».
+- Añadir: las seis tarjetas de siempre (Cerveza, Vino, Chupito, Cubata, Cóctel, Licor). La sidra se entra desde Vino con un selector Vino | Sidra dentro de la hoja. En el Resumen, el carajillo (que se añade desde Licor) y la sidra salen como categorías propias. «Más detalles» con el mismo redondeo que «Añadir».
 - Teclado en iPhone (web): la hoja se fija a la zona visible aunque Safari desplace la página, y deja sitio a la barra de autorrelleno del teclado, que antes tapaba la parte de abajo.
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.

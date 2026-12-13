@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBeerStats, computeStats, countBy, normalize } from '../src/stats';
+import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, typeRows } from '../src/stats';
 import { parseCsv, toCsv } from '../src/csv';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
@@ -204,10 +204,10 @@ test('isValidDate', () => {
   assert.ok(!isValidDate('22/11/2026'));
 });
 
-test('Categorías: 8 en total, 6 tarjetas en Añadir (chupito y sidra entran por Licor y Vino), y todas tienen formatos', () => {
+test('Categorías: 8 en total, 6 tarjetas en Añadir (la sidra entra por Vino), y todas tienen formatos', () => {
   assert.equal(DRINK_TYPES.length, 8);
-  assert.deepEqual(ADD_TYPES.map((t) => t.key), ['cerveza', 'vino', 'cubata', 'coctel', 'licor', 'otros']);
-  assert.deepEqual(TYPE_PAIRS.licor, ['licor', 'chupito']);
+  assert.deepEqual(ADD_TYPES.map((t) => t.key), ['cerveza', 'vino', 'chupito', 'cubata', 'coctel', 'licor']);
+  assert.equal(TYPE_PAIRS.licor, undefined);
   assert.deepEqual(TYPE_PAIRS.sidra, ['vino', 'sidra']);
   for (const t of DRINK_TYPES) assert.ok(FORMATS[t.key].length >= 1, t.key);
 });
@@ -288,4 +288,13 @@ test('Estadísticas de cerveza: servicio, formatos, estilos, marcas y graduació
   assert.equal(st.byBrand[0].name, 'Mahou');
   assert.equal(st.perActiveDay, 1.5);
   assert.deepEqual(st.topWeekday, { index: 4, count: 2 });
+});
+
+test('Carajillo: se cuenta como categoría propia en el Resumen aunque se añada desde Licor', () => {
+  const mk = (p: Partial<Drink>) => ({ id: 'x', type: 'licor', brand: '', variety: '', date: '2026-12-12', createdAt: 1, ...p }) as Drink;
+  assert.equal(isCarajillo(mk({ format: 'Carajillo' })), true);
+  assert.equal(isCarajillo(mk({ variety: 'Carajillo', brand: 'Licor 43' })), true);
+  assert.equal(isCarajillo(mk({ variety: 'Ron' })), false);
+  assert.equal(isCarajillo(mk({ type: 'cerveza', format: 'Carajillo' })), false);
+  assert.deepEqual(typeRows([mk({ format: 'Carajillo' }), mk({ variety: 'Ron' }), mk({ type: 'sidra' })]).map((r) => [r.key, r.count]), [['licor', 1], ['carajillo', 1], ['sidra', 1]]);
 });

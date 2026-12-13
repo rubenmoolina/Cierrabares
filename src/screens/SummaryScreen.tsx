@@ -6,7 +6,7 @@ import { Icon } from '../components/Icon';
 import { BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
-import { computeBeerStats, computeStats } from '../stats';
+import { computeBeerStats, computeStats, typeRows } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
@@ -32,6 +32,8 @@ const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado
 const SERVE_LABEL = { grifo: 'De grifo', botella: 'Botella o lata', sin: 'Sin indicar' } as const;
 const SERVE_COLOR = { grifo: TINTS.cerveza.main, botella: TINTS.cerveza.alt, sin: '#8A93A8' } as const;
 const beerColor = TINTS.cerveza.main;
+/** Color del carajillo en el reparto: café, aparte del morado del licor. */
+const typeColor = (k: string) => (k === 'carajillo' ? '#B07A4F' : TINTS[k as keyof typeof TINTS].main);
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 const rows = (counts: Count[], limit = 6): BarRow[] =>
   counts.slice(0, limit).map((x) => ({ label: x.name, value: x.count, sub: x.avgRating !== null ? `★ ${fmt(x.avgRating)}` : undefined }));
@@ -75,6 +77,7 @@ export default function SummaryScreen({
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
+  const types = useMemo(() => typeRows(list), [list]);
   // Días que abarca lo que miras (hasta hoy si el periodo aún no ha acabado) para repartir la media de cada país.
   const europe = useMemo(() => {
     if (!beer || kind === 'night') return null;
@@ -258,11 +261,11 @@ export default function SummaryScreen({
 
           <Group header="Por tipo">
             <View style={{ padding: 16, gap: 14 }}>
-              <StackBar segments={stats.byType.map((t) => ({ color: TINTS[t.type].main, value: t.count }))} />
-              {stats.byType.map((t) => (
-                <View key={t.type} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: TINTS[t.type].main }} />
-                  <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{typeInfo(t.type).label}</Text>
+              <StackBar segments={types.map((t) => ({ color: typeColor(t.key), value: t.count }))} />
+              {types.map((t) => (
+                <View key={t.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                  <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: typeColor(t.key) }} />
+                  <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{t.label}</Text>
                   <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>{t.count}</Text>
                 </View>
               ))}

@@ -45,13 +45,11 @@ export const DRINK_TYPES: { key: DrinkType; label: string; hint: string }[] = [
 ];
 
 /** Las seis tarjetas de la pantalla «Añadir». */
-/** Tarjetas de la pantalla Añadir. El chupito se entra por Licor y la sidra por Vino (cambian de categoría dentro de la hoja), pero en el Resumen siguen siendo categorías propias. */
-export const ADD_TYPES = (['cerveza', 'vino', 'cubata', 'coctel', 'licor', 'otros'] as DrinkType[]).map((k) => DRINK_TYPES.find((x) => x.key === k)!);
+/** Tarjetas de la pantalla Añadir (seis, fijas). La sidra no tiene tarjeta: se entra desde Vino con un selector dentro de la hoja. */
+export const ADD_TYPES = DRINK_TYPES.slice(0, 6);
 
-/** Pares que comparten tarjeta en Añadir: se cambia de uno a otro con un selector en la hoja. */
+/** Pares que comparten tarjeta en Añadir: se cambia de uno a otro con un selector en la hoja (la sidra se entra por Vino). */
 export const TYPE_PAIRS: Partial<Record<DrinkType, [DrinkType, DrinkType]>> = {
-  licor: ['licor', 'chupito'],
-  chupito: ['licor', 'chupito'],
   vino: ['vino', 'sidra'],
   sidra: ['vino', 'sidra'],
 };
