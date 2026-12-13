@@ -143,9 +143,22 @@ const NIGHT: Def[] = [
   { id: 'ube8', name: 'Dosis de caballo', category: 'Volumen', pts: 1500, hint: '8 UBE en una noche', test: (f) => (f.ube >= 8 ? Math.round(f.ube) : 0), lines: L('≈ {n} UBE. Más de lo que aconseja la prudencia.', '≈ {n} UBE: eso es una cantidad con la que se tira un caballo.', '≈ {n} UBE: tu hígado ha pedido una fotocopia del contrato.') },
   { id: 'ube12', name: 'Esto ya es una intervención', category: 'Volumen', pts: 3500, hint: '12 UBE en una noche', test: (f) => (f.ube >= 12 ? Math.round(f.ube) : 0), lines: L('≈ {n} UBE. Cuídate, de verdad.', '≈ {n} UBE: tus amigos están a punto de llamar a tu madre.', '≈ {n} UBE: ni el camarero te lo apunta, por si acaso.') },
   { id: 'ube20', name: 'Leyenda del suelo del baño', category: 'Volumen', pts: 9000, hint: '20 UBE en una noche', test: (f) => (f.ube >= 20 ? Math.round(f.ube) : 0), lines: L('≈ {n} UBE. Esto no es un juego: descansa y bebe agua.', '≈ {n} UBE: ya eres leyenda urbana y expediente médico.', '≈ {n} UBE: pasas a la historia de los suelos de baño de tu barrio.') },
+
+  // Easter eggs: fechas señaladas, agua, casa de la madre, desayunos de obrero
+  { id: 'nochebuena', name: 'Cuñado oficial', category: 'Calendario', pts: 300, hint: 'Nochebuena con 3 bebidas o más', test: (f) => (f.key.endsWith('-12-24') ? min(3, f.n) : 0), lines: L('{n} bebidas en Nochebuena. Y el turrón, intacto.', '{n} bebidas en Nochebuena: ya has explicado cómo arreglar el país.', '{n} bebidas en Nochebuena: «yo lo haría de otra manera», y te quedas tan ancho.') },
+  { id: 'nochevieja', name: 'Uvas con cava', category: 'Calendario', pts: 300, hint: 'Nochevieja con 3 bebidas o más', test: (f) => (f.key.endsWith('-12-31') ? min(3, f.n) : 0), lines: L('{n} bebidas en Nochevieja. Con las uvas, bien.', '{n} bebidas en Nochevieja: las uvas, las justas; el cava, a morro.', '{n} bebidas en Nochevieja: te comes las uvas y las del vecino.') },
+  { id: 'anonuevo', name: 'Año nuevo, hígado viejo', category: 'Calendario', pts: 200, hint: 'Una bebida de madrugada del 1 de enero', test: (f) => (f.key.endsWith('-12-31') && f.drinks.some((d) => d.date.endsWith('-01-01') && (timedHour(d) ?? 99) < 6) ? 1 : 0), lines: L('Brindando ya en el año nuevo.', 'Año nuevo: propósito de dejarlo, aplazado a las 6 de la mañana.', 'Año nuevo y mismo hígado: el propósito de enero ha durado cinco minutos.') },
+  { id: 'sanfermin', name: 'Chupinazo con patas', category: 'Calendario', pts: 300, hint: 'Del 6 al 14 de julio con 3 bebidas o más', test: (f) => { const [, m, dd] = f.key.split('-').map(Number); return m === 7 && dd >= 6 && dd <= 14 ? min(3, f.n) : 0; }, lines: L('{n} bebidas en plenas fiestas. Pañuelico al cuello.', '{n} bebidas en San Fermín: vas de blanco y de rojo, y el blanco ya no es blanco.', '{n} bebidas en San Fermín: el blanco de tu camisa es un recuerdo.') },
+  { id: 'supersticion', name: 'Qué mala suerte, hijo', category: 'Calendario', pts: 150, hint: 'Beber un martes 13 o un viernes 13', test: (f) => { const dd = Number(f.key.split('-')[2]); return dd === 13 && (f.weekday === 1 || f.weekday === 4) ? 1 : 0; }, lines: L('Un día 13 de la mala suerte. Cuidado con la escalera.', 'Martes o viernes 13: no pasa nada, salvo que lo sueltes en el bar.', 'Martes o viernes 13: ni la sal derramada te salva, sal con cuidado.') },
+  { id: 'agua', name: 'Tu abuela está orgullosa', category: 'Horario', pts: 100, hint: 'Apuntar un agua', test: (f) => has(f, (d) => d.type === 'otros' && /\bagua\b/.test(text(d))), lines: L('Un agua. Tu abuela lo sabe y está orgullosa.', 'Un agua: hoy, por fin, has hecho caso a alguien.', 'Un agua. Apúntatelo en la nevera, que no pasa casi nunca.') },
+  { id: 'madre', name: 'Hijo ejemplar', category: 'Lugar', pts: 150, hint: 'Poner «casa de mi madre» como lugar', test: (f) => [...f.places.keys()].some((k) => /casa de (mi madre|mama|mi mama|mis padres)/.test(k)) ? 1 : 0, lines: L('En casa de tu madre. Seguro que ha puesto tortilla.', 'En casa de tu madre: la bebida más peligrosa es la que te sirve ella.', 'En casa de tu madre y bebiendo: ya sabes lo que te va a decir mañana.') },
+  { id: 'obrero', name: 'Desayuno de obrero', category: 'Horario', pts: 150, hint: 'Un carajillo antes de las 10:00', test: (f) => f.drinks.filter((d) => /carajillo/.test(text(d)) && (timedHour(d) ?? 99) >= 6 && (timedHour(d) ?? 99) < 10).length, lines: L('Carajillo de buena mañana. Hay quien madruga.', 'Carajillo antes de las 10: el que madruga, Dios le ayuda; o no.', 'Carajillo antes de las 10: de obra, de bar o de perdido.') },
+  { id: 'turno', name: 'Cambio de turno', category: 'Licor', pts: 150, hint: 'Una litrona y un carajillo el mismo día', test: (f) => (has(f, (d) => fmt(d, 'Litrona', 'Litro')) > 0 && has(f, (d) => /carajillo/.test(text(d))) > 0 ? 1 : 0), lines: L('Litrona y carajillo en el mismo día. Qué combinación.', 'Litrona y carajillo: empiezas por el principio y acabas por el final.', 'Litrona y carajillo: eso no es una noche, es un turno doble.') },
 ];
 
 const PERIOD: Def[] = [
+  { id: 'placa', name: 'Te han puesto una placa', category: 'Lugar', pts: 500, scope: 'period', hint: '10 noches en el mismo sitio', ptest: (ds) => min(10, topPlaceNights(ds)), lines: L('{n} noches en el mismo sitio. Eres de la casa.', '{n} noches en el mismo bar: tienes taburete propio y deuda de aceitunas.', '{n} noches en el mismo bar: te van a poner una placa. O una orden de alejamiento.') } as Def,
+  { id: 'cien', name: 'Centenario', category: 'Constancia', pts: 1000, scope: 'period', hint: '100 bebidas en el periodo', ptest: (ds) => min(100, ds.length), lines: L('{n} bebidas apuntadas. Se dice pronto.', '{n} bebidas apuntadas: la app ya te conoce mejor que tu madre.', '{n} bebidas apuntadas: ¿y si les damos un respiro al hígado y a la app?') } as Def,
   { id: 'racha3', name: 'Tres días seguidos', category: 'Constancia', pts: 400, scope: 'period', hint: '3 días seguidos con bebida', ptest: (ds) => min(3, longestStreak(ds)), lines: L('{n} días seguidos. Un buen ritmo, ¿no?', '{n} días seguidos: ya no sales, ya fichas.', '{n} días seguidos: tu hígado pregunta si tienes plan B.') } as Def,
   { id: 'racha7', name: 'Siete de siete', category: 'Constancia', pts: 1500, scope: 'period', hint: '7 días seguidos con bebida', ptest: (ds) => min(7, longestStreak(ds)), lines: L('{n} días seguidos. Una semana entera, cuidado.', '{n} días seguidos: ni Dios descansó tanto de la cosa.', '{n} días seguidos: tu hígado ya ha pedido tu baja voluntaria.') } as Def,
   { id: 'finde', name: 'Finde sin descanso', category: 'Calendario', pts: 300, scope: 'period', hint: 'Viernes, sábado y domingo con bebida', ptest: (ds) => (fullWeekend(ds) ? 3 : 0), lines: L('Viernes, sábado y domingo. Un finde completo.', 'Viernes, sábado y domingo: finde completo, hígado sin finde.', 'Viernes, sábado y domingo: el lunes te va a mirar mal, y con razón.') } as Def,
@@ -185,6 +198,17 @@ function fullWeekend(ds: Drink[]): boolean {
     if (nights.has(sat) && nights.has(sun)) return true;
   }
   return false;
+}
+
+function topPlaceNights(ds: Drink[]): number {
+  const m = new Map<string, Set<string>>();
+  for (const d of ds) {
+    const k = normalize(d.place ?? '');
+    if (!k) continue;
+    if (!m.has(k)) m.set(k, new Set());
+    m.get(k)!.add(nightOf(d));
+  }
+  return Math.max(0, ...[...m.values()].map((v) => v.size));
 }
 
 function topBrandCount(ds: Drink[]): number {
@@ -323,3 +347,13 @@ export function rankFor(points: number): { rank: Rank; index: number; next: Rank
 export const ASCO_WARNING =
   'Esto no te anima a beber: es una pulla. Cada nivel que subes, tu abuela te da menos propina, la que te gusta se aleja un poco más y en casa ya van haciendo la maleta. Subir de rango es dar más asco, no ganar nada.';
 export const ASCO_WARNING_SHORT = 'No te animamos a beber: cada nivel que subes, tu abuela te da menos propina y en casa te miran peor.';
+
+/** Frases escondidas: salen al tocar la insignia de tu rango en el Resumen. */
+export const SECRET_LINES = [
+  'Has tocado la insignia. Premio: nada. Como casi todo en esta app.',
+  'Psst: el que se lo cree todo es el que paga la ronda.',
+  'Nadie ha dicho que esto vaya en serio. Bueno, tu abuela sí.',
+  'Un consejo de barra: el último trago nunca es el último.',
+  'Si has llegado hasta aquí tocando cosas, tienes demasiado tiempo libre. O demasiado vermú.',
+  'Mañana a esta hora: agua, tortilla y arrepentimiento.',
+];

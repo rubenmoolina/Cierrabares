@@ -8,6 +8,7 @@
 - **Catálogo:** Ámbar (1900, 1900 sin filtrar, Gran Reserva, Triple 0…), búsqueda tolerante a palabras de más y fila «Usar lo escrito». Las marcas rápidas aprenden de tus bebidas.
 - **Teclado:** la hoja de añadir sube con el teclado en vez de saltar.
 - **Ascómetro (nuevo):** 47 tarjetas con mote, categoría, chapas y frase en tres intensidades; aviso animado al conseguir una; colección en Resumen y diapositiva en el recap. Se apaga en Ajustes.
+- Easter eggs del Ascómetro: tarjetas de Nochebuena, Nochevieja, 1 de enero, San Fermín, martes/viernes 13, agua, «casa de mi madre», carajillo de obrero, litrona + carajillo, 10 noches en el mismo sitio y 100 bebidas. Un toque en la insignia de tu rango suelta una frase secreta; un toque en el aviso de la abuela (Ajustes) cambia su mensaje.
 - **Resumen:** nuevos periodos «Noche» (de 6:00 a 6:00) y «Finde» (viernes o sábado, configurable).
 - El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
 

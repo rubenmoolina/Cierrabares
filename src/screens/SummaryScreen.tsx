@@ -9,7 +9,7 @@ import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
-import { ALL_CARDS, ASCO_WARNING, RANKS, formatPts, lineFor, rankFor, summarize } from '../asco';
+import { ALL_CARDS, ASCO_WARNING, RANKS, SECRET_LINES, formatPts, lineFor, rankFor, summarize } from '../asco';
 import { AscoCardView, DIAMOND, RankBadge } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
@@ -59,6 +59,7 @@ export default function SummaryScreen({
   const [kind, setKind] = useState<PeriodKind>('week');
   const [showAllCards, setShowAllCards] = useState(false);
   const [showRanks, setShowRanks] = useState(false);
+  const [secret, setSecret] = useState(0);
   const [anchor, setAnchor] = useState<Date>(() => new Date());
 
   // Al llegar desde un aviso, saltamos al periodo que anunciaba.
@@ -201,11 +202,13 @@ export default function SummaryScreen({
                   <Pressable onPress={() => { tap(); setShowRanks((v) => !v); }} accessibilityRole="button" accessibilityLabel="Ver todos los niveles" style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
                     <Text style={{ color: DIAMOND, fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginVertical: 4 }}>
-                      <RankBadge icon={life.rank.icon} size={56} />
+                      <Pressable onPress={() => { tap(); setSecret((n) => n + 1); }} accessibilityLabel="Insignia de tu rango" hitSlop={6}>
+                        <RankBadge icon={life.rank.icon} size={56} />
+                      </Pressable>
                       <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22, flex: 1 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
                       <Text style={{ color: c.textTertiary, fontSize: 18 }}>{showRanks ? '▴' : '▾'}</Text>
                     </View>
-                    <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{life.rank.line}</Text>
+                    <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{secret > 0 ? SECRET_LINES[(secret - 1) % SECRET_LINES.length] : life.rank.line}</Text>
                     {life.next ? <Text style={{ color: c.textTertiary, fontSize: 12.5, marginTop: 2 }}>{`Siguiente: ${life.next.title}, a ${formatPts(life.next.from)} chapas`}</Text> : null}
                     {!showRanks ? <Text style={{ color: c.textTertiary, fontSize: 12.5 }}>Toca para ver todos los niveles</Text> : null}
                   </Pressable>

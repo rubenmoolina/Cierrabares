@@ -26,6 +26,7 @@ interface Props {
 export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, onImport, onClear }: Props) {
   const { c } = useTheme();
   const [importOpen, setImportOpen] = useState(false);
+  const [abuela, setAbuela] = useState(false);
   const [text, setText] = useState('');
   const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
 
@@ -98,10 +99,10 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
       </Group>
 
       {settings.asco && (
-        <View style={{ marginHorizontal: 4, marginBottom: 18, marginTop: -6, backgroundColor: 'rgba(245,184,61,0.16)', borderColor: '#F5B83D', borderWidth: 1.5, borderRadius: 18, padding: 14, gap: 4 }}>
-          <Text style={{ color: '#F5B83D', fontSize: 13, fontWeight: '800' }}>⚠️ AVISO DE TU ABUELA</Text>
-          <Text style={{ color: c.text, fontSize: 14.5, lineHeight: 20, fontWeight: '600' }}>{ASCO_WARNING}</Text>
-        </View>
+        <Pressable onPress={() => setAbuela((v) => !v)} accessibilityRole="button" accessibilityLabel="Aviso de tu abuela" style={{ marginHorizontal: 4, marginBottom: 18, marginTop: -6, backgroundColor: 'rgba(245,184,61,0.16)', borderColor: '#F5B83D', borderWidth: 1.5, borderRadius: 18, padding: 14, gap: 4 }}>
+          <Text style={{ color: '#F5B83D', fontSize: 13, fontWeight: '800' }}>{abuela ? '👵 TU ABUELA, OTRA VEZ' : '⚠️ AVISO DE TU ABUELA'}</Text>
+          <Text style={{ color: c.text, fontSize: 14.5, lineHeight: 20, fontWeight: '600' }}>{abuela ? 'Anda, ve a dormir. Y bebe agua, que luego dices que no te lo he dicho.' : ASCO_WARNING}</Text>
+        </Pressable>
       )}
 
       <Group header="Resumen" footer="Una noche va de las 6:00 a las 6:00: la madrugada del domingo cuenta en la noche del sábado.">

@@ -79,3 +79,16 @@ test('rangos: suben con las chapas y el primero es para todos', () => {
   assert.equal(rankFor(1e9).next, null);
   assert.ok(RANKS.every((r, i) => i === 0 || r.from > RANKS[i - 1].from));
 });
+
+test('easter eggs: Nochebuena, agua, casa de mi madre y carajillo de obrero', () => {
+  const ids = (ds: Drink[], k: string) => cardsForNight(nightFacts(k, ds)).map((e) => e.card.id);
+  const nb = [1, 2, 3].map(() => at('2026-12-24', 22));
+  assert.ok(ids(nb, '2026-12-24').includes('nochebuena'));
+  assert.ok(!ids(nb.slice(0, 2), '2026-12-24').includes('nochebuena'));
+  assert.ok(ids([at('2026-12-12', 21, { type: 'otros', brand: 'Agua' })], '2026-12-12').includes('agua'));
+  assert.ok(!ids([at('2026-12-12', 21, { type: 'licor', variety: 'Aguardiente' })], '2026-12-12').includes('agua'));
+  assert.ok(ids([at('2026-12-12', 21, { place: 'Casa de mi madre' })], '2026-12-12').includes('madre'));
+  assert.ok(ids([at('2026-12-12', 8, { type: 'licor', format: 'Carajillo', variety: 'Carajillo' })], '2026-12-12').includes('obrero'));
+  assert.ok(ids([at('2026-11-13', 22)], '2026-11-13').includes('supersticion')); // viernes 13
+  assert.ok(!ids([at('2026-12-12', 22)], '2026-12-12').includes('supersticion'));
+});
