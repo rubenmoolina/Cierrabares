@@ -79,20 +79,26 @@ export function useInsets(): Insets {
 }
 
 export interface KeyboardBox {
-  /** Altura que tapa el teclado (con la barra de autorrelleno en iPhone). 0 si no hay. */
+  /** Altura que tapa el teclado. 0 si no hay. */
   kb: number;
-  /** Zona realmente visible (web): arriba y alto respecto a la ventana de la página. */
+  /** Zona realmente visible (web): arriba y alto respecto a la ventana de la página, por debajo de la barra de estado. */
   top: number;
   height: number;
 }
 
-/** iPhone con la app añadida a inicio: ahí la barra de autorrelleno del teclado se dibuja encima y la vista no la descuenta. */
-function iosStandalone(): boolean {
-  const g = globalThis as any;
-  const ios = /iPhone|iPad|iPod/.test(g.navigator?.userAgent ?? '');
-  return ios && (g.navigator?.standalone === true || !!g.matchMedia?.('(display-mode: standalone)')?.matches);
+/** Margen superior seguro (barra de estado / isla) en la web, en píxeles. 0 en un navegador normal. */
+function webSafeTop(): number {
+  try {
+    const d = document.createElement('div');
+    d.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden;pointer-events:none';
+    document.body.appendChild(d);
+    const v = parseFloat(getComputedStyle(d).paddingTop) || 0;
+    d.remove();
+    return Math.round(v);
+  } catch {
+    return 0;
+  }
 }
-const ACCESSORY_BAR = 50;
 
 /**
  * Teclado que tapa la pantalla y zona visible. La hoja de añadir se coloca justo en esa zona
@@ -110,8 +116,10 @@ export function useKeyboardBox(): KeyboardBox {
       const update = () => {
         const raw = Math.round((globalThis as any).innerHeight - vv.height - vv.offsetTop);
         if (raw > 120) {
-          const extra = iosStandalone() ? ACCESSORY_BAR : 0;
-          setBox({ kb: raw + extra, top: Math.round(vv.offsetTop), height: Math.round(vv.height - extra) });
+          // En iPhone la altura visible ya descuenta la barra de autorrelleno (medido en un iPhone real).
+          // La hoja no debe invadir la barra de estado: se empieza por debajo de ella.
+          const safe = webSafeTop();
+          setBox({ kb: raw, top: Math.round(vv.offsetTop) + safe, height: Math.round(vv.height) - safe });
         } else setBox((b) => (b.kb === 0 ? b : { kb: 0, top: 0, height: 0 }));
       };
       update();

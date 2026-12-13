@@ -1,6 +1,7 @@
 # Cambios
 
 ## 2.0.4 (en curso)
+- Teclado en iPhone (corregido con una captura real): la altura visible ya descuenta la barra de autorrelleno, así que la hoja ya no deja un hueco encima de ella; y la hoja empieza por debajo de la barra de estado en vez de meterse debajo.
 - Teclado en Añadir: «modo escritura». Con el teclado abierto la cabecera se reduce a una línea, el campo queda arriba, las sugerencias ocupan todo el hueco y solo queda el botón «Añadir» pegado al teclado (Más/Menos detalles vuelve al cerrarlo).
 - **Android, márgenes del sistema:** una sola fuente (`src/insets.tsx`) que mide en vivo la barra de estado y la barra de botones o gestos. Hoja de añadir, compartir, recap, escáner, avisos y barra de pestañas la usan; se acabaron los botones tapados por los botones del móvil.
 - **Menú en dos pasos:** al abrir una categoría vuelve a empezar en el paso rápido (antes recordaba que ya se había ampliado) y el formulario completo tiene «Menos detalles ↓».

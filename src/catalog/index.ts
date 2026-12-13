@@ -59,37 +59,160 @@ const COCKTAIL_POOL: Suggestion[] = COCKTAILS.map((c) => ({
   fill: { variety: c.name, abv: c.abv, ml: c.ml },
 }));
 
-function pool(type: DrinkType): Suggestion[] {
-  return type === 'coctel' ? COCKTAIL_POOL : POOLS[type];
+/** Entradas añadidas desde el archivo remoto (catalog-extra.json); se rellenan con setExtraCatalog. */
+let EXTRA: Partial<Record<DrinkType, Suggestion[]>> = {};
+
+/** Entrada del catálogo remoto. Para cócteles se usa `name`. */
+export interface ExtraItem {
+  type: DrinkType;
+  brand?: string;
+  product?: string;
+  variety?: string;
+  region?: string;
+  abv?: number;
+  ml?: number;
+  name?: string;
 }
 
-/** Puntúa una palabra buscada contra el texto: 3 palabra completa, 2 inicio de palabra, 1 contenida, 0 nada. */
+/** Sustituye las entradas extra (catálogo remoto ya validado). */
+export function setExtraCatalog(items: ExtraItem[]): void {
+  const next: Partial<Record<DrinkType, Suggestion[]>> = {};
+  for (const i of items) {
+    const sug =
+      i.type === 'coctel'
+        ? i.name
+          ? ({ key: i.name, title: i.name, subtitle: i.abv !== undefined ? `≈ ${i.abv} %` : undefined, fill: { variety: i.name, abv: i.abv, ml: i.ml } } as Suggestion)
+          : null
+        : i.brand
+          ? fromItem({ brand: i.brand, product: i.product, variety: i.variety, region: i.region, abv: i.abv })
+          : null;
+    if (sug) (next[i.type] ??= []).push(sug);
+  }
+  EXTRA = next;
+}
+
+function pool(type: DrinkType): Suggestion[] {
+  const base = type === 'coctel' ? COCKTAIL_POOL : POOLS[type];
+  const extra = EXTRA[type];
+  return extra?.length ? [...base, ...extra] : base;
+}
+
+/** Lo que has tomado tú antes en esa categoría, como sugerencias (tu catálogo personal). */
+function personalPool(type: DrinkType, history: Drink[]): Suggestion[] {
+  const out: Suggestion[] = [];
+  const seen = new Set<string>();
+  for (const d of history) {
+    if (d.type !== type) continue;
+    let s: Suggestion;
+    if (type === 'coctel') {
+      const name = d.variety.trim();
+      if (!name) continue;
+      s = { key: name, title: name, subtitle: 'Lo has tomado antes', fill: { variety: name, abv: d.abv, ml: d.ml } };
+    } else {
+      if (!d.brand.trim()) continue;
+      s = {
+        key: [d.brand, d.product, d.variety, d.region].join('|'),
+        title: [d.brand, d.product].filter(Boolean).join(' '),
+        subtitle: [d.variety, d.region].filter(Boolean).join(' · ') || 'Lo has tomado antes',
+        fill: { brand: d.brand, product: d.product ?? '', variety: d.variety, region: d.region ?? '', abv: d.abv },
+      };
+    }
+    const k = fold(s.key);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(s);
+    if (out.length >= 300) break;
+  }
+  return out;
+}
+
+/** Como normalize, y además ignora apóstrofos, guiones y signos: «Jack Daniel's» = «jack daniels», «Voll-Damm» = «voll damm». */
+export function fold(s: string): string {
+  return normalize(s)
+    .replace(/['’`´]/g, '')
+    .replace(/[^a-z0-9ñ ]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/** Palabras que se escriben de varias formas (palabra completa → forma del catálogo). */
+const ALIASES: Record<string, string> = {
+  kalimotxo: 'calimocho',
+  kalimocho: 'calimocho',
+  calimotxo: 'calimocho',
+  patxaran: 'pacharan',
+  whiskey: 'whisky',
+  wiskey: 'whisky',
+  wisky: 'whisky',
+  jager: 'jagermeister',
+  yager: 'jagermeister',
+  tequifresa: 'tequifresi',
+  gintonic: 'gin tonic',
+  cocacola: 'coca cola',
+  cubalibre: 'cuba libre',
+  mahoú: 'mahou',
+};
+
+function levenshtein(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      const v = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      cur.push(v);
+      if (v < best) best = v;
+    }
+    if (best > max) return max + 1;
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+/** Puntúa una palabra buscada contra el texto: 3 palabra completa, 2 inicio de palabra, 1 contenida o con una errata, 0 nada. */
 function tokenScore(hay: string, words: string[], t: string): number {
   if (words.includes(t)) return 3;
   if (words.some((w) => w.startsWith(t))) return 2;
-  return hay.includes(t) ? 1 : 0;
+  if (hay.includes(t)) return 1;
+  if (t.length >= 5) {
+    const max = t.length >= 9 ? 2 : 1;
+    if (words.some((w) => w.length >= 4 && levenshtein(t, w.slice(0, Math.min(w.length, t.length + 1)), max) <= max || levenshtein(t, w, max) <= max)) return 1;
+  }
+  return 0;
+}
+
+function queryTokens(query: string): string[] {
+  return fold(query)
+    .split(' ')
+    .filter(Boolean)
+    .flatMap((t) => (ALIASES[t] ?? t).split(' '));
 }
 
 /**
  * Busca por marca, referencia, variedad o región. Tolera palabras de más:
- * con 3 palabras o más basta con que coincidan todas menos una.
+ * con 3 palabras o más basta con que coincidan todas menos una. Ignora apóstrofos y
+ * guiones, perdona una errata y también busca en lo que ya has tomado tú (`history`).
  */
-export function searchCatalog(type: DrinkType, query: string, limit = 6): Suggestion[] {
-  const tokens = normalize(query).split(' ').filter(Boolean);
+export function searchCatalog(type: DrinkType, query: string, limit = 6, history: Drink[] = []): Suggestion[] {
+  const tokens = queryTokens(query);
   if (tokens.length === 0) return [];
   const need = tokens.length >= 3 ? tokens.length - 1 : tokens.length;
   const seen = new Set<string>();
   const hits: { s: Suggestion; score: number }[] = [];
-  for (const s of pool(type)) {
-    if (seen.has(s.key)) continue;
-    const hay = normalize(`${s.title} ${s.subtitle ?? ''} ${s.fill.region ?? ''}`);
-    const words = hay.split(/[^a-z0-9]+/).filter(Boolean);
+  const consider = (s: Suggestion, bonus: number) => {
+    const k = fold(s.key);
+    if (seen.has(k)) return;
+    const hay = fold(`${s.title} ${s.subtitle ?? ''} ${s.fill.region ?? ''}`);
+    const words = hay.split(' ').filter(Boolean);
     const scores = tokens.map((t) => tokenScore(hay, words, t));
     const matched = scores.filter((x) => x > 0).length;
-    if (matched < need) continue;
-    seen.add(s.key);
-    hits.push({ s, score: matched * 10 + scores.reduce((a, b) => a + b, 0) + (hay.startsWith(tokens[0]) ? 2 : 0) });
-  }
+    if (matched < need) return;
+    seen.add(k);
+    hits.push({ s, score: matched * 10 + scores.reduce((a, b) => a + b, 0) + (hay.startsWith(tokens[0]) ? 2 : 0) + bonus });
+  };
+  if (history.length) for (const s of personalPool(type, history)) consider(s, 4);
+  for (const s of pool(type)) consider(s, 0);
   return hits.sort((a, b) => b.score - a.score).slice(0, limit).map((h) => h.s);
 }
 
