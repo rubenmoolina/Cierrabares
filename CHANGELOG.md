@@ -1,6 +1,7 @@
 # Cambios
 
 ## 2.0.4 (en curso)
+- Cóctel pasa de rosa a naranja (#FF7A3D) para no confundirlo con el Vino; aplica en tarjeta, hoja, resumen, diario e imagen de compartir.
 - **Carajillo como categoría propia en toda la app** (Resumen, imagen de compartir, recap, Diario y su filtro): una única regla (`isCarajillo`): licor o cóctel con «Carajillo» en el formato, la variedad o la referencia. Sale con color café y el icono del licor.
 - **Catálogo reorganizado y ampliado:** ahora está en un formato de texto compacto sin duplicados (el código del catálogo pasó de ~47 KB a ~33 KB con más entradas). Nuevos: cremas y tequilas de sabores (Kick The Rules, Panizo, Tequila Rose, Sourz, José Cuervo Fresa Picosa y genéricas de fresa, mango, plátano, chocolate, turrón, melón…), cavas (Freixenet, Anna de Codorníu, Rigol, Bach, Segura Viudas…), champagnes, proseccos, lambruscos, asti, vermuts (Martini, Yzaguirre, Miró, Lacuesta, Casa Mariol, Zecchini…), pacharanes y cócteles como el Negroni sbagliato.
 - **Android (web instalada con Chrome), causa real del solape con la barra de botones:** un apaño pensado para iPhone calculaba la altura de la app con la altura total de la pantalla, sin descontar la barra de botones, y la app quedaba más alta que lo visible (menú de abajo escondido, botones cortados). Ahora ese ajuste solo se aplica en iOS.

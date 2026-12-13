@@ -69,7 +69,7 @@ export const TINTS: Record<DrinkType, Tint> = {
   vino: { main: '#B3264F', alt: '#6D2BC0' },
   chupito: { main: '#14B8A6', alt: '#2F7BFF' },
   cubata: { main: '#4C6BFF', alt: '#9A4DFF' },
-  coctel: { main: '#FF4F8B', alt: '#FF9A3D' },
+  coctel: { main: '#FF7A3D', alt: '#FFB020' },
   licor: { main: '#A855F7', alt: '#FF5CA8' },
   sidra: { main: '#8FB339', alt: '#E0C23A' },
   otros: { main: '#8A93A8', alt: '#5AA2FF' },
