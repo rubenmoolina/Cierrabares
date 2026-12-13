@@ -298,3 +298,75 @@ test('Carajillo: se cuenta como categoría propia en el Resumen aunque se añada
   assert.equal(isCarajillo(mk({ type: 'cerveza', format: 'Carajillo' })), false);
   assert.deepEqual(typeRows([mk({ format: 'Carajillo' }), mk({ variety: 'Ron' }), mk({ type: 'sidra' })]).map((r) => [r.key, r.count]), [['licor', 1], ['carajillo', 1], ['sidra', 1]]);
 });
+
+// ---- Catálogo: búsqueda tolerante, catálogo personal, remoto y búsqueda en internet ----
+import { setExtraCatalog } from '../src/catalog';
+import { parseOnline } from '../src/catalog/online';
+import { validateExtra } from '../src/catalog/extra';
+import type { DrinkType } from '../src/types';
+
+test('Búsqueda: ignora apóstrofos y guiones, perdona erratas y entiende alias', () => {
+  const top = (t: DrinkType, q: string) => searchCatalog(t, q, 3)[0]?.title ?? '';
+  assert.match(top('cubata', 'jack daniels'), /Jack Daniel's/);
+  assert.match(top('cubata', 'ballantines'), /Ballantine's/);
+  assert.match(top('cerveza', 'voll damm'), /Voll-Damm/);
+  assert.match(top('chupito', 'jaggermeister'), /Jägermeister/);
+  assert.match(top('licor', 'patxaran'), /Zoco|Baines|Etxeko|Usua/);
+  assert.match(top('coctel', 'kalimotxo'), /Calimocho/);
+  assert.match(top('cerveza', 'ambar 1900'), /1900/);
+});
+
+test('Catálogo ampliado: chupitos y cervezas que faltaban', () => {
+  assert.match(searchCatalog('chupito', 'tequifresi')[0].title, /Tequifresi/);
+  assert.ok(searchCatalog('chupito', 'mezcal').length > 0);
+  assert.ok(searchCatalog('chupito', 'amaretto').length > 0);
+  assert.match(searchCatalog('cerveza', 'estrella levante')[0].title, /Levante/);
+  assert.match(searchCatalog('cerveza', 'voll damm doble malta')[0].title, /Doble Malta/);
+});
+
+test('Catálogo personal: lo que has tomado antes sale como sugerencia', () => {
+  const mk = (p: Partial<Drink>) => ({ id: 'h', type: 'chupito', brand: '', variety: '', date: '2026-12-01', createdAt: 1, ...p }) as Drink;
+  assert.equal(searchCatalog('chupito', 'cremita del abuelo').length, 0);
+  const r = searchCatalog('chupito', 'cremita del abuelo', 6, [mk({ brand: 'Cremita del abuelo', variety: 'Licor', abv: 17 })]);
+  assert.equal(r[0].title, 'Cremita del abuelo');
+  assert.equal(r[0].fill.abv, 17);
+  // No sale en otra categoría.
+  assert.equal(searchCatalog('cerveza', 'cremita del abuelo', 6, [mk({ brand: 'Cremita del abuelo' })]).length, 0);
+});
+
+test('Catálogo remoto: valida y se suma al incluido', () => {
+  const items = validateExtra({ items: [
+    { type: 'chupito', brand: 'Chupi Nuevo', variety: 'Licor', abv: 20 },
+    { type: 'inventada', brand: 'X' },
+    { type: 'cerveza' },
+    { type: 'cerveza', brand: 'A'.repeat(200) },
+    { type: 'coctel', name: 'Cóctel Nuevo', abv: 500 },
+    'basura',
+  ] });
+  assert.deepEqual(items.map((i) => i.brand ?? i.name), ['Chupi Nuevo', 'Cóctel Nuevo']);
+  assert.equal(items[1].abv, undefined);
+  assert.deepEqual(validateExtra(null), []);
+  setExtraCatalog(items);
+  assert.match(searchCatalog('chupito', 'chupi nuevo')[0].title, /Chupi Nuevo/);
+  assert.match(searchCatalog('coctel', 'cóctel nuevo')[0].title, /Cóctel Nuevo/);
+  setExtraCatalog([]);
+  assert.equal(searchCatalog('chupito', 'chupi nuevo').length, 0);
+});
+
+test('Búsqueda en internet: filtra por categoría, quita la marca repetida y no pone ml a un licor', () => {
+  const json = { products: [
+    { product_name: 'Tequifresi 70cl', brands: 'Tequifresi', quantity: '70 cl', categories_tags: ['en:alcoholic-beverages', 'en:spirits'], countries_tags: ['en:spain'], nutriments: { alcohol: 15 } },
+    { product_name: 'Zumo de fresa', brands: 'Hacendado', categories_tags: ['en:beverages', 'en:juices'] },
+    { product_name: 'Tequifresi 70cl', brands: 'Tequifresi', categories_tags: ['en:spirits'] },
+    { product_name: 'Cerveza X', brands: 'Marca', quantity: '33 cl', categories_tags: ['en:beers'] },
+  ] };
+  const r = parseOnline(json, 'chupito');
+  assert.equal(r.length, 1);
+  assert.equal(r[0].fill.brand, 'Tequifresi');
+  assert.equal(r[0].fill.abv, 15);
+  assert.equal(r[0].fill.ml, undefined);
+  const b = parseOnline(json, 'cerveza');
+  assert.equal(b[0].fill.ml, 330);
+  assert.deepEqual(parseOnline(json, 'coctel'), []);
+  assert.deepEqual(parseOnline(null, 'cerveza'), []);
+});

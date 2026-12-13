@@ -17,6 +17,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import SummaryScreen from './src/screens/SummaryScreen';
 import type { SummaryFocus } from './src/screens/SummaryScreen';
 import { lookupBarcode } from './src/barcode';
+import { loadExtraCatalog } from './src/catalog/remote';
 import { todayStr } from './src/dates';
 import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
 import { loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
@@ -89,6 +90,8 @@ function Main() {
       ascoSeen.current = as;
       setLoaded(true);
     })();
+    // Catálogo extra: usa el guardado al momento y busca novedades sin bloquear nada.
+    loadExtraCatalog();
   }, []);
 
   // Guardamos tras cada cambio, pero nunca antes de haber cargado (evita pisar los datos con una lista vacía).

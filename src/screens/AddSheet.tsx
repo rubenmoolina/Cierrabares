@@ -5,6 +5,8 @@ import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
 import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
+import { canSearchOnline, searchOnline } from '../catalog/online';
+import type { Suggestion } from '../catalog';
 import { useKeyboardBox, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
@@ -227,7 +229,16 @@ function FormBody({
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
   const formats = FORMATS[type];
-  const suggestions = useMemo(() => searchCatalog(type, search), [type, search]);
+  const suggestions = useMemo(() => searchCatalog(type, search, 6, history), [type, search, history]);
+  // Búsqueda por nombre en internet (Open Food Facts): solo cuando la persona la pide.
+  const [online, setOnline] = useState<{ q: string; state: 'loading' | 'error' | 'ok'; hits: Suggestion[] } | null>(null);
+  useEffect(() => setOnline(null), [search]);
+  async function runOnline() {
+    const q = search.trim();
+    setOnline({ q, state: 'loading', hits: [] });
+    const r = await searchOnline(q, type);
+    setOnline((cur) => (cur && cur.q === q ? (r.status === 'ok' ? { q, state: 'ok', hits: r.hits } : { q, state: 'error', hits: [] }) : cur));
+  }
   const popular = useMemo(() => popularNames(type, 8, history), [type, history]);
   // Mezclas ordenadas por las que más pides tú; si no hay historial, las clásicas primero.
   const mixersQuick = useMemo(() => {
@@ -464,18 +475,25 @@ function FormBody({
         <SearchBar value={search} onChangeText={setSearch} placeholder={SEARCH_HINT[type]} />
         <View style={{ marginTop: 10, marginBottom: 18 }}>
           {search.trim() ? (
-            suggestions.length ? (
-              <Group>
-                {suggestions.map((s) => (
-                  <Row key={s.key} icon={type} iconColor={color} title={s.title} subtitle={s.subtitle} onPress={() => applyFill(s.fill)} />
-                ))}
-                <Row icon="plus" iconColor={color} title={`Usar «${search.trim()}»`} subtitle="Tal cual, sin catálogo" onPress={() => applyFill({ brand: search.trim() })} />
-              </Group>
-            ) : (
-              <Group>
-                <Row icon="plus" iconColor={color} title={`Usar «${search.trim()}»`} subtitle="No está en el catálogo: se guarda tal cual" onPress={() => applyFill({ brand: search.trim() })} />
-              </Group>
-            )
+            <Group>
+              {suggestions.map((s) => (
+                <Row key={s.key} icon={type} iconColor={color} title={s.title} subtitle={s.subtitle} onPress={() => applyFill(s.fill)} />
+              ))}
+              {online?.state === 'ok'
+                ? online.hits.map((s) => <Row key={s.key} icon={type} iconColor={color} title={s.title} subtitle={s.subtitle ? `${s.subtitle} · de internet` : 'de internet'} onPress={() => applyFill(s.fill)} />)
+                : null}
+              {canSearchOnline(type) && search.trim().length >= 3 && online?.state !== 'ok' ? (
+                <Row
+                  icon="search"
+                  iconColor={color}
+                  title={online?.state === 'loading' ? 'Buscando en internet…' : online?.state === 'error' ? 'No hay conexión. Toca para reintentar' : `Buscar «${search.trim()}» en internet`}
+                  subtitle={online?.state === 'loading' ? undefined : suggestions.length ? 'Si no es lo que buscas' : 'No está en el catálogo'}
+                  onPress={online?.state === 'loading' ? undefined : runOnline}
+                />
+              ) : null}
+              {online?.state === 'ok' && online.hits.length === 0 ? <Row icon="search" iconColor={color} title="Sin resultados en internet" subtitle="Puedes usar lo que has escrito" /> : null}
+              <Row icon="plus" iconColor={color} title={`Usar «${search.trim()}»`} subtitle={suggestions.length ? 'Tal cual, sin catálogo' : 'Se guarda tal cual y la próxima vez saldrá como sugerencia'} onPress={() => applyFill({ brand: search.trim() })} />
+            </Group>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {popular.map((p) => (
