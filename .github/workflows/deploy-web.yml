@@ -10,6 +10,12 @@ permissions:
   pages: write
   id-token: write
 
+# Si llegan dos cambios seguidos, el segundo espera a que termine el primero
+# (antes chocaban y GitHub mandaba un correo de «fallo» aunque no pasaba nada).
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
 jobs:
   build-and-deploy:
     environment:
