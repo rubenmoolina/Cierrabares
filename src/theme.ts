@@ -1,5 +1,4 @@
-import { initialWindowMetrics } from 'react-native-safe-area-context';
-import { Platform, StatusBar, useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 import type { DrinkType } from './types';
 
 export interface Palette {
@@ -82,22 +81,6 @@ export function useTheme() {
   const scheme = useColorScheme();
   const isDark = scheme === 'dark';
   return { c: isDark ? dark : light, isDark };
-}
-
-/** Márgenes de seguridad (notch, barra de gestos). En web se usan las variables CSS env(). */
-export function padTop(extra = 0): number | string {
-  if (Platform.OS === 'web') return `calc(env(safe-area-inset-top, 0px) + ${extra}px)`;
-  const base = Platform.OS === 'ios' ? 54 : StatusBar.currentHeight ?? 28;
-  return base + extra;
-}
-
-export function padBottom(extra = 0): number | string {
-  if (Platform.OS === 'web') return `calc(env(safe-area-inset-bottom, 0px) + ${extra}px)`;
-  if (Platform.OS === 'android') {
-    // Android 15+ dibuja la app bajo la barra de navegación (3 botones o gestos): se suma su altura real.
-    return Math.max(initialWindowMetrics?.insets.bottom ?? 0, 10) + extra;
-  }
-  return 22 + extra;
 }
 
 export const MAX_WIDTH = 560;

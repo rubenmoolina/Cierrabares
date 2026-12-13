@@ -7,7 +7,8 @@ import { Icon } from './Icon';
 import { Rise, EnterContext } from './Rise';
 import { Sheet } from './Sheet';
 import { Button } from './ui';
-import { NEUTRAL_TINT, TINTS, padTop, roundedFont, useTheme } from '../theme';
+import { NEUTRAL_TINT, TINTS, roundedFont, useTheme } from '../theme';
+import { useInsets } from '../insets';
 import { typeInfo } from '../types';
 import type { DrinkType } from '../types';
 import { tap } from '../haptics';
@@ -302,6 +303,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
   }, [open, i, slides.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cur = slides[Math.min(i, slides.length - 1)];
+  const { pt } = useInsets();
 
   return (
     <Modal visible={open && !!data} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -310,7 +312,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           {cur ? <GradientLayer key={i} tint={cur.tint} id={`story${i}`} dark /> : null}
         </View>
-        <View style={{ flexDirection: 'row', gap: 5, paddingHorizontal: 16, paddingTop: (Platform.OS === 'web' ? padTop(34) : Platform.OS === 'ios' ? 58 : 44) as any }}>
+        <View style={{ flexDirection: 'row', gap: 5, paddingHorizontal: 16, paddingTop: pt(34) as any }}>
           {slides.map((_, n) => (
             <View key={n} style={{ flex: 1, height: 3.5, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.26)', overflow: 'hidden' }}>
               <Animated.View
@@ -323,7 +325,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
             </View>
           ))}
         </View>
-        <Pressable onPress={onClose} accessibilityLabel="Cerrar" hitSlop={10} style={{ position: 'absolute', right: 18, top: (Platform.OS === 'web' ? padTop(48) : Platform.OS === 'ios' ? 74 : 60) as any, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}>
+        <Pressable onPress={onClose} accessibilityLabel="Cerrar" hitSlop={10} style={{ position: 'absolute', right: 18, top: pt(48) as any, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center', zIndex: 5 }}>
           <Icon name="x" size={18} color="#fff" />
         </Pressable>
         <View style={{ flex: 1, paddingHorizontal: 26, paddingTop: Platform.OS === 'web' ? 22 : 34, paddingBottom: 20 }}>
@@ -331,7 +333,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
             <View key={i} style={{ flex: 1 }}>{cur?.node}</View>
           </EnterContext.Provider>
         </View>
-        <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', top: (Platform.OS === 'web' ? padTop(96) : 110) as any }]}>
+        <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', top: pt(96) as any }]}>
           <Pressable style={{ flex: 1 }} onPress={() => { tap(); setI((n) => Math.max(0, n - 1)); }} accessibilityLabel="Anterior" />
           <Pressable style={{ flex: 2 }} onPress={() => { tap(); if (i >= slides.length - 1) onClose(); else setI(i + 1); }} accessibilityLabel="Siguiente" />
         </View>

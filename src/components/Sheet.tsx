@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Dimensions, Easing, PanResponder, Platform, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { Glass } from './Glass';
-import { padBottom, useTheme, MAX_WIDTH } from '../theme';
+import { useTheme, MAX_WIDTH } from '../theme';
+import { useInsets } from '../insets';
 
 const useNative = Platform.OS !== 'web';
 
@@ -27,7 +28,8 @@ export function Sheet({
   onExpand?: () => void;
 }) {
   const { c } = useTheme();
-  const height = Dimensions.get('window').height;
+  const { pb } = useInsets();
+  const height = useWindowDimensions().height;
   const y = useRef(new Animated.Value(height)).current;
   const [mounted, setMounted] = useState(open);
   const expandRef = useRef(onExpand);
@@ -75,7 +77,7 @@ export function Sheet({
             {header}
           </View>
           <View style={{ flexShrink: 1 }} {...(onExpand ? pan.panHandlers : {})}>{children}</View>
-          {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: padBottom(12) as any }}>{footer}</View> : null}
+          {footer ? <View style={{ paddingHorizontal: 16, paddingTop: 10, paddingBottom: pb(12) as any }}>{footer}</View> : null}
         </Glass>
       </Animated.View>
     </View>

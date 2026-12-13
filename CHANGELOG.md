@@ -1,5 +1,10 @@
 # Cambios
 
+## 2.0.4 (en curso)
+- **Android, márgenes del sistema:** una sola fuente (`src/insets.tsx`) que mide en vivo la barra de estado y la barra de botones o gestos. Hoja de añadir, compartir, recap, escáner, avisos y barra de pestañas la usan; se acabaron los botones tapados por los botones del móvil.
+- **Menú en dos pasos:** al abrir una categoría vuelve a empezar en el paso rápido (antes recordaba que ya se había ampliado) y el formulario completo tiene «Menos detalles ↓».
+- El panel de diagnóstico (7 toques en la versión) también mide Android: márgenes, ventana, densidad y zoom de letra.
+
 ## 2.0.3
 - **Android:** los botones de abajo (Añadir bebida, barra de pestañas) ya no quedan bajo la barra de navegación de 3 botones o gestos (Samsung y otros): se suma la altura real de esa barra.
 - **Menú rápido:** la marca elegida se resalta igual que el formato (y se desmarca al tocarla de nuevo).

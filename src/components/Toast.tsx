@@ -2,7 +2,8 @@ import React, { useEffect, useRef } from 'react';
 import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { padTop, useTheme, MAX_WIDTH } from '../theme';
+import { useTheme, MAX_WIDTH } from '../theme';
+import { useInsets } from '../insets';
 
 const useNative = Platform.OS !== 'web';
 
@@ -22,6 +23,7 @@ export interface ToastData {
 /** Aviso emergente de cristal, arriba, al estilo de las notificaciones de iOS. */
 export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss: (id: number) => void }) {
   const { c } = useTheme();
+  const { pt } = useInsets();
   const y = useRef(new Animated.Value(-160)).current;
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
   return (
     <Animated.View
       pointerEvents="box-none"
-      style={{ position: 'absolute', top: padTop(8) as any, left: 0, right: 0, alignItems: 'center', zIndex: 100, transform: [{ translateY: y }] }}
+      style={{ position: 'absolute', top: pt(8) as any, left: 0, right: 0, alignItems: 'center', zIndex: 100, transform: [{ translateY: y }] }}
     >
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 12 }}>
         <Glass strong radius={26} blur={40} tintColor={c.glassStrong}>

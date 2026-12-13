@@ -1,11 +1,22 @@
 import React, { useRef, useState } from 'react';
-import { Platform, Pressable, Text, View } from 'react-native';
+import { Dimensions, PixelRatio, Platform, Pressable, StatusBar, Text, View } from 'react-native';
 import { useTheme } from '../theme';
 import { APP_VERSION } from '../version';
+import { useInsets } from '../insets';
 
 /** Mide la pantalla en la web (para localizar huecos o recortes en iOS). */
-function measure(): string {
-  if (Platform.OS !== 'web' || typeof document === 'undefined') return 'Solo disponible en la web.';
+function measure(native?: { top: number; bottom: number }): string {
+  if (Platform.OS !== 'web' || typeof document === 'undefined') {
+    const win = Dimensions.get('window');
+    const scr = Dimensions.get('screen');
+    return [
+      `Cierrabares ${APP_VERSION} · ${Platform.OS} ${String(Platform.Version)}`,
+      `márgenes del sistema arriba ${native?.top ?? 0} · abajo ${native?.bottom ?? 0}`,
+      `StatusBar.currentHeight ${StatusBar.currentHeight ?? 'n/d'}`,
+      `ventana ${Math.round(win.width)}×${Math.round(win.height)} · pantalla ${Math.round(scr.width)}×${Math.round(scr.height)}`,
+      `densidad ${PixelRatio.get()} · zoom de letra ${PixelRatio.getFontScale()}`,
+    ].join('\n');
+  }
   const w = window as any;
   const probe = document.createElement('div');
   probe.style.cssText =
@@ -42,6 +53,7 @@ function measure(): string {
 /** Texto de versión; 7 toques seguidos abren el panel de diagnóstico. */
 export function VersionFooter() {
   const { c } = useTheme();
+  const ins = useInsets();
   const taps = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [report, setReport] = useState<string | null>(null);
@@ -53,7 +65,7 @@ export function VersionFooter() {
     timer.current = setTimeout(() => (taps.current = 0), 1200);
     if (taps.current >= 7) {
       taps.current = 0;
-      setReport(measure());
+      setReport(measure(ins));
       setCopied(false);
     }
   }
@@ -76,7 +88,7 @@ export function VersionFooter() {
         <View style={{ marginTop: 10, padding: 12, borderRadius: 14, backgroundColor: c.fill, alignSelf: 'stretch' }}>
           <Text selectable style={{ color: c.text, fontSize: 11, lineHeight: 16 }}>{report}</Text>
           <View style={{ flexDirection: 'row', gap: 16, marginTop: 10 }}>
-            <Pressable onPress={() => setReport(measure())}><Text style={{ color: c.accent, fontSize: 13, fontWeight: '600' }}>Medir de nuevo</Text></Pressable>
+            <Pressable onPress={() => setReport(measure(ins))}><Text style={{ color: c.accent, fontSize: 13, fontWeight: '600' }}>Medir de nuevo</Text></Pressable>
             {Platform.OS === 'web' ? <Pressable onPress={copy}><Text style={{ color: c.accent, fontSize: 13, fontWeight: '600' }}>{copied ? 'Copiado' : 'Copiar'}</Text></Pressable> : null}
             <Pressable onPress={() => setReport(null)}><Text style={{ color: c.textSecondary, fontSize: 13 }}>Cerrar</Text></Pressable>
           </View>

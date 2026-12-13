@@ -10,7 +10,8 @@ import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
-import { TINTS, padBottom, useTheme } from '../theme';
+import { TINTS, useTheme } from '../theme';
+import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
@@ -123,6 +124,12 @@ export default function AddSheet({
   // Dos pasos: al elegir una categoría sale lo rápido a media pantalla; deslizando hacia arriba, el formulario completo.
   // Editar una bebida o venir del escáner abre directamente el formulario completo.
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
+  // Cada vez que se abre la hoja empieza en el paso rápido (antes recordaba que ya se había ampliado).
+  const [wasOpen, setWasOpen] = useState(open);
+  if (open !== wasOpen) {
+    setWasOpen(open);
+    if (open) setExpandedKey(null);
+  }
   const expanded = !!editing || !!prefill || expandedKey === key;
 
   return (
@@ -145,7 +152,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} last={lastOfType} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={height * 0.94 - 150} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={height * 0.94 - 150 - (Platform.OS === "web" ? 0 : 0) - 44} onSave={onSave} />
     </Sheet>
   );
 }
@@ -156,6 +163,7 @@ function FormBody({
   prefill,
   expanded,
   onExpand,
+  onCollapse,
   last,
   onRepeatLast,
   onChangeType,
@@ -168,6 +176,7 @@ function FormBody({
   prefill?: Prefill;
   expanded: boolean;
   onExpand: () => void;
+  onCollapse: () => void;
   last?: Drink;
   onRepeatLast: (d: Drink) => void;
   onChangeType: (t: DrinkType) => void;
@@ -176,6 +185,7 @@ function FormBody({
   onSave: (d: Drink) => void;
 }) {
   const { c } = useTheme();
+  const { pb } = useInsets();
   const [f, setF] = useState<Form>(() => formFrom(editing, prefill, prefill?.ml !== undefined ? FORMATS[type].find((x) => x.ml === prefill.ml)?.label : undefined));
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -331,7 +341,7 @@ function FormBody({
             {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
           </FadeIn>
         </ScrollView>
-        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: padBottom(12) as any, gap: 6 }}>
+        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: pb(12) as any, gap: 6 }}>
           <Button label={`Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
           <Pressable onPress={onExpand} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
             <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>Más detalles ↑</Text>
@@ -439,8 +449,13 @@ function FormBody({
         {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
         {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
       </ScrollView>
-      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: padBottom(12) as any }}>
+      <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: pb(12) as any }}>
         <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+        {!editing && !prefill ? (
+          <Pressable onPress={onCollapse} accessibilityRole="button" style={{ alignItems: 'center', paddingVertical: 8 }}>
+            <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>Menos detalles ↓</Text>
+          </Pressable>
+        ) : null}
       </View>
       <Scanner
         open={scanOpen}

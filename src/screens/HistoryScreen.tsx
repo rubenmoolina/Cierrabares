@@ -7,7 +7,8 @@ import { dayHeader, dayLabel } from '../dates';
 import { confirmAsync } from '../dialog';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../stats';
-import { TINTS, padBottom, useTheme } from '../theme';
+import { TINTS, useTheme } from '../theme';
+import { useInsets } from '../insets';
 import { DRINK_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 
@@ -22,6 +23,7 @@ interface Props {
 
 export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete }: Props) {
   const { c } = useTheme();
+  const { pb } = useInsets();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<DrinkType | null>(null);
   const [days, setDays] = useState(PAGE);
@@ -118,7 +120,7 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete }: Pr
         }
       >
         {shown && m ? (
-          <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: padBottom(18) as any }} style={{ maxHeight: 520 }}>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: pb(18) as any }} style={{ maxHeight: 520 }}>
             <Group>
               <Row icon="pencil" title="Editar" onPress={() => { const d = shown; setSelected(null); onEdit(d); }} />
               <Row icon="repeat" title="Otra igual, hoy" onPress={() => { const d = shown; setSelected(null); onRepeat(d); }} />

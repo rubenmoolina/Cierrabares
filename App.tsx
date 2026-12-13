@@ -27,7 +27,17 @@ import { drinkTitle, makeId } from './src/types';
 import type { Drink, DrinkType } from './src/types';
 import { notify } from './src/dialog';
 
+import { InsetsProvider } from './src/insets';
+
 export default function App() {
+  return (
+    <InsetsProvider>
+      <Main />
+    </InsetsProvider>
+  );
+}
+
+function Main() {
   const { c, isDark } = useTheme();
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loaded, setLoaded] = useState(false);

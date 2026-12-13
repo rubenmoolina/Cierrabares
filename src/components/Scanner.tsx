@@ -1,3 +1,4 @@
+import { useInsets } from '../insets';
 import React, { useEffect, useRef, useState } from 'react';
 import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
@@ -103,12 +104,13 @@ function WebCamera({ onDetected, onFail }: { onDetected: (code: string) => void;
 
 /** Pantalla completa con la cámara. Llama a onDetected con el código leído. */
 export function Scanner({ open, onClose, onDetected }: { open: boolean; onClose: () => void; onDetected: (code: string) => void }) {
+  const { pt } = useInsets();
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     if (open) setFailed(false);
   }, [open]);
   return (
-    <Modal visible={open} animationType="slide" onRequestClose={onClose}>
+    <Modal visible={open} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View style={{ flex: 1, backgroundColor: '#000' }}>
         {failed ? (
           <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', padding: 30 }]}>
@@ -124,7 +126,7 @@ export function Scanner({ open, onClose, onDetected }: { open: boolean; onClose:
         <Pressable
           onPress={onClose}
           accessibilityLabel="Cerrar escáner"
-          style={{ position: 'absolute', top: 54, right: 18, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}
+          style={{ position: 'absolute', top: pt(10) as any, right: 18, width: 44, height: 44, borderRadius: 22, backgroundColor: 'rgba(0,0,0,0.55)', alignItems: 'center', justifyContent: 'center' }}
         >
           <Icon name="x" size={22} color="#fff" />
         </Pressable>

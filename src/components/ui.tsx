@@ -3,7 +3,8 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { padBottom, padTop, roundedFont, useTheme } from '../theme';
+import { roundedFont, useTheme } from '../theme';
+import { useInsets } from '../insets';
 import { tap } from '../haptics';
 import { Rise, flatten } from './Rise';
 
@@ -18,9 +19,10 @@ export function Screen({
   right?: React.ReactNode;
 }) {
   const { c } = useTheme();
+  const { pt, pb } = useInsets();
   return (
     <ScrollView
-      contentContainerStyle={{ paddingTop: padTop(14) as any, paddingBottom: padBottom(130) as any, paddingHorizontal: 16 }}
+      contentContainerStyle={{ paddingTop: pt(14) as any, paddingBottom: pb(130) as any, paddingHorizontal: 16 }}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >

@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { padBottom, useTheme, MAX_WIDTH } from '../theme';
+import { useTheme, MAX_WIDTH } from '../theme';
+import { useInsets } from '../insets';
 import { tap } from '../haptics';
 import { useSwallowClicks } from './Rise';
 
@@ -38,6 +39,7 @@ export function TabBar({
   badge?: Tab | null;
 }) {
   const { c } = useTheme();
+  const { pb } = useInsets();
   const [rowW, setRowW] = useState(300);
   const tabW = rowW / TABS.length;
   const geo = useRef({ tabW, left: 0, ok: false });
@@ -112,7 +114,7 @@ export function TabBar({
   return (
     <View
       pointerEvents="box-none"
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: padBottom(10) as any, zIndex: 20 }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(10) as any, zIndex: 20 }}
     >
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 16 }}>
         <Glass radius={32} strong blur={34} tintColor={c.glass} contentStyle={{ padding: 6 }}>
