@@ -296,16 +296,16 @@ export interface Rank {
 export const RANKS: Rank[] = [
   { from: 0, title: 'D. Ned Flanders', line: 'Tu hígado todavía dice «¡holi-doli!». Qué asco de pureza.' },
   { from: 500, title: 'Capitán Haddock', line: '¡Rayos y centellas! Hasta el loro te pide que te sientes.' },
-  { from: 1500, title: 'D. Charlie Harper', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
-  { from: 3000, title: 'D. Hank Moody', line: 'Poeta de barra, sinvergüenza de cama y resaca de tres días con tres nombres distintos.' },
-  { from: 5000, title: 'D. Peter Griffin', line: 'Te ríes de tus propios chistes con la cerveza en la mano y la dignidad en otra postal.' },
-  { from: 8000, title: 'D. Homer Simpson', line: 'Cerveza, donuts y ningún plan. Tu mujer ya no pregunta dónde has estado.' },
-  { from: 12000, title: 'D. Barney Gumble', line: 'Ya hay una placa con tu nombre en el taburete, y huele peor que tú.' },
-  { from: 20000, title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
-  { from: 30000, title: 'D. Bender Rodríguez', line: 'Funcionas con alcohol, robas lo que ves y apestas a aceite quemado.' },
-  { from: 45000, title: 'D. José Luis Torrente, patriota de barra', line: 'Brazo tonto de la ley, boca llena de cerveza y camisa llena de lo de ayer.' },
-  { from: 70000, title: 'Baco, dios del vino, en excedencia', line: 'El mismísimo dios del vino te ha pedido que lo dejes respirar.' },
-  { from: 100000, title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices.' },
+  { from: 1500, title: 'D. Antonio Recio, mayorista de la resaca', line: '«¡Qué pechotes!» a las 4 de la mañana con un cubata en la mano, creyéndote el rey del mambo.' },
+  { from: 3000, title: 'D. Charlie Harper', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
+  { from: 5000, title: 'D. Homer Simpson', line: 'Cerveza, donuts y ningún plan. Por el alcohol: causa y solución de todos tus problemas.' },
+  { from: 8000, title: 'D. José Luis Torrente, patriota de barra', line: 'Palillo en la boca y carajillo de coñac a las nueve de la mañana, con la camisa llena de lo de ayer.' },
+  { from: 12000, title: 'D. Barney Gumble', line: 'Ya no bebes por gusto: bebes porque, si paras, el cuerpo te pide el libro de reclamaciones.' },
+  { from: 20000, title: 'D. Bender Doblador Rodríguez', line: 'Funcionas con alcohol puro; sobrio, te oxidas.' },
+  { from: 30000, title: 'D. Hank Moody', line: 'Poeta de barra y sinvergüenza de cama, con resaca de tres días y tres nombres distintos.' },
+  { from: 45000, title: 'D. Max Estrella, poeta de la bohemia', line: 'Arruinado, ciego de vino y declamando versos a las farolas de Madrid.' },
+  { from: 70000, title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
+  { from: 100000, title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices, y tu hígado cotiza en el IBEX 35.' },
 ];
 
 export function rankFor(points: number): { rank: Rank; index: number; next: Rank | null } {
