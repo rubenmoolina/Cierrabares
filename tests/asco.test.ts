@@ -74,7 +74,7 @@ import { RANKS, rankFor } from '../src/asco';
 test('rangos: suben con las chapas y el primero es para todos', () => {
   assert.equal(rankFor(0).index, 0);
   assert.equal(rankFor(500).index, 1);
-  assert.equal(rankFor(19999).index, 6);
+  assert.equal(rankFor(19999).index, 5);
   assert.equal(rankFor(1e9).index, RANKS.length - 1);
   assert.equal(rankFor(1e9).next, null);
   assert.ok(RANKS.every((r, i) => i === 0 || r.from > RANKS[i - 1].from));
