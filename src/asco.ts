@@ -155,6 +155,8 @@ const PERIOD: Def[] = [
 ];
 
 for (const d of NIGHT) d.scope = 'night';
+// Cuesta llegar arriba: las tarjetas valen la mitad (redondeado a 50).
+for (const d of [...NIGHT, ...PERIOD]) d.pts = Math.max(50, Math.round((d.pts * 0.5) / 50) * 50);
 export const ALL_CARDS: AscoCard[] = [...NIGHT, ...PERIOD].map(({ test: _t, ptest: _p, ...c }) => c as AscoCard);
 
 function longestStreak(ds: Drink[]): number {
@@ -227,7 +229,7 @@ const LV = { suave: 0, normal: 1, bestia: 2 } as const;
 export function lineFor(e: EarnedCard, level: AscoLevel): string {
   const i = LV[level];
   const base = e.card.lines[i].replace('{n}', String(e.n));
-  return e.card.pts >= 1500 ? base + CARING[i] : base;
+  return e.card.pts >= 750 ? base + CARING[i] : base;
 }
 
 export function formatPts(n: number): string {

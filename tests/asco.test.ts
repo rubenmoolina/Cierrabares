@@ -64,7 +64,7 @@ test('resumen: puntos, peor noche y rachas', () => {
 test('las tarjetas tienen frases y puntos válidos', () => {
   for (const c of ALL_CARDS) {
     assert.equal(c.lines.length, 3);
-    assert.ok(c.pts >= 100 && c.pts <= 9000, c.id);
+    assert.ok(c.pts >= 50 && c.pts <= 4500, c.id);
     assert.ok(c.name && c.hint && c.category);
   }
   assert.equal(new Set(ALL_CARDS.map((c) => c.id)).size, ALL_CARDS.length);

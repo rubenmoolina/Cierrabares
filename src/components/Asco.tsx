@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { RANK_ART } from './rankArt';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { ASCO_WARNING_SHORT, formatPts, lineFor } from '../asco';
@@ -19,8 +21,16 @@ export const catColor = (cat: string) => CAT_COLOR[cat] ?? '#8A93A8';
 /** Insignia redonda del rango: icono de un objeto sobre fondo dorado. */
 export function RankBadge({ icon, size = 46 }: { icon: string; size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: DIAMOND + '33', borderWidth: 2, borderColor: DIAMOND, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={icon} size={size * 0.62} color={DIAMOND} strokeWidth={1.7} />
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: 'rgba(255,255,255,0.10)', borderWidth: 2, borderColor: DIAMOND, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={size * 0.8} height={size * 0.8} viewBox="0 0 48 48">
+        {(RANK_ART[icon] ?? []).map((sh, i) =>
+          sh.d ? (
+            <Path key={i} d={sh.d} fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.w} strokeLinecap="round" strokeLinejoin="round" />
+          ) : (
+            <Circle key={i} cx={sh.c![0]} cy={sh.c![1]} r={sh.c![2]} fill={sh.fill} stroke={sh.stroke} strokeWidth={sh.w} />
+          ),
+        )}
+      </Svg>
     </View>
   );
 }
