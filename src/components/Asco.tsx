@@ -16,6 +16,15 @@ const CAT_COLOR: Record<string, string> = {
 };
 export const catColor = (cat: string) => CAT_COLOR[cat] ?? '#8A93A8';
 
+/** Insignia redonda del rango: un objeto sencillo sobre fondo dorado. */
+export function RankBadge({ emoji, size = 46 }: { emoji: string; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: DIAMOND + '33', borderWidth: 2, borderColor: DIAMOND, alignItems: 'center', justifyContent: 'center' }}>
+      <Text style={{ fontSize: size * 0.52 }}>{emoji}</Text>
+    </View>
+  );
+}
+
 /** Tarjeta del Ascómetro: chapa y puntos a la izquierda, mote, categoría y la frase. `locked` la deja en gris con su pista. */
 export function AscoCardView({ earned, card, level, times, locked, compact }: { earned?: EarnedCard; card: AscoCard; level: AscoLevel; times?: number; locked?: boolean; compact?: boolean }) {
   const { c } = useTheme();
@@ -106,7 +115,10 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
             {rankUp ? (
               <View style={{ alignSelf: 'stretch', backgroundColor: DIAMOND + '22', borderRadius: 18, padding: 12, gap: 3, marginTop: 4 }}>
                 <Text style={{ color: DIAMOND, fontSize: 12.5, fontWeight: '800' }}>¡SUBES DE RANGO!</Text>
-                <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', lineHeight: 21 }}>{`Has alcanzado al ilustre ${rankUp.title}`}</Text>
+                <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
+                  <RankBadge emoji={rankUp.emoji} />
+                  <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', lineHeight: 21, flex: 1 }}>{`Has alcanzado al ilustre ${rankUp.title}`}</Text>
+                </View>
                 <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{rankUp.line}</Text>
               </View>
             ) : null}

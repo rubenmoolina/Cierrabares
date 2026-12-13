@@ -10,7 +10,7 @@ import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { ALL_CARDS, formatPts, lineFor, rankFor, summarize } from '../asco';
-import { AscoCardView, DIAMOND } from '../components/Asco';
+import { AscoCardView, DIAMOND, RankBadge } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
 import { roundedFont, TINTS, useTheme } from '../theme';
@@ -198,7 +198,10 @@ export default function SummaryScreen({
               {life ? (
                 <View style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
                   <Text style={{ color: DIAMOND, fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
-                  <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
+                  <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginVertical: 4 }}>
+                    <RankBadge emoji={life.rank.emoji} size={56} />
+                    <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22, flex: 1 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
+                  </View>
                   <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{life.rank.line}</Text>
                   {life.next ? <Text style={{ color: c.textTertiary, fontSize: 12.5, marginTop: 2 }}>{`Siguiente: ${life.next.title}, a ${formatPts(life.next.from)} chapas`}</Text> : null}
                 </View>

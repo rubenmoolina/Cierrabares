@@ -288,24 +288,26 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
 
 export interface Rank {
   from: number;
+  /** Insignia sencilla (un objeto, no el personaje) para reconocer el rango de un vistazo. */
+  emoji: string;
   /** «Has alcanzado al ilustre …» */
   title: string;
   line: string;
 }
 
 export const RANKS: Rank[] = [
-  { from: 0, title: 'D. Ned Flanders', line: 'Tu hígado todavía dice «¡holi-doli!». Qué asco de pureza.' },
-  { from: 500, title: 'D. Peter Griffin', line: 'Te ríes de tus propios chistes con la cerveza en la mano y sin ninguna vergüenza.' },
-  { from: 1500, title: 'D. Antonio Recio, mayorista de la resaca', line: '«¡Qué pechotes!» a las 4 de la mañana con un cubata en la mano, creyéndote el rey del mambo.' },
-  { from: 3000, title: 'D. Charlie Harper', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
-  { from: 5000, title: 'D. Homer Simpson', line: 'Cerveza, donuts y ningún plan. Por el alcohol: causa y solución de todos tus problemas.' },
-  { from: 8000, title: 'D. Maxi, el de «¿leones o huevones?»', line: 'Tienes más moral que sentido, más barra que casa y un bar entero de amigos que no te dejan solo.' },
-  { from: 12000, title: 'D. José Luis Torrente, patriota de barra', line: 'Palillo en la boca y carajillo de coñac a las nueve de la mañana, con la camisa llena de lo de ayer.' },
-  { from: 20000, title: 'D. Barney Gumble', line: 'Ya no bebes por gusto: bebes porque, si paras, el cuerpo te pide el libro de reclamaciones.' },
-  { from: 30000, title: 'D. Bender Doblador Rodríguez', line: 'Funcionas con alcohol puro; sobrio, te oxidas.' },
-  { from: 45000, title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
-  { from: 70000, title: 'Baco, dios del vino, en excedencia', line: 'El mismísimo dios del vino te ha pedido que lo dejes respirar.' },
-  { from: 100000, title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices, y tu hígado cotiza en el IBEX 35.' },
+  { from: 0, emoji: '😇', title: 'D. Ned Flanders', line: 'Tu hígado todavía dice «¡holi-doli!». Qué asco de pureza.' },
+  { from: 500, emoji: '🛋️', title: 'D. Peter Griffin', line: 'Te ríes de tus propios chistes con la cerveza en la mano y sin ninguna vergüenza.' },
+  { from: 1500, emoji: '🥩', title: 'D. Antonio Recio, mayorista de la resaca', line: '«¡Qué pechotes!» a las 4 de la mañana con un cubata en la mano, creyéndote el rey del mambo.' },
+  { from: 3000, emoji: '👞', title: 'D. Al Bundy', line: 'Sofá, mano en los pantalones y la gloria del instituto como único plan de pensiones.' },
+  { from: 5000, emoji: '🍩', title: 'D. Homer Simpson', line: 'Cerveza, donuts y ningún plan. Por el alcohol: causa y solución de todos tus problemas.' },
+  { from: 8000, emoji: '🦁', title: 'D. Maxi, un auténtico león', line: 'Ni huevón ni nada: león de barra, con más moral que sentido y un bar entero de amigos que no te dejan solo.' },
+  { from: 12000, emoji: '🚓', title: 'D. José Luis Torrente, patriota de barra', line: 'Palillo en la boca y carajillo de coñac a las nueve de la mañana, con la camisa llena de lo de ayer.' },
+  { from: 20000, emoji: '🪑', title: 'D. Barney Gumble', line: 'Ya no bebes por gusto: bebes porque, si paras, el cuerpo te pide el libro de reclamaciones.' },
+  { from: 30000, emoji: '🤖', title: 'D. Bender Rodríguez', line: 'Funcionas con alcohol puro; sobrio, te oxidas.' },
+  { from: 45000, emoji: '🏴‍☠️', title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
+  { from: 70000, emoji: '🥃', title: 'D. Charlie Harper', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
+  { from: 100000, emoji: '🛢️', title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices, y tu hígado cotiza en el IBEX 35.' },
 ];
 
 export function rankFor(points: number): { rank: Rank; index: number; next: Rank | null } {
