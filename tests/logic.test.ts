@@ -7,7 +7,7 @@ import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summa
 import { drinkMetrics } from '../src/nutrition';
 import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
 import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
-import { ADD_TYPES, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
+import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
 
 let n = 0;
@@ -204,9 +204,11 @@ test('isValidDate', () => {
   assert.ok(!isValidDate('22/11/2026'));
 });
 
-test('Categorías: 8 en total, 6 tarjetas en Añadir, y todas tienen formatos', () => {
+test('Categorías: 8 en total, 6 tarjetas en Añadir (chupito y sidra entran por Licor y Vino), y todas tienen formatos', () => {
   assert.equal(DRINK_TYPES.length, 8);
-  assert.deepEqual(ADD_TYPES.map((t) => t.key), ['cerveza', 'vino', 'chupito', 'cubata', 'coctel', 'licor']);
+  assert.deepEqual(ADD_TYPES.map((t) => t.key), ['cerveza', 'vino', 'cubata', 'coctel', 'licor', 'otros']);
+  assert.deepEqual(TYPE_PAIRS.licor, ['licor', 'chupito']);
+  assert.deepEqual(TYPE_PAIRS.sidra, ['vino', 'sidra']);
   for (const t of DRINK_TYPES) assert.ok(FORMATS[t.key].length >= 1, t.key);
 });
 

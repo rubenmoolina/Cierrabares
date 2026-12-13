@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimen
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
-import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Stars, TextArea, Chip } from '../components/ui';
+import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
 import { useKeyboardHeight, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
@@ -13,7 +13,7 @@ import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
 import { TINTS, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { DRINK_TYPES, FORMATS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
+import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
 
@@ -335,6 +335,15 @@ function FormBody({
   ) : null;
   const abvRow = <FieldRow label="Graduación %" value={f.abv} onChangeText={(v) => set('abv', v)} keyboardType="decimal-pad" placeholder="Típica si lo dejas vacío" />;
 
+  // Licor ⇄ Chupito y Vino ⇄ Sidra comparten tarjeta en Añadir: este selector cambia de uno a otro sin cerrar la hoja.
+  const pair = TYPE_PAIRS[type];
+  const pairRow =
+    pair && !editing && !prefill ? (
+      <View style={{ marginBottom: 12 }}>
+        <Segmented options={pair.map((k) => ({ key: k, label: typeInfo(k).label }))} value={type} onChange={(k) => onChangeType(k as DrinkType)} />
+      </View>
+    ) : null;
+
   const footer = (showToggle: 'more' | 'less' | null) => (
     <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: pb(12) as any, gap: 8 }}>
       <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
@@ -343,7 +352,7 @@ function FormBody({
           onPress={showToggle === 'more' ? onExpand : onCollapse}
           accessibilityRole="button"
           accessibilityLabel={showToggle === 'more' ? 'Más detalles' : 'Menos detalles'}
-          style={{ height: 46, borderRadius: 15, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
+          style={{ height: 46, borderRadius: 23, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
         >
           <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>{showToggle === 'more' ? 'Más detalles' : 'Menos detalles'}</Text>
           <Text style={{ color, fontSize: 18, fontWeight: '800' }}>{showToggle === 'more' ? '↑' : '↓'}</Text>
@@ -394,6 +403,7 @@ function FormBody({
           showsVerticalScrollIndicator={false}
         >
           <FadeIn>
+            {pairRow}
             {last ? (
               <Group>
                 <Row
@@ -426,6 +436,7 @@ function FormBody({
     <>
       <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
         <FadeIn>
+        {pairRow}
         {prefill && !editing ? (
           <Group header="Categoría" footer={prefill.note}>
             <ChipsRow
