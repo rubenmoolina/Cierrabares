@@ -9,7 +9,7 @@ import { validateExtra } from './extra';
 const CACHE_KEY = 'cuenta-copas:catalog-extra:v1';
 const STAMP_KEY = 'cuenta-copas:catalog-extra-at:v1';
 const EVERY_MS = 12 * 3600 * 1000;
-const REMOTE_URL = 'https://rubenmoolina.github.io/cuenta-copas/catalog-extra.json';
+const REMOTE_URL = 'https://rubenmoolina.github.io/Cierrabares/catalog-extra.json';
 
 function remoteUrl(): string {
   if (Platform.OS === 'web') {

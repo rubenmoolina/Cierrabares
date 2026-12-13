@@ -43,7 +43,7 @@
       "expo-notifications"
     ],
     "experiments": {
-      "baseUrl": "/cuenta-copas"
+      "baseUrl": "/Cierrabares"
     }
   }
 }
