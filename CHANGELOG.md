@@ -1,6 +1,7 @@
 # Cambios
 
 ## 2.0.4 (en curso)
+- Carajillo con un solo criterio: Resumen, compartir, Diario, filtros, Ascómetro (tarjetas del carajillo) y graduación por defecto usan la misma regla (licor o cóctel con «carajillo» en formato, variedad, referencia o marca). Antes el Ascómetro miraba cualquier texto, de cualquier tipo de bebida.
 - Cóctel pasa de rosa a naranja (#FF7A3D) para no confundirlo con el Vino; aplica en tarjeta, hoja, resumen, diario e imagen de compartir.
 - **Carajillo como categoría propia en toda la app** (Resumen, imagen de compartir, recap, Diario y su filtro): una única regla (`isCarajillo`): licor o cóctel con «Carajillo» en el formato, la variedad o la referencia. Sale con color café y el icono del licor.
 - **Catálogo reorganizado y ampliado:** ahora está en un formato de texto compacto sin duplicados (el código del catálogo pasó de ~47 KB a ~33 KB con más entradas). Nuevos: cremas y tequilas de sabores (Kick The Rules, Panizo, Tequila Rose, Sourz, José Cuervo Fresa Picosa y genéricas de fresa, mango, plátano, chocolate, turrón, melón…), cavas (Freixenet, Anna de Codorníu, Rigol, Bach, Segura Viudas…), champagnes, proseccos, lambruscos, asti, vermuts (Martini, Yzaguirre, Miró, Lacuesta, Casa Mariol, Zecchini…), pacharanes y cócteles como el Negroni sbagliato.

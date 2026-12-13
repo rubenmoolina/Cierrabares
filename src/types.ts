@@ -57,12 +57,12 @@ export const TYPE_PAIRS: Partial<Record<DrinkType, [DrinkType, DrinkType]>> = {
 /** Categoría a efectos de estadísticas: las de bebida y el carajillo, que se añade desde Licor pero cuenta aparte. */
 export type StatKind = DrinkType | 'carajillo';
 
-/** Un carajillo es un licor (o un cóctel, que también lo trae) con «Carajillo» en el formato, la variedad o la referencia. Única regla para toda la app. */
-export function isCarajillo(d: Pick<Drink, 'type' | 'format' | 'variety' | 'product'>): boolean {
-  return (d.type === 'licor' || d.type === 'coctel') && [d.format, d.variety, d.product].some((x) => !!x && x.toLowerCase().includes('carajillo'));
+/** Un carajillo es un licor (o un cóctel, que también lo trae) con «carajillo» en el formato, la variedad, la referencia o la marca. Única regla para toda la app: Resumen, compartir, Diario, filtros y Ascómetro. */
+export function isCarajillo(d: Pick<Drink, 'type' | 'format' | 'variety' | 'product' | 'brand'>): boolean {
+  return (d.type === 'licor' || d.type === 'coctel') && [d.format, d.variety, d.product, d.brand].some((x) => !!x && x.toLowerCase().includes('carajillo'));
 }
 
-export const statKind = (d: Pick<Drink, 'type' | 'format' | 'variety' | 'product'>): StatKind => (isCarajillo(d) ? 'carajillo' : d.type);
+export const statKind = (d: Pick<Drink, 'type' | 'format' | 'variety' | 'product' | 'brand'>): StatKind => (isCarajillo(d) ? 'carajillo' : d.type);
 
 /** Nombre de una categoría de estadísticas. */
 export function kindLabel(k: StatKind): string {

@@ -1,5 +1,5 @@
 // Estimaciones orientativas de alcohol y calorías. No son datos médicos.
-import { FORMATS, formatMl } from './types';
+import { FORMATS, formatMl, isCarajillo } from './types';
 import type { Drink } from './types';
 import { normalize } from './text';
 
@@ -43,8 +43,10 @@ export interface Metrics {
   estimated: boolean;
 }
 
-export function defaultAbv(d: Pick<Drink, 'type' | 'variety'>): number {
+export function defaultAbv(d: Pick<Drink, 'type' | 'variety'> & Partial<Pick<Drink, 'format' | 'product' | 'brand'>>): number {
   const v = normalize(d.variety);
+  // Mismo criterio de carajillo que en el resto de la app, aunque la variedad no lo diga.
+  if (d.type === 'licor' && isCarajillo({ type: d.type, variety: d.variety, format: d.format, product: d.product, brand: d.brand ?? '' })) return TYPICAL_ABV.carajillo;
   if (d.type === 'cerveza') return v.includes('sin alcohol') ? 0.0 : 5;
   if (d.type === 'coctel') return 12;
   if (d.type === 'sidra') return 5.5;

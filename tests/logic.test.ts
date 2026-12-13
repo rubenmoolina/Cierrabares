@@ -4,7 +4,7 @@ import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from 
 import { parseCsv, toCsv } from '../src/csv';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
-import { drinkMetrics } from '../src/nutrition';
+import { defaultAbv, drinkMetrics } from '../src/nutrition';
 import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
 import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
 import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
@@ -298,6 +298,8 @@ test('Carajillo: se cuenta como categoría propia en el Resumen aunque se añada
   assert.equal(isCarajillo(mk({ variety: 'Ron' })), false);
   assert.equal(isCarajillo(mk({ type: 'cerveza', format: 'Carajillo' })), false);
   assert.equal(isCarajillo(mk({ type: 'coctel', variety: 'Carajillo' })), true);
+  assert.equal(isCarajillo(mk({ brand: 'Carajillo' })), true); // escrito a mano con «Usar…»
+  assert.equal(defaultAbv(mk({ brand: 'Carajillo', variety: '' })), defaultAbv(mk({ variety: 'Carajillo' })));
   assert.equal(isCarajillo(mk({ type: 'coctel', variety: 'Mojito' })), false);
   assert.deepEqual(computeStats([mk({ format: 'Carajillo' }), mk({ variety: 'Ron' }), mk({ type: 'sidra' })]).byType.map((r) => [r.type, r.count]), [['licor', 1], ['carajillo', 1], ['sidra', 1]]);
   assert.equal(statKind(mk({ product: 'Carajillo' })), 'carajillo');
