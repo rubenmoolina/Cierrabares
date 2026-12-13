@@ -72,6 +72,17 @@ export function Icon({
   strokeWidth?: number;
   filled?: boolean;
 }) {
+  if (name === 'chapa') {
+    // Chapa de botella vista desde arriba: disco dentado macizo con aro interior y un brillo.
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+        <Path d="M12.00 1.70 A1.95 1.95 0 0 1 15.18 2.20 A1.95 1.95 0 0 1 18.05 3.67 A1.95 1.95 0 0 1 20.33 5.95 A1.95 1.95 0 0 1 21.80 8.82 A1.95 1.95 0 0 1 22.30 12.00 A1.95 1.95 0 0 1 21.80 15.18 A1.95 1.95 0 0 1 20.33 18.05 A1.95 1.95 0 0 1 18.05 20.33 A1.95 1.95 0 0 1 15.18 21.80 A1.95 1.95 0 0 1 12.00 22.30 A1.95 1.95 0 0 1 8.82 21.80 A1.95 1.95 0 0 1 5.95 20.33 A1.95 1.95 0 0 1 3.67 18.05 A1.95 1.95 0 0 1 2.20 15.18 A1.95 1.95 0 0 1 1.70 12.00 A1.95 1.95 0 0 1 2.20 8.82 A1.95 1.95 0 0 1 3.67 5.95 A1.95 1.95 0 0 1 5.95 3.67 A1.95 1.95 0 0 1 8.82 2.20 A1.95 1.95 0 0 1 12.00 1.70z" fill={color} />
+        <Circle cx={12} cy={12} r={7.6} stroke="rgba(0,0,0,0.3)" strokeWidth={1} fill="rgba(25,18,10,0.62)" />
+        <Circle cx={12} cy={12} r={5.6} stroke={color} strokeWidth={0.9} fill="none" opacity={0.85} />
+        <Path d="M7.6 10.6c.7-1.9 2.1-3 4-3.3" stroke="rgba(255,255,255,0.55)" strokeWidth={1.1} strokeLinecap="round" />
+      </Svg>
+    );
+  }
   const parts = ICONS[name] ?? [];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
