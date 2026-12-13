@@ -146,13 +146,13 @@ export default function AddSheet({
       onClose={onClose}
       onExpand={expanded ? undefined : () => setExpandedKey(key)}
       header={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 12 }}>
-          <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: color + '30', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={t} size={26} color={color} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: kb ? 6 : 12 }}>
+          <View style={{ width: kb ? 32 : 44, height: kb ? 32 : 44, borderRadius: kb ? 11 : 15, backgroundColor: color + '30', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={t} size={kb ? 20 : 26} color={color} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontSize: 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
-            <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desplaza para ver más o pulsa «Más detalles».'}</Text>
+            <Text style={{ color: c.text, fontSize: kb ? 18 : 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
+            {kb ? null : <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desplaza para ver más o pulsa «Más detalles».'}</Text>}
           </View>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="x" size={18} color={c.textSecondary} />
@@ -160,7 +160,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, visibleH - 118 - 128 - (kb ? 0 : Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, kb ? visibleH - 62 - 82 : visibleH - 118 - 128 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} onSave={onSave} />
     </Sheet>
   );
 }
@@ -350,9 +350,9 @@ function FormBody({
     ) : null;
 
   const footer = (showToggle: 'more' | 'less' | null) => (
-    <View style={{ paddingHorizontal: 16, paddingTop: 8, paddingBottom: (keyboard ? 12 : pb(12)) as any, gap: 8 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(12)) as any, gap: 8 }}>
       <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
-      {showToggle ? (
+      {showToggle && !keyboard ? (
         <Pressable
           onPress={showToggle === 'more' ? onExpand : onCollapse}
           accessibilityRole="button"

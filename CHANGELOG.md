@@ -1,6 +1,7 @@
 # Cambios
 
 ## 2.0.4 (en curso)
+- Teclado en Añadir: «modo escritura». Con el teclado abierto la cabecera se reduce a una línea, el campo queda arriba, las sugerencias ocupan todo el hueco y solo queda el botón «Añadir» pegado al teclado (Más/Menos detalles vuelve al cerrarlo).
 - **Android, márgenes del sistema:** una sola fuente (`src/insets.tsx`) que mide en vivo la barra de estado y la barra de botones o gestos. Hoja de añadir, compartir, recap, escáner, avisos y barra de pestañas la usan; se acabaron los botones tapados por los botones del móvil.
 - **Menú en dos pasos:** al abrir una categoría vuelve a empezar en el paso rápido (antes recordaba que ya se había ampliado) y el formulario completo tiene «Menos detalles ↓».
 - **Formatos:** cerveza separada en grifo y botella/lata; nuevos Lata 33, Yonkilata 50 (lata de 50 cl) y Litrona (1 L); se quita Doble (las bebidas antiguas siguen contando bien). Licor: se quita Chupito y se añaden Copa 50, Copa 70, Vaso con hielo, Botella 70 cl y 1 L, más Carajillo.
