@@ -284,7 +284,7 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
 }
 
 // ---- Rangos --------------------------------------------------------------------------------------------------
-// Según las chapas de toda tu vida. Solo personajes de ficción o arquetipos: la sátira, sin personas reales.
+// Según las chapas de toda tu vida. Solo personajes de ficción: la sátira, sin personas reales.
 
 export interface Rank {
   from: number;
@@ -294,16 +294,18 @@ export interface Rank {
 }
 
 export const RANKS: Rank[] = [
-  { from: 0, title: 'Sr. Primerizo', line: 'De momento solo hueles a colonia y a buenas intenciones.' },
-  { from: 500, title: 'D. Cuñado de Nochebuena', line: 'Opinas de todo, bebes de todo y ya has explicado cómo se arregla el país con el segundo plato.' },
-  { from: 1500, title: 'Dña. Tía del Bautizo, la del micrófono', line: 'Has cantado, has llorado y has abrazado a un camarero que no te conocía.' },
-  { from: 3000, title: 'D. Sancho Panza, escudero de la bota', line: 'Te sigue la bota a todas partes, y tú a ella.' },
-  { from: 5000, title: 'Capitán Haddock', line: '¡Rayos y centellas! Hasta tu loro pide que te sientes.' },
-  { from: 8000, title: 'D. Barney Gumble, titular del taburete', line: 'Ya hay una placa con tu nombre, y huele peor que tú.' },
-  { from: 12000, title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque tú, claro.' },
-  { from: 20000, title: 'D. José Luis Torrente, patriota de barra', line: 'Brazo tonto de la ley, boca llena de cerveza y camisa llena de lo de ayer.' },
-  { from: 35000, title: 'Baco, dios del vino, en excedencia', line: 'El mismísimo dios del vino te ha pedido que lo dejes respirar.' },
-  { from: 60000, title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices.' },
+  { from: 0, title: 'D. Ned Flanders', line: 'Tu hígado todavía dice «¡holi-doli!». Qué asco de pureza.' },
+  { from: 500, title: 'Capitán Haddock', line: '¡Rayos y centellas! Hasta el loro te pide que te sientes.' },
+  { from: 1500, title: 'D. Charlie Harper', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
+  { from: 3000, title: 'D. Hank Moody', line: 'Poeta de barra, sinvergüenza de cama y resaca de tres días con tres nombres distintos.' },
+  { from: 5000, title: 'D. Peter Griffin', line: 'Te ríes de tus propios chistes con la cerveza en la mano y la dignidad en otra postal.' },
+  { from: 8000, title: 'D. Homer Simpson', line: 'Cerveza, donuts y ningún plan. Tu mujer ya no pregunta dónde has estado.' },
+  { from: 12000, title: 'D. Barney Gumble', line: 'Ya hay una placa con tu nombre en el taburete, y huele peor que tú.' },
+  { from: 20000, title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
+  { from: 30000, title: 'D. Bender Rodríguez', line: 'Funcionas con alcohol, robas lo que ves y apestas a aceite quemado.' },
+  { from: 45000, title: 'D. José Luis Torrente, patriota de barra', line: 'Brazo tonto de la ley, boca llena de cerveza y camisa llena de lo de ayer.' },
+  { from: 70000, title: 'Baco, dios del vino, en excedencia', line: 'El mismísimo dios del vino te ha pedido que lo dejes respirar.' },
+  { from: 100000, title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices.' },
 ];
 
 export function rankFor(points: number): { rank: Rank; index: number; next: Rank | null } {
