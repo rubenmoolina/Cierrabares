@@ -1,6 +1,7 @@
 # Cambios
 
 ## 2.0.4 (en curso)
+- **Android (web instalada con Chrome), causa real del solape con la barra de botones:** un apaño pensado para iPhone calculaba la altura de la app con la altura total de la pantalla, sin descontar la barra de botones, y la app quedaba más alta que lo visible (menú de abajo escondido, botones cortados). Ahora ese ajuste solo se aplica en iOS.
 - **Catálogo (5 mejoras):** (1) la búsqueda ignora apóstrofos y guiones («Jack Daniels», «Ballantines»), perdona una errata («jaggermeister») y entiende alias (kalimotxo, patxaran…); (2) catálogo ampliado: cervezas 65→115, destilados 130→187, chupitos 16→40 (Tequifresi, mezcal, amaretto, absenta…), 40 cócteles y más vinos; (3) catálogo personal: lo que escribes a mano sale la próxima vez como sugerencia; (4) botón «Buscar en internet» (Open Food Facts) cuando algo no está; (5) `public/catalog-extra.json`: marcas nuevas sin recompilar la app (ver `docs/CATALOGO.md`).
 - Teclado en iPhone (corregido con una captura real): la altura visible ya descuenta la barra de autorrelleno, así que la hoja ya no deja un hueco encima de ella; y la hoja empieza por debajo de la barra de estado en vez de meterse debajo.
 - Teclado en Añadir: «modo escritura». Con el teclado abierto la cabecera se reduce a una línea, el campo queda arriba, las sugerencias ocupan todo el hueco y solo queda el botón «Añadir» pegado al teclado (Más/Menos detalles vuelve al cerrarlo).

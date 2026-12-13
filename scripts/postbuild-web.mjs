@@ -29,9 +29,13 @@ const head = `
       #root{position:fixed;top:0;left:0;right:0;bottom:0;height:auto!important}
       /* iOS (app instalada, barra translúcida): al abrir, la altura disponible llega una barra de estado
          más corta que la pantalla y deja una franja sin pintar abajo. 100vh sí es la pantalla completa. */
+      /* Solo iPhone/iPad (-webkit-touch-callout solo existe en iOS). En Android la raíz se ajusta sola a la zona
+         visible: forzar 100vh o la altura de la pantalla la deja por debajo de la barra de botones. */
       @media (display-mode: standalone){
-        html,body{height:100vh}
-        #root{bottom:auto;height:100vh!important}
+        @supports (-webkit-touch-callout: none){
+          html,body{height:100vh}
+          #root{bottom:auto;height:100vh!important}
+        }
       }
       /* Si además el script mide algo mayor, manda esa medida. */
       html[style*="--app-h"] #root{bottom:auto;height:var(--app-h)!important}
@@ -39,7 +43,9 @@ const head = `
     <script>
       (function(){
         var standalone = window.navigator.standalone || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
-        if(!standalone) return;
+        // Este ajuste es solo para iOS. En Android hacía la app más alta que la zona visible (tapaba el menú y cortaba botones).
+        var ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+        if(!standalone || !ios) return;
         var probe;
         function vh(){
           if(!probe){ probe=document.createElement('div'); probe.style.cssText='position:fixed;left:0;top:0;width:0;height:100vh;visibility:hidden;pointer-events:none'; document.documentElement.appendChild(probe); }
