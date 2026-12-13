@@ -80,7 +80,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
 
       <Group
         header="Ascómetro"
-        footer={`Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria.\n\n⚠️ ${ASCO_WARNING}`}
+        footer="Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
       >
         <Row
           icon="chapa"
@@ -96,6 +96,13 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           </View>
         )}
       </Group>
+
+      {settings.asco && (
+        <View style={{ marginHorizontal: 4, marginBottom: 18, marginTop: -6, backgroundColor: 'rgba(245,184,61,0.16)', borderColor: '#F5B83D', borderWidth: 1.5, borderRadius: 18, padding: 14, gap: 4 }}>
+          <Text style={{ color: '#F5B83D', fontSize: 13, fontWeight: '800' }}>⚠️ AVISO DE TU ABUELA</Text>
+          <Text style={{ color: c.text, fontSize: 14.5, lineHeight: 20, fontWeight: '600' }}>{ASCO_WARNING}</Text>
+        </View>
+      )}
 
       <Group header="Resumen" footer="Una noche va de las 6:00 a las 6:00: la madrugada del domingo cuenta en la noche del sábado.">
         <View style={{ padding: 14, gap: 8 }}>

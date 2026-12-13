@@ -193,7 +193,7 @@ export default function SummaryScreen({
 
           {asco && asco.tally.length > 0 && (
             <Group
-              header="Ascómetro"
+              header="Ascómetro · no bebas, porfi, te lo dice tu abu 👵"
               footer={`${showAllCards ? 'Las tarjetas en gris aún no las has conseguido. Cada una dice cómo.' : `Tarjetas conseguidas en este periodo: ${asco.tally.length} de ${ALL_CARDS.length}.`}\n\n⚠️ ${ASCO_WARNING}`}
             >
               {life ? (
