@@ -22,7 +22,8 @@ import { disableSummaryNotifications, enableSummaryNotifications } from './src/n
 import { loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
 import type { Settings } from './src/storage';
 import { AscoPopup } from './src/components/Asco';
-import { freshCards } from './src/asco';
+import { freshCards, rankFor, summarize } from './src/asco';
+import type { Rank } from './src/asco';
 import type { EarnedCard } from './src/asco';
 import { currentNight } from './src/nights';
 import { pendingSummaries } from './src/summaries';
@@ -70,6 +71,7 @@ function Main() {
   const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, ascoLevel: 'normal', weekendStart: 4 });
   const ascoSeen = useRef<string[]>([]);
   const [popup, setPopup] = useState<EarnedCard[] | null>(null);
+  const [rankUp, setRankUp] = useState<Rank | null>(null);
   const [focus, setFocus] = useState<SummaryFocus | null>(null);
   const announced = useRef(false);
   const toastId = useRef(0);
@@ -133,7 +135,12 @@ function Main() {
           if (fresh.length) {
             ascoSeen.current = [...ascoSeen.current, ...fresh.map((e) => `${night}:${e.card.id}`)];
             void saveAscoSeen(ascoSeen.current);
-            setTimeout(() => setPopup(fresh), 700);
+            const before = rankFor(summarize(prev).points).index;
+            const after = rankFor(summarize(next).points);
+            setTimeout(() => {
+              setRankUp(after.index > before ? after.rank : null);
+              setPopup(fresh);
+            }, 700);
           }
         }
         return next;
@@ -302,7 +309,7 @@ function Main() {
       />
       <StoryViewer open={share.story} data={share.data} onClose={() => setShare((s) => ({ ...s, story: false }))} />
       <Scanner open={scanOpen} onClose={() => setScanOpen(false)} onDetected={(code) => void onScanned(code)} />
-      <AscoPopup cards={popup} level={settings.ascoLevel} onClose={() => setPopup(null)} />
+      <AscoPopup cards={popup} rankUp={rankUp} level={settings.ascoLevel} onClose={() => setPopup(null)} />
       <Toast toast={toast} onDismiss={(id) => setToast((cur) => (cur?.id === id ? null : cur))} />
     </View>
   );

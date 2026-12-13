@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'r
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { formatPts, lineFor } from '../asco';
-import type { AscoCard, AscoLevel, EarnedCard } from '../asco';
+import type { AscoCard, AscoLevel, EarnedCard, Rank } from '../asco';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { tap } from '../haptics';
@@ -41,7 +41,7 @@ export function AscoCardView({ earned, card, level, times, locked, compact }: { 
 }
 
 /** Aviso animado que sale al conseguir una tarjeta nueva. Se cierra solo o tocándolo. */
-export function AscoPopup({ cards, level, onClose }: { cards: EarnedCard[] | null; level: AscoLevel; onClose: () => void }) {
+export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard[] | null; level: AscoLevel; rankUp?: Rank | null; onClose: () => void }) {
   const { c } = useTheme();
   const { pt } = useInsets();
   const a = useRef(new Animated.Value(0)).current;
@@ -103,6 +103,13 @@ export function AscoPopup({ cards, level, onClose }: { cards: EarnedCard[] | nul
               <Text style={{ color: cc, fontSize: 12.5, fontWeight: '700' }}>{top.card.category}</Text>
             </View>
             <Text style={{ color: c.textSecondary, fontSize: 16, lineHeight: 22, textAlign: 'center' }}>{lineFor(top, level)}</Text>
+            {rankUp ? (
+              <View style={{ alignSelf: 'stretch', backgroundColor: DIAMOND + '22', borderRadius: 18, padding: 12, gap: 3, marginTop: 4 }}>
+                <Text style={{ color: DIAMOND, fontSize: 12.5, fontWeight: '800' }}>¡SUBES DE RANGO!</Text>
+                <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', lineHeight: 21 }}>{`Has alcanzado al ilustre ${rankUp.title}`}</Text>
+                <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{rankUp.line}</Text>
+              </View>
+            ) : null}
             {extra > 0 ? <Text style={{ color: DIAMOND, fontSize: 13.5, fontWeight: '800' }}>{`y ${extra} tarjeta${extra === 1 ? '' : 's'} más en Resumen`}</Text> : null}
           </Glass>
         </Pressable>

@@ -9,7 +9,7 @@ import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
-import { ALL_CARDS, formatPts, lineFor, summarize } from '../asco';
+import { ALL_CARDS, formatPts, lineFor, rankFor, summarize } from '../asco';
 import { AscoCardView, DIAMOND } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
@@ -75,6 +75,8 @@ export default function SummaryScreen({
   const cols = useMemo(() => buckets(kind, range, list), [kind, range, list]);
   const asco = useMemo(() => (settings.asco ? summarize(list) : null), [settings.asco, list]);
   const level = settings.ascoLevel;
+  const life = useMemo(() => (settings.asco ? rankFor(summarize(drinks).points) : null), [settings.asco, drinks]);
+  const lifePts = useMemo(() => (settings.asco ? summarize(drinks).points : 0), [settings.asco, drinks]);
 
   // Abrir un periodo cerrado cuenta como haber visto su resumen.
   useEffect(() => {
@@ -193,6 +195,14 @@ export default function SummaryScreen({
               header="Ascómetro"
               footer={showAllCards ? 'Las tarjetas en gris aún no las has conseguido. Cada una dice cómo.' : `Tarjetas conseguidas en este periodo: ${asco.tally.length} de ${ALL_CARDS.length}.`}
             >
+              {life ? (
+                <View style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
+                  <Text style={{ color: DIAMOND, fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
+                  <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
+                  <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{life.rank.line}</Text>
+                  {life.next ? <Text style={{ color: c.textTertiary, fontSize: 12.5, marginTop: 2 }}>{`Siguiente: ${life.next.title}, a ${formatPts(life.next.from)} chapas`}</Text> : null}
+                </View>
+              ) : null}
               {asco.tally.slice(0, showAllCards ? 99 : 4).map((t) => (
                 <AscoCardView key={t.card.id} card={t.card} earned={t.sample} level={level} times={t.times} />
               ))}

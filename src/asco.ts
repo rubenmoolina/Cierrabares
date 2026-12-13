@@ -282,3 +282,34 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
     .filter((e) => !seen.includes(`${night}:${e.card.id}`))
     .sort((a, b) => b.card.pts - a.card.pts);
 }
+
+// ---- Rangos --------------------------------------------------------------------------------------------------
+// Según las chapas de toda tu vida. Solo personajes de ficción o arquetipos: la sátira, sin personas reales.
+
+export interface Rank {
+  from: number;
+  /** «Has alcanzado al ilustre …» */
+  title: string;
+  line: string;
+}
+
+export const RANKS: Rank[] = [
+  { from: 0, title: 'Sr. Primerizo', line: 'De momento solo hueles a colonia y a buenas intenciones.' },
+  { from: 500, title: 'D. Cuñado de Nochebuena', line: 'Opinas de todo, bebes de todo y ya has explicado cómo se arregla el país con el segundo plato.' },
+  { from: 1500, title: 'Dña. Tía del Bautizo, la del micrófono', line: 'Has cantado, has llorado y has abrazado a un camarero que no te conocía.' },
+  { from: 3000, title: 'D. Sancho Panza, escudero de la bota', line: 'Te sigue la bota a todas partes, y tú a ella.' },
+  { from: 5000, title: 'Capitán Haddock', line: '¡Rayos y centellas! Hasta tu loro pide que te sientes.' },
+  { from: 8000, title: 'D. Barney Gumble, titular del taburete', line: 'Ya hay una placa con tu nombre, y huele peor que tú.' },
+  { from: 12000, title: 'Capitán Jack Sparrow', line: '¿Por qué se ha acabado el ron? Porque tú, claro.' },
+  { from: 20000, title: 'D. José Luis Torrente, patriota de barra', line: 'Brazo tonto de la ley, boca llena de cerveza y camisa llena de lo de ayer.' },
+  { from: 35000, title: 'Baco, dios del vino, en excedencia', line: 'El mismísimo dios del vino te ha pedido que lo dejes respirar.' },
+  { from: 60000, title: 'Gran Maestre de la Cuba', line: 'Eres la cuba. Las demás son aprendices.' },
+];
+
+export function rankFor(points: number): { rank: Rank; index: number; next: Rank | null } {
+  let i = 0;
+  RANKS.forEach((r, k) => {
+    if (points >= r.from) i = k;
+  });
+  return { rank: RANKS[i], index: i, next: RANKS[i + 1] ?? null };
+}
