@@ -1,136 +1,227 @@
-import type { CatalogItem } from './types';
+import { parseCatalog } from './parse';
 
-/** Vinos habituales en España. brand = bodega o marca, product = referencia (Crianza, Reserva, nombre del vino...), variety = Tinto | Blanco | Rosado | Espumoso | Cava | Dulce | Generoso, region = denominación de origen. */
-export const WINES: CatalogItem[] = [
-  // Rioja
-  { brand: 'Marqués de Cáceres', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Marqués de Cáceres', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Marqués de Cáceres', product: 'Rosado', variety: 'Rosado', region: 'Rioja' },
-  { brand: 'Marqués de Cáceres', product: 'Blanco', variety: 'Blanco', region: 'Rioja' },
-  { brand: 'Campo Viejo', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Campo Viejo', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Campo Viejo', product: 'Rosado', variety: 'Rosado', region: 'Rioja' },
-  { brand: 'Cune', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Cune', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Viña Real', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Marqués de Riscal', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Marqués de Riscal', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Ramón Bilbao', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Ramón Bilbao', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Faustino V', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Faustino VII', product: 'Tinto', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Muga', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Muga', product: 'Rosado', variety: 'Rosado', region: 'Rioja' },
-  { brand: 'El Coto', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'El Coto', product: 'Blanco', variety: 'Blanco', region: 'Rioja' },
-  { brand: 'El Coto', product: 'Rosado', variety: 'Rosado', region: 'Rioja' },
-  { brand: 'Coto de Imaz', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Barón de Ley', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Lan', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Beronia', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Azpilicueta', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Viña Pomal', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Marqués de Murrieta', product: 'Reserva', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Luis Cañas', product: 'Crianza', variety: 'Tinto', region: 'Rioja' },
-  { brand: 'Federico Paternina', product: 'Banda Azul Crianza', variety: 'Tinto', region: 'Rioja' },
-  // Ribera del Duero y Castilla y León
-  { brand: 'Protos', product: 'Crianza', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Protos', product: 'Roble', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Protos', product: 'Reserva', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Pesquera', product: 'Crianza', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Emilio Moro', product: 'Tinto', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Arzuaga', product: 'Crianza', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Legaris', product: 'Crianza', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Pago de Carraovejas', product: 'Crianza', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Fariña', product: 'Colegiata Crianza', variety: 'Tinto', region: 'Toro' },
-  { brand: 'Pétalos del Bierzo', product: 'Tinto', variety: 'Tinto', region: 'Bierzo' },
-  // Rueda y blancos
-  { brand: 'Marqués de Riscal', product: 'Verdejo', variety: 'Blanco', region: 'Rueda' },
-  { brand: 'José Pariente', product: 'Verdejo', variety: 'Blanco', region: 'Rueda' },
-  { brand: 'Yllera', product: 'Verdejo', variety: 'Blanco', region: 'Rueda' },
-  { brand: 'Protos', product: 'Verdejo', variety: 'Blanco', region: 'Rueda' },
-  { brand: 'Cuatro Rayas', product: 'Verdejo', variety: 'Blanco', region: 'Rueda' },
-  { brand: 'Nosis', product: 'Verdejo', variety: 'Blanco', region: 'Rueda' },
-  { brand: 'Terras Gauda', product: 'O Rosal', variety: 'Blanco', region: 'Rías Baixas' },
-  { brand: 'Martín Códax', product: 'Albariño', variety: 'Blanco', region: 'Rías Baixas' },
-  { brand: 'Paco & Lola', product: 'Albariño', variety: 'Blanco', region: 'Rías Baixas' },
-  { brand: 'Mar de Frades', product: 'Albariño', variety: 'Blanco', region: 'Rías Baixas' },
-  { brand: 'Condes de Albarei', product: 'Albariño', variety: 'Blanco', region: 'Rías Baixas' },
-  { brand: 'O Luar do Sil', product: 'Godello', variety: 'Blanco', region: 'Valdeorras' },
-  // Penedès / Cataluña
-  { brand: 'Torres', product: 'Sangre de Toro', variety: 'Tinto', region: 'Catalunya' },
-  { brand: 'Torres', product: 'Gran Coronas', variety: 'Tinto', region: 'Penedès' },
-  { brand: 'Torres', product: 'Viña Sol', variety: 'Blanco', region: 'Penedès' },
-  { brand: 'Torres', product: 'Viña Esmeralda', variety: 'Blanco', region: 'Catalunya' },
-  { brand: 'Bach', product: 'Extrísimo Semidulce', variety: 'Blanco', region: 'Catalunya' },
-  // Navarra, Somontano, otras
-  { brand: 'Gran Feudo', product: 'Rosado', variety: 'Rosado', region: 'Navarra' },
-  { brand: 'Gran Feudo', product: 'Crianza', variety: 'Tinto', region: 'Navarra' },
-  { brand: 'Señorío de Sarría', product: 'Rosado', variety: 'Rosado', region: 'Navarra' },
-  { brand: 'Enate', product: 'Chardonnay 234', variety: 'Blanco', region: 'Somontano' },
-  { brand: 'Viñas del Vero', product: 'Crianza', variety: 'Tinto', region: 'Somontano' },
-  { brand: 'Juan Gil', product: 'Etiqueta Plata', variety: 'Tinto', region: 'Jumilla' },
-  // Vinos de mesa y brik
-  { brand: 'Don Simón', product: 'Tinto', variety: 'Tinto', region: 'La Mancha' },
-  { brand: 'Don Simón', product: 'Blanco', variety: 'Blanco', region: 'La Mancha' },
-  { brand: 'Don Simón', product: 'Rosado', variety: 'Rosado', region: 'La Mancha' },
-  { brand: 'Solana', product: 'Tinto', variety: 'Tinto', region: 'La Mancha' },
-  { brand: 'Los Molinos', product: 'Tinto', variety: 'Tinto', region: 'Valdepeñas' },
-  { brand: 'Viña Albali', product: 'Reserva', variety: 'Tinto', region: 'Valdepeñas' },
-  { brand: 'Viña Albali', product: 'Crianza', variety: 'Tinto', region: 'Valdepeñas' },
-  { brand: 'Señorío de los Llanos', product: 'Reserva', variety: 'Tinto', region: 'Valdepeñas' },
-  // Cava y espumosos
-  { brand: 'Freixenet', product: 'Cordón Negro Brut', variety: 'Cava', region: 'Cava' },
-  { brand: 'Freixenet', product: 'Cordón Negro Semiseco', variety: 'Cava', region: 'Cava' },
-  { brand: 'Freixenet', product: 'Carta Nevada Brut', variety: 'Cava', region: 'Cava' },
-  { brand: 'Freixenet', product: 'Cordón Rosado', variety: 'Cava', region: 'Cava' },
-  { brand: 'Freixenet', product: 'Mía Moscato', variety: 'Espumoso' },
-  { brand: 'Codorníu', product: 'Clásico Semiseco', variety: 'Cava', region: 'Cava' },
-  { brand: 'Codorníu', product: 'Brut Clásico', variety: 'Cava', region: 'Cava' },
-  { brand: 'Codorníu', product: 'Anna de Codorníu Brut', variety: 'Cava', region: 'Cava' },
-  { brand: 'Segura Viudas', product: 'Brut Reserva', variety: 'Cava', region: 'Cava' },
-  { brand: 'Juvé & Camps', product: 'Reserva de la Familia', variety: 'Cava', region: 'Cava' },
-  { brand: 'Gramona', product: 'Imperial Brut', variety: 'Cava', region: 'Cava' },
-  { brand: 'Mont Marçal', product: 'Brut Reserva', variety: 'Cava', region: 'Cava' },
-  { brand: 'Castellblanch', product: 'Brut Zero', variety: 'Cava', region: 'Cava' },
-  { brand: 'Canals & Munné', product: 'Brut Reserva', variety: 'Cava', region: 'Cava' },
-  { brand: 'Bach', product: 'Extrísimo Semiseco', variety: 'Cava', region: 'Cava' },
-  // Jerez y otros generosos / dulces
-  { brand: 'Tío Pepe', product: 'Fino', variety: 'Generoso', region: 'Jerez-Xérès-Sherry' },
-  { brand: 'La Ina', product: 'Fino', variety: 'Generoso', region: 'Jerez-Xérès-Sherry' },
-  { brand: 'La Guita', product: 'Manzanilla', variety: 'Generoso', region: 'Manzanilla-Sanlúcar de Barrameda' },
-  { brand: 'Croft', product: 'Original', variety: 'Generoso', region: 'Jerez-Xérès-Sherry' },
-  { brand: 'González Byass', product: 'Néctar Pedro Ximénez', variety: 'Dulce', region: 'Jerez-Xérès-Sherry' },
-  { brand: 'Vega Sicilia', product: 'Único', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Vega Sicilia', product: 'Valbuena 5º', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Emilio Moro', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Pago de Carraovejas', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Arzuaga', product: 'Crianza', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Protos', product: 'Reserva', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Pesquera', product: 'Reserva', variety: 'Tinto', region: 'Ribera del Duero' },
-  { brand: 'Habla', product: 'Del Silencio', variety: 'Tinto', region: 'Extremadura' },
-  { brand: 'Mionetto', product: 'Prosecco', variety: 'Espumoso', region: 'Prosecco' },
-  { brand: 'Freixenet', product: 'Prosecco', variety: 'Espumoso', region: 'Prosecco' },
-  { brand: 'Zonin', product: 'Prosecco', variety: 'Espumoso', region: 'Prosecco' },
-  { brand: 'La Marca', product: 'Prosecco', variety: 'Espumoso', region: 'Prosecco' },
-  { brand: 'Mateus', product: 'Rosé', variety: 'Rosado', region: 'Douro' },
-  { brand: 'Casal Garcia', product: 'Vinho Verde', variety: 'Blanco', region: 'Vinho Verde' },
-  { brand: 'Riunite', product: 'Lambrusco', variety: 'Espumoso', region: 'Emilia-Romaña' },
-  { brand: 'Don Simón', product: 'Tinto', variety: 'Tinto' },
-  { brand: 'Don Simón', product: 'Sangría', variety: 'Tinto' },
-  { brand: 'Sandeman', product: 'Oporto', variety: 'Generoso', region: 'Oporto' },
-  { brand: 'Lustau', product: 'Amontillado', variety: 'Generoso', region: 'Jerez-Xérès-Sherry' },
-  { brand: 'La Guita', product: 'Manzanilla', variety: 'Generoso', region: 'Manzanilla-Sanlúcar' },
-  { brand: 'Pedro Ximénez', variety: 'Dulce', region: 'Jerez-Xérès-Sherry' },
-  { brand: 'Juvé & Camps', product: 'Reserva de la Familia', variety: 'Cava', region: 'Cava' },
-  { brand: 'Freixenet', product: 'Carta Nevada', variety: 'Cava', region: 'Cava' },
-  { brand: 'Moët & Chandon', product: 'Impérial', variety: 'Espumoso', region: 'Champagne' },
-  { brand: 'Veuve Clicquot', product: 'Brut', variety: 'Espumoso', region: 'Champagne' },
-  { brand: 'Gato Negro', product: 'Cabernet Sauvignon', variety: 'Tinto' },
-  { brand: 'Santa Rita', product: '120', variety: 'Tinto' },
-];
+/** Vinos y espumosos. Cabecera = «tipo @ denominación de origen». */
+export const WINES = parseCatalog(`
+# Tinto @ Rioja
+Marqués de Cáceres: Crianza, Reserva
+Campo Viejo: Crianza, Reserva
+Cune: Crianza, Reserva
+Viña Real: Crianza
+Marqués de Riscal: Reserva, Crianza
+Ramón Bilbao: Crianza, Reserva
+Faustino V: Reserva
+Faustino VII: Tinto
+Muga: Reserva
+El Coto: Crianza
+Coto de Imaz: Reserva
+Barón de Ley: Reserva
+Lan: Crianza
+Beronia: Crianza
+Azpilicueta: Crianza
+Viña Pomal: Crianza
+Marqués de Murrieta: Reserva
+Luis Cañas: Crianza
+Federico Paternina: Banda Azul Crianza
 
-/** Denominaciones de origen más habituales, de más a menos conocidas. */
+# Rosado @ Rioja
+Marqués de Cáceres: Rosado
+Campo Viejo: Rosado
+Muga: Rosado
+El Coto: Rosado
+
+# Blanco @ Rioja
+Marqués de Cáceres: Blanco
+El Coto: Blanco
+
+# Tinto @ Ribera del Duero
+Protos: Crianza, Roble, Reserva
+Pesquera: Crianza, Reserva
+Emilio Moro: Tinto, *
+Arzuaga: Crianza
+Legaris: Crianza
+Pago de Carraovejas: Crianza, *
+Vega Sicilia: Único, Valbuena 5º
+
+# Tinto @ Toro
+Fariña: Colegiata Crianza
+
+# Tinto @ Bierzo
+Pétalos del Bierzo: Tinto
+
+# Blanco @ Rueda
+Marqués de Riscal: Verdejo
+José Pariente: Verdejo
+Yllera: Verdejo
+Protos: Verdejo
+Cuatro Rayas: Verdejo
+Nosis: Verdejo
+
+# Blanco @ Rías Baixas
+Terras Gauda: O Rosal
+Martín Códax: Albariño
+Paco & Lola: Albariño
+Mar de Frades: Albariño
+Condes de Albarei: Albariño
+
+# Blanco @ Valdeorras
+O Luar do Sil: Godello
+
+# Tinto @ Catalunya
+Torres: Sangre de Toro
+
+# Tinto @ Penedès
+Torres: Gran Coronas
+
+# Blanco @ Penedès
+Torres: Viña Sol
+
+# Blanco @ Catalunya
+Torres: Viña Esmeralda
+Bach: Extrísimo Semidulce
+
+# Rosado @ Navarra
+Gran Feudo: Rosado
+Señorío de Sarría: Rosado
+
+# Tinto @ Navarra
+Gran Feudo: Crianza
+
+# Blanco @ Somontano
+Enate: Chardonnay 234
+
+# Tinto @ Somontano
+Viñas del Vero: Crianza
+
+# Tinto @ Jumilla
+Juan Gil: Etiqueta Plata
+
+# Tinto @ La Mancha
+Don Simón: Tinto
+Solana: Tinto
+
+# Blanco @ La Mancha
+Don Simón: Blanco
+
+# Rosado @ La Mancha
+Don Simón: Rosado
+
+# Tinto @ Valdepeñas
+Los Molinos: Tinto
+Viña Albali: Reserva, Crianza
+Señorío de los Llanos: Reserva
+
+# Cava @ Cava
+Freixenet: Cordón Negro Brut, Cordón Negro Semiseco, Carta Nevada Brut, Cordón Rosado, Carta Nevada, Cordón Negro, Cordón Negro Rosado, Carta Nevada Semiseco, Cordón Negro Brut Nature, Reserva Brut Nature
+Codorníu: Clásico Semiseco, Brut Clásico, Anna de Codorníu Brut, Clásico Seco, Anna de Codorníu Rosado, Anna de Codorníu Chardonnay, Anna de Codorníu Brut Nature, Ice Edition
+Segura Viudas: Brut Reserva
+Juvé & Camps: Reserva de la Familia
+Gramona: Imperial Brut
+Mont Marçal: Brut Reserva
+Castellblanch: Brut Zero
+Canals & Munné: Brut Reserva, Brut
+Bach: Extrísimo Semiseco, Extrísimo Brut
+Rigol: Brut, Brut Nature
+Jaume Serra: Brut, Semiseco
+Vallformosa: Brut Nature
+Castell d'Or: Brut
+Marevia: Brut
+Recaredo: Brut Nature
+Mas Fontallada: Brut Nature
+
+# Espumoso
+Freixenet: Mía Moscato
+
+# Generoso @ Jerez-Xérès-Sherry
+Tío Pepe: Fino
+La Ina: Fino
+Croft: Original
+Lustau: Amontillado
+
+# Generoso @ Manzanilla-Sanlúcar de Barrameda
+La Guita: Manzanilla
+
+# Dulce @ Jerez-Xérès-Sherry
+González Byass: Néctar Pedro Ximénez
+Pedro Ximénez
+
+# Tinto @ Extremadura
+Habla: Del Silencio
+
+# Espumoso @ Prosecco
+Mionetto: Prosecco
+Freixenet: Prosecco
+Zonin: Prosecco
+La Marca: Prosecco
+Martini: Prosecco
+Bottega: Gold
+Chandon: Garden Spritz
+
+# Rosado @ Douro
+Mateus: Rosé
+
+# Blanco @ Vinho Verde
+Casal Garcia: Vinho Verde
+
+# Espumoso @ Emilia-Romaña
+Riunite: Lambrusco
+
+# Tinto
+Don Simón: Tinto, Sangría
+Gato Negro: Cabernet Sauvignon
+Santa Rita: 120
+
+# Generoso @ Oporto
+Sandeman: Oporto
+
+# Generoso @ Manzanilla-Sanlúcar
+La Guita: Manzanilla
+
+# Espumoso @ Champagne
+Moët & Chandon: Impérial, Ice Impérial, Rosé Impérial
+Veuve Clicquot: Brut
+Dom Pérignon
+Laurent-Perrier: La Cuvée
+Taittinger: Brut Réserve
+Mumm: Cordon Rouge
+Nicolas Feuillatte: Réserve Exclusive
+Bollinger: Special Cuvée
+Ruinart: Blanc de Blancs
+Pommery: Brut Royal
+Lanson: Black Label
+Piper-Heidsieck: Cuvée Brut
+Perrier-Jouët: Grand Brut
+Louis Roederer: Cristal
+
+# Espumoso @ Lambrusco
+Riunite: Lambrusco
+Cavicchioli: Lambrusco
+Giacobazzi: Lambrusco
+
+# Espumoso @ Asti
+Martini: Asti
+Cinzano: Asti
+Freixenet: Mía Moscato
+
+# Espumoso @ Alemania
+Henkell: Trocken
+Törley: Espumoso
+`);
+
+export const CIDERS = parseCatalog(`
+# Sidra @ Asturias
+El Gaitero: Sidra Natural, Sidra Achampanada
+Trabanco: Sidra Natural
+Valverán: Sidra Natural
+
+# Sidra @ Galicia
+Maeloc: Sidra Seca
+
+# Sidra @ País Vasco
+Zapiain: Sidra Natural
+Isastegi: Sidra Natural
+`);
+
+/** Denominaciones de origen para sugerir en el formulario. */
 export const WINE_REGIONS: string[] = [
   'Rioja',
   'Ribera del Duero',
@@ -160,13 +251,3 @@ export const WINE_REGIONS: string[] = [
   'Málaga',
 ];
 
-/** Sidras y otras bebidas fermentadas habituales (sidra asturiana/vasca, El Gaitero, Maeloc, vermut va en otro archivo). Mismo formato; variety = 'Sidra'. */
-export const CIDERS: CatalogItem[] = [
-  { brand: 'El Gaitero', product: 'Sidra Natural', variety: 'Sidra', region: 'Asturias' },
-  { brand: 'El Gaitero', product: 'Sidra Achampanada', variety: 'Sidra', region: 'Asturias' },
-  { brand: 'Maeloc', product: 'Sidra Seca', variety: 'Sidra', region: 'Galicia' },
-  { brand: 'Trabanco', product: 'Sidra Natural', variety: 'Sidra', region: 'Asturias' },
-  { brand: 'Valverán', product: 'Sidra Natural', variety: 'Sidra', region: 'Asturias' },
-  { brand: 'Zapiain', product: 'Sidra Natural', variety: 'Sidra', region: 'País Vasco' },
-  { brand: 'Isastegi', product: 'Sidra Natural', variety: 'Sidra', region: 'País Vasco' },
-];

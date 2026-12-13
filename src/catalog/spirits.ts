@@ -1,228 +1,236 @@
-import type { CatalogItem, CocktailItem } from './types';
+import { parseCatalog, parseCocktails } from './parse';
 
-// Marcas y referencias habituales en bares y supermercados de España, recopiladas del
-// conocimiento general del mercado. NO se incluye graduación en destilados y licores:
-// la app usa una graduación típica por categoría (ver src/nutrition.ts) y el usuario
-// puede escribir la real o escanear el código de barras.
+// Marcas y referencias habituales en bares y supermercados de España, a partir del conocimiento general del
+// mercado (no contrastadas con fichas oficiales). No llevan graduación: la app usa una típica por categoría.
+// Formato: ver parse.ts. Cabecera = categoría (Ron, Ginebra, Crema…).
 
-type Row = [brand: string, ...products: string[]];
-const group = (variety: string, rows: Row[]): CatalogItem[] =>
-  rows.flatMap(([brand, ...products]) =>
-    products.length ? products.map((product) => ({ brand, product, variety })) : [{ brand, variety }],
-  );
+/** Destilados, licores, vermuts y cremas (sirven para chupitos, cubatas y licores). */
+export const SPIRITS = parseCatalog(`
+# Ron
+Barceló: Añejo, Blanco, Gran Añejo
+Brugal: Añejo, Extra Viejo
+Havana Club: Añejo 3 años, Añejo Especial, Añejo 7 años
+Bacardí: Carta Blanca, Carta Oro, Carta Negra
+Negrita
+Cacique
+Santa Teresa
+Arehucas
+Zacapa: 23
+Diplomático: Reserva Exclusiva
+Captain Morgan: Original Spiced
+Matusalem
+Flor de Caña
+Pampero
+Bundaberg
+Ron Miel: Ron con miel
 
-/** Destilados y licores. variety = categoría. */
-export const SPIRITS: CatalogItem[] = [
-  ...group('Ron', [
-    ['Barceló', 'Añejo', 'Blanco', 'Gran Añejo'],
-    ['Brugal', 'Añejo', 'Extra Viejo'],
-    ['Havana Club', 'Añejo 3 años', 'Añejo Especial', 'Añejo 7 años'],
-    ['Bacardí', 'Carta Blanca', 'Carta Oro', 'Carta Negra'],
-    ['Negrita'],
-    ['Cacique'],
-    ['Santa Teresa'],
-    ['Arehucas'],
-    ['Zacapa', '23'],
-    ['Diplomático', 'Reserva Exclusiva'],
-    ['Captain Morgan', 'Original Spiced'],
-      ['Matusalem'],
-    ['Flor de Caña'],
-    ['Pampero'],
-    ['Bundaberg'],
-    ['Ron Miel', 'Ron con miel'],
-]),
-  ...group('Ginebra', [
-    ['Larios', '12'],
-    ['Gordon\'s', 'London Dry', 'Pink'],
-    ['Beefeater', 'London Dry', 'Pink'],
-    ['Tanqueray', 'London Dry', 'Ten'],
-    ['Bombay', 'Sapphire'],
-    ['Seagram\'s'],
-    ['Puerto de Indias', 'Clásica', 'Strawberry'],
-    ['Gin Mare'],
-    ['Hendrick\'s'],
-    ['Nordés'],
-    ['Malfy'],
-    ['Monkey 47'],
-    ['Brockmans'],
-      ['Xoriguer'],
-    ['Roku'],
-    ['Whitley Neill'],
-    ['Larios', 'Rosé'],
-    ['Bulldog'],
-    ['Sipsmith'],
-    ['Gin Eva'],
-]),
-  ...group('Whisky', [
-    ['Johnnie Walker', 'Red Label', 'Black Label', 'Double Black'],
-    ['J&B', 'Rare'],
-    ['Ballantine\'s', 'Finest', '12 años'],
-    ['Chivas Regal', '12 años'],
-    ['Dewar\'s', 'White Label', '12 años'],
-    ['Cutty Sark'],
-    ['Jack Daniel\'s', 'Old No. 7', 'Honey', 'Fire'],
-    ['Jim Beam', 'White'],
-    ['Glenfiddich', '12 años'],
-    ['The Macallan', '12 años'],
-    ['Jameson'],
-    ['William Lawson\'s'],
-    ['Grant\'s'],
-    ['Bell\'s'],
-    ['Four Roses'],
-      ['Famous Grouse'],
-    ['Teacher\'s'],
-    ['Lagavulin', '16 años'],
-    ['Maker\'s Mark'],
-    ['Wild Turkey'],
-    ['Johnnie Walker', 'Blue Label', 'Green Label'],
-    ['Black & White'],
-    ['Jim Beam', 'Black'],
-]),
-  ...group('Vodka', [
-    ['Absolut'],
-    ['Smirnoff'],
-    ['Eristoff'],
-    ['Grey Goose'],
-    ['Cîroc'],
-    ['Beluga'],
-    ['Stolichnaya'],
-    ['Russian Standard'],
-      ['Skyy'],
-    ['Belvedere'],
-    ['Ketel One'],
-    ['Absolut', 'Citron', 'Vanilia', 'Raspberri'],
-    ['Smirnoff', 'Red', 'Ice'],
-    ['Vodka', 'Limón', 'Fresa'],
-]),
-  ...group('Tequila', [
-    ['José Cuervo', 'Especial'],
-    ['Sierra'],
-    ['Olmeca'],
-    ['Patrón', 'Silver'],
-    ['Don Julio'],
-    ['1800'],
-    ['El Jimador'],
-    ['Cazadores'],
-    ['Herradura'],
-      ['Sauza'],
-    ['José Cuervo', 'Silver', 'Reposado'],
-    ['Mezcal'],
-    ['Tequila Rose'],
-    ['Tequila', 'Blanco', 'Reposado', 'Añejo'],
-]),
-  ...group('Brandy', [
-    ['Soberano'],
-    ['Carlos I'],
-    ['Torres', '10'],
-    ['Cardenal Mendoza'],
-    ['Fundador'],
-    ['Veterano'],
-    ['Lepanto'],
-    ['Magno'],
-    ['Hennessy', 'VS'],
-    ['Rémy Martin', 'VSOP'],
-    ['Courvoisier'],
-  ]),
-  ...group('Anís', [['Anís del Mono'], ['Chinchón'], ['Machaquito'], ['Cazalla']]),
-  ...group('Pacharán', [['Zoco'], ['Baines'], ['Etxeko'], ['Usua']]),
-  ...group('Orujo', [['Ruavieja'], ['Orujo de hierbas'], ['Orujo de café'], ['Aguardiente de orujo']]),
-  ...group('Vermut', [
-    ['Martini', 'Rosso', 'Bianco', 'Extra Dry'],
-    ['Cinzano', 'Rosso', 'Bianco'],
-    ['Yzaguirre', 'Rojo', 'Reserva'],
-    ['Miró'],
-    ['Lustau'],
-    ['Casa Mariol'],
-    ['Padró'],
-  ]),
-  ...group('Licor', [
-    ['Licor 43'],
-    ['Jägermeister'],
-    ['Disaronno'],
-    ['Cointreau'],
-    ['Aperol'],
-    ['Campari'],
-    ['Frangelico'],
-    ['Kahlúa'],
-    ['Malibú'],
-    ['Southern Comfort'],
-    ['Limoncello'],
-    ['Pimm\'s'],
-    ['Fernet-Branca'],
-    ['Tía María'],
-    ['Sambuca Molinari'],
-    ['Cynar'],
-    ['Chartreuse'],
-    ['Drambuie'],
-    ['Hierbas ibicencas'],
-    ['Fireball'],
-      ['Amaretto'],
-    ['Licor de café'],
-    ['Licor de manzana'],
-    ['Grand Marnier'],
-    ['Midori'],
-    ['Blue Curaçao'],
-    ['Sheridan\'s'],
-    ['Mozart'],
-    ['Pernod'],
-    ['Ricard'],
-    ['Ouzo'],
-    ['Xenta', 'Absenta'],
-    ['Absenta'],
-    ['Sambuca Ramazzotti'],
-    ['Tequifresi'],
-    ['Licor de melón'],
-    ['Licor de fresa'],
-    ['Orujo blanco'],
-]),
-  ...group('Crema', [['Baileys', 'Original'], ['Amarula'], ['Crema de orujo']]),
-];
+# Ginebra
+Larios: 12, Rosé
+Gordon's: London Dry, Pink
+Beefeater: London Dry, Pink
+Tanqueray: London Dry, Ten
+Bombay: Sapphire
+Seagram's
+Puerto de Indias: Clásica, Strawberry
+Gin Mare
+Hendrick's
+Nordés
+Malfy
+Monkey 47
+Brockmans
+Xoriguer
+Roku
+Whitley Neill
+Bulldog
+Sipsmith
+Gin Eva
 
-/** Chupitos habituales. brand = licor, variety = categoría. */
-export const SHOTS: CatalogItem[] = [
-  { brand: 'Jägermeister', variety: 'Licor' },
-  { brand: 'José Cuervo', product: 'Especial', variety: 'Tequila' },
-  { brand: 'Sierra', variety: 'Tequila' },
-  { brand: 'Licor 43', variety: 'Licor' },
-  { brand: 'Sambuca Molinari', variety: 'Licor' },
-  { brand: 'Baileys', variety: 'Crema' },
-  { brand: 'Ruavieja', variety: 'Orujo' },
-  { brand: 'Orujo de hierbas', variety: 'Orujo' },
-  { brand: 'Orujo de café', variety: 'Orujo' },
-  { brand: 'Zoco', variety: 'Pacharán' },
-  { brand: 'Fireball', variety: 'Licor' },
-  { brand: 'Cazalla', variety: 'Anís' },
-  { brand: 'Absolut', variety: 'Vodka' },
-  { brand: 'Tía María', variety: 'Licor' },
-  { brand: 'Aperol', variety: 'Licor' },
-  { brand: 'Chupito de hierbas', variety: 'Licor' },
-  { brand: 'Tequifresi', variety: 'Licor' },
-  { brand: 'Tequila Rose', variety: 'Crema' },
-  { brand: 'Tequila rosa', variety: 'Crema' },
-  { brand: 'Mezcal', variety: 'Tequila' },
-  { brand: 'Amaretto', variety: 'Licor' },
-  { brand: 'Absenta', variety: 'Licor' },
-  { brand: 'Xenta', variety: 'Licor' },
-  { brand: 'Sambuca Ramazzotti', variety: 'Licor' },
-  { brand: 'Vodka', product: 'Limón', variety: 'Vodka' },
-  { brand: 'Vodka', product: 'Fresa', variety: 'Vodka' },
-  { brand: 'Orujo blanco', variety: 'Orujo' },
-  { brand: 'Licor de café', variety: 'Licor' },
-  { brand: 'Licor de manzana', variety: 'Licor' },
-  { brand: 'Licor de melón', variety: 'Licor' },
-  { brand: 'Hierbas ibicencas', variety: 'Licor' },
-  { brand: 'Pacharán Baines', variety: 'Pacharán' },
-  { brand: 'B-52', variety: 'Licor' },
-  { brand: 'Kamikaze', variety: 'Vodka' },
-  { brand: 'Jägerbomb', variety: 'Licor' },
-  { brand: 'Chupito de Jäger', variety: 'Licor' },
-  { brand: 'Fernet-Branca', variety: 'Licor' },
-  { brand: 'Ouzo', variety: 'Anís' },
-  { brand: 'Grand Marnier', variety: 'Licor' },
-  { brand: 'Disaronno', variety: 'Licor' },
-];
+# Whisky
+Johnnie Walker: Red Label, Black Label, Double Black, Blue Label, Green Label
+J&B: Rare
+Ballantine's: Finest, 12 años
+Chivas Regal: 12 años
+Dewar's: White Label, 12 años
+Cutty Sark
+Jack Daniel's: Old No. 7, Honey, Fire
+Jim Beam: White, Black
+Glenfiddich: 12 años
+The Macallan: 12 años
+Jameson
+William Lawson's
+Grant's
+Bell's
+Four Roses
+Famous Grouse
+Teacher's
+Lagavulin: 16 años
+Maker's Mark
+Wild Turkey
+Black & White
 
-/** Bebidas para mezclar en un cubata, ordenadas por uso. */
+# Vodka
+Absolut: *, Citron, Vanilia, Raspberri
+Smirnoff: *, Red, Ice
+Eristoff
+Grey Goose
+Cîroc
+Beluga
+Stolichnaya
+Russian Standard
+Skyy
+Belvedere
+Ketel One
+Vodka: Limón, Fresa
+
+# Tequila
+José Cuervo: Especial, Silver, Reposado
+Sierra
+Olmeca
+Patrón: Silver
+Don Julio
+1800
+El Jimador
+Cazadores
+Herradura
+Sauza
+Mezcal
+Tequila: Blanco, Reposado, Añejo
+
+# Brandy
+Soberano
+Carlos I
+Torres: 10
+Cardenal Mendoza
+Fundador
+Veterano
+Lepanto
+Magno
+Hennessy: VS
+Rémy Martin: VSOP
+Courvoisier
+
+# Anís
+Anís del Mono
+Chinchón
+Machaquito
+Cazalla
+
+# Pacharán
+Zoco
+Baines
+Etxeko
+Usua
+Basarana
+Pacharán casero
+Pacharán de Navarra
+
+# Orujo
+Ruavieja
+Orujo de hierbas
+Orujo de café
+Aguardiente de orujo
+
+# Vermut
+Martini: Rosso, Bianco, Extra Dry, Riserva Rubino
+Cinzano: Rosso, Bianco
+Yzaguirre: Rojo, Reserva, 1884 Selección, Blanco, Rosado
+Miró: *, Rojo, Blanco, Reserva Etiqueta Negra
+Lustau: *, Rojo, Blanco
+Casa Mariol: *, Negro, Blanco
+Padró
+Lacuesta: Rojo, Reserva
+Perucchi
+Zecchini: Rosso, Bianco
+Cabecita Loca
+Tanda
+La Copa (González Byass)
+Italicus
+
+# Licor
+Licor 43
+Jägermeister
+Disaronno
+Cointreau
+Aperol
+Campari
+Frangelico
+Kahlúa
+Malibú
+Southern Comfort
+Limoncello
+Pimm's
+Fernet-Branca
+Tía María
+Sambuca Molinari
+Cynar
+Chartreuse
+Drambuie
+Hierbas ibicencas
+Fireball
+Amaretto
+Licor de café
+Licor de manzana
+Grand Marnier
+Midori
+Blue Curaçao
+Sheridan's
+Mozart
+Pernod
+Ricard
+Ouzo
+Xenta: Absenta
+Absenta
+Sambuca Ramazzotti
+Tequifresi
+Licor de melón
+Licor de fresa
+Orujo blanco
+Select
+
+# Crema
+Baileys: Original
+Amarula
+Crema de orujo
+Kick The Rules: Fresa, Mango, Chocolate, Plátano
+Panizo: Fresa, Mango, Melón, Chocolate Dubái, Limoncello, Meloncello
+Tequila Rose: *, Fresa
+Tequifresi
+Crema de tequila: Fresa, Mango, Chocolate, Plátano, Turrón, Melón, Melocotón, Coco, Café, Dulce de leche, Chocolate Dubái
+Licor 43: Chocolate, Baristo, Orochata
+Sourz: Mango, Manzana, Cereza
+José Cuervo: Especial Fresa Picosa, Margarita
+`);
+
+/** Chupitos que no son una marca de la lista anterior. */
+export const SHOTS = parseCatalog(`
+# Crema
+Baileys
+Tequila rosa
+
+# Licor
+Chupito de hierbas
+Xenta
+B-52
+Jägerbomb
+Chupito de Jäger
+Chupito de fresa
+Chupito de chocolate
+Chupito de plátano
+Chupito de mango
+
+# Orujo
+Orujo blanco
+
+# Vodka
+Kamikaze
+
+# Anís
+Ouzo
+`);
+
+/** Marcas que se sugieren primero en Chupito, por este orden. */
+export const SHOT_FIRST = ['Jägermeister', 'Tequifresi', 'José Cuervo', 'Sierra', 'Licor 43', 'Sambuca Molinari', 'Baileys', 'Ruavieja'];
+
 export const MIXERS: string[] = [
   'Coca-Cola',
   'Coca-Cola Zero',
@@ -245,8 +253,6 @@ export const MIXERS: string[] = [
   'Limón',
   'Sin mezcla (solo)',
 ];
-
-/** Licor base de un cubata, por popularidad. */
 export const CUBATA_BASES: string[] = [
   'Ron',
   'Ginebra',
@@ -259,48 +265,55 @@ export const CUBATA_BASES: string[] = [
   'Vermut',
 ];
 
-// Graduaciones y mililitros aproximados de la bebida ya preparada, calculados a partir de
-// recetas estándar (IBA) con la dilución habitual. Son orientativos: la app los marca como
-// estimados y el usuario puede corregirlos.
-export const COCKTAILS: CocktailItem[] = [
-  { name: 'Mojito', abv: 10, ml: 200 },
-  { name: 'Caipiriña', abv: 15, ml: 180 },
-  { name: 'Margarita', abv: 20, ml: 120 },
-  { name: 'Daiquiri', abv: 18, ml: 110 },
-  { name: 'Piña colada', abv: 8, ml: 250 },
-  { name: 'Cosmopolitan', abv: 17, ml: 130 },
-  { name: 'Negroni', abv: 22, ml: 110 },
-  { name: 'Aperol Spritz', abv: 8, ml: 200 },
-  { name: 'Moscow Mule', abv: 7, ml: 250 },
-  { name: 'Tequila Sunrise', abv: 9, ml: 200 },
-  { name: 'Long Island', abv: 12, ml: 300 },
-  { name: 'Sex on the Beach', abv: 8, ml: 250 },
-  { name: 'Pisco Sour', abv: 17, ml: 110 },
-  { name: 'Whisky Sour', abv: 15, ml: 120 },
-  { name: 'Old Fashioned', abv: 25, ml: 80 },
-  { name: 'Manhattan', abv: 28, ml: 90 },
-  { name: 'Espresso Martini', abv: 20, ml: 110 },
-  { name: 'Mimosa', abv: 6, ml: 150 },
-  { name: 'Bellini', abv: 7, ml: 150 },
-  { name: 'Carajillo', abv: 12, ml: 100 },
-  { name: 'Sangría', abv: 8, ml: 200 },
-  { name: 'Tinto de verano', abv: 6, ml: 250 },
-  { name: 'Calimocho', abv: 6, ml: 250 },
-  { name: 'Rebujito', abv: 6, ml: 250 },
-  { name: 'Agua de Valencia', abv: 10, ml: 250 },
-  { name: 'Bloody Mary', abv: 8, ml: 250 },
-  { name: 'Michelada', abv: 3, ml: 350 },
-  { name: 'Mai Tai', abv: 15, ml: 160 },
-  { name: 'Paloma', abv: 8, ml: 250 },
-  { name: 'Tom Collins', abv: 8, ml: 250 },
-  { name: 'Americano', abv: 9, ml: 150 },
-  { name: 'Hugo Spritz', abv: 7, ml: 200 },
-  { name: 'Dark \'n\' Stormy', abv: 8, ml: 250 },
-  { name: 'Rusty Nail', abv: 30, ml: 70 },
-  { name: 'Zurracapote', abv: 9, ml: 250 },
-  { name: 'Clara con limón', abv: 2.5, ml: 330 },
-  { name: 'Vermut con sifón', abv: 9, ml: 150 },
-  { name: 'Gin Fizz', abv: 10, ml: 160 },
-  { name: 'Kir Royale', abv: 10, ml: 120 },
-  { name: 'Sidra con hielo', abv: 4, ml: 250 },
-];
+
+// Graduaciones y mililitros aproximados de la bebida ya preparada, calculados a partir de recetas estándar (IBA)
+// con la dilución habitual. Son orientativos: la app los marca como estimados y se pueden corregir.
+// Formato: «Nombre|% vol.|ml».
+export const COCKTAILS = parseCocktails(`
+Mojito|10|200
+Caipiriña|15|180
+Margarita|20|120
+Daiquiri|18|110
+Piña colada|8|250
+Cosmopolitan|17|130
+Negroni|22|110
+Aperol Spritz|8|200
+Moscow Mule|7|250
+Tequila Sunrise|9|200
+Long Island|12|300
+Sex on the Beach|8|250
+Pisco Sour|17|110
+Whisky Sour|15|120
+Old Fashioned|25|80
+Manhattan|28|90
+Espresso Martini|20|110
+Mimosa|6|150
+Bellini|7|150
+Carajillo|12|100
+Sangría|8|200
+Tinto de verano|6|250
+Calimocho|6|250
+Rebujito|6|250
+Agua de Valencia|10|250
+Bloody Mary|8|250
+Michelada|3|350
+Mai Tai|15|160
+Paloma|8|250
+Tom Collins|8|250
+Americano|9|150
+Hugo Spritz|7|200
+Dark 'n' Stormy|8|250
+Rusty Nail|30|70
+Zurracapote|9|250
+Clara con limón|2.5|330
+Vermut con sifón|9|150
+Gin Fizz|10|160
+Kir Royale|10|120
+Sidra con hielo|4|250
+Negroni sbagliato|14|120
+Boulevardier|25|90
+Campari Spritz|8|200
+Limoncello Spritz|8|200
+Aperol Spritz de fresa|7|200
+Mimosa de cava|8|150
+`);

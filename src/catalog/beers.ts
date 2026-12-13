@@ -1,120 +1,117 @@
-import type { CatalogItem } from './types';
+import { parseCatalog } from './parse';
 
-/** Cervezas habituales en España. brand = marca, product = referencia, variety = estilo (Lager, Pilsner, IPA, Trigo, Stout, Tostada, Radler, Clara, Sin alcohol...). */
-export const BEERS: CatalogItem[] = [
-  { brand: 'Mahou', product: 'Cinco Estrellas', variety: 'Lager' },
-  { brand: 'Mahou', product: 'Clásica', variety: 'Lager' },
-  { brand: 'Estrella Galicia', product: 'Especial', variety: 'Lager' },
-  { brand: 'Cruzcampo', product: 'Especial', variety: 'Lager' },
-  { brand: 'San Miguel', product: 'Especial', variety: 'Lager', abv: 5.4 },
-  { brand: 'Estrella Damm', variety: 'Lager' },
-  { brand: 'Ámbar', product: 'Especial', variety: 'Lager' },
-  { brand: 'Ámbar', product: '1900', variety: 'Lager' },
-  { brand: 'Ámbar', product: '1900 sin filtrar', variety: 'Lager' },
-  { brand: 'Ámbar', product: 'Gran Reserva', variety: 'Lager' },
-  { brand: 'Ámbar', product: 'Export', variety: 'Lager' },
-  { brand: 'Ámbar', product: 'Triple 0', variety: 'Sin alcohol' },
-  { brand: 'Ámbar', product: 'Sin alcohol', variety: 'Sin alcohol' },
-  { brand: 'Amstel', product: 'Lager', variety: 'Lager' },
-  { brand: 'Heineken', variety: 'Lager' },
-  { brand: 'Mahou', product: 'Sin', variety: 'Sin alcohol' },
-  { brand: 'Mahou', product: '0,0', variety: 'Sin alcohol' },
-  { brand: 'Estrella Galicia', product: '0,0', variety: 'Sin alcohol' },
-  { brand: 'San Miguel', product: '0,0', variety: 'Sin alcohol' },
-  { brand: 'Cruzcampo', product: 'Shandy', variety: 'Clara' },
-  { brand: 'San Miguel', product: 'Radler 0,0', variety: 'Radler' },
-  { brand: 'Mahou', product: '0,0 Tostada', variety: 'Sin alcohol' },
-  { brand: 'Estrella Galicia', product: '1906 Reserva Especial', variety: 'Lager', abv: 6.5 },
-  { brand: 'Cruzcampo', product: 'Gran Reserva', variety: 'Lager' },
-  { brand: 'Voll-Damm', variety: 'Märzen' },
-  { brand: 'Alhambra', product: 'Reserva 1925', variety: 'Lager' },
-  { brand: 'Alhambra', product: 'Especial', variety: 'Lager' },
-  { brand: 'Damm', product: 'Lemon', variety: 'Radler' },
-  { brand: 'Free Damm', variety: 'Sin alcohol' },
-  { brand: 'Free Damm', product: 'Limón', variety: 'Sin alcohol' },
-  { brand: 'Free Damm', product: 'Tostada', variety: 'Sin alcohol' },
-  { brand: 'Moritz', variety: 'Lager' },
-  { brand: 'Águila', product: 'Dorada', variety: 'Lager' },
-  { brand: 'Victoria', product: 'Málaga', variety: 'Lager' },
-  { brand: 'Keler', product: 'Lager', variety: 'Lager' },
-  { brand: 'Corona', product: 'Extra', variety: 'Lager' },
-  { brand: 'Budweiser', variety: 'Lager' },
-  { brand: 'Stella Artois', variety: 'Pilsner' },
-  { brand: 'Carlsberg', variety: 'Pilsner' },
-  { brand: 'Desperados', variety: 'Lager' },
-  { brand: 'Guinness', product: 'Draught', variety: 'Stout' },
-  { brand: 'Paulaner', product: 'Weissbier', variety: 'Trigo' },
-  { brand: 'Franziskaner', product: 'Weissbier', variety: 'Trigo' },
-  { brand: 'Erdinger', product: 'Weissbier', variety: 'Trigo' },
-  { brand: 'Leffe', product: 'Rubia', variety: 'Belga' },
-  { brand: 'Hoegaarden', variety: 'Trigo' },
-  { brand: 'Amstel', product: 'Radler', variety: 'Radler' },
-  { brand: 'Amstel', product: '0,0', variety: 'Sin alcohol' },
-  { brand: 'Amstel', product: 'Oro', variety: 'Lager' },
-  { brand: 'Heineken', product: '0,0', variety: 'Sin alcohol' },
-  { brand: 'Heineken', product: 'Silver', variety: 'Lager' },
-  { brand: 'Mahou', product: 'Maestra', variety: 'Lager' },
-  { brand: 'Mahou', product: 'Barrica', variety: 'Lager' },
-  { brand: 'Damm', product: 'Inedit', variety: 'Trigo' },
-  { brand: 'Damm', product: 'Daura', variety: 'Sin gluten' },
-  { brand: 'Damm', product: 'Bock', variety: 'Tostada' },
-  { brand: 'Damm', product: 'Complot', variety: 'IPA' },
-  { brand: 'Estrella Galicia', product: 'Sin Gluten', variety: 'Sin gluten' },
-  { brand: 'Moritz', product: '7', variety: 'Lager' },
-  { brand: 'Moritz', product: 'Epidor', variety: 'Lager' },
-  { brand: 'Turia', variety: 'Märzen' },
-  { brand: 'Xibeca', variety: 'Lager' },
-  { brand: 'BrewDog', product: 'Punk IPA', variety: 'IPA' },
-  { brand: 'La Virgen', product: 'Madrid Lager', variety: 'Lager' },
-  { brand: "Dougall's", product: 'IPA 942', variety: 'IPA' },
-  { brand: 'Estrella de Levante', variety: 'Lager' },
-  { brand: 'Estrella de Levante', product: 'Sin Filtrar', variety: 'Lager' },
-  { brand: 'Voll-Damm', product: 'Doble Malta', variety: 'Märzen' },
-  { brand: 'Madrí', product: 'Excepción', variety: 'Lager' },
-  { brand: 'San Miguel', product: 'Selecta', variety: 'Lager' },
-  { brand: 'San Miguel', product: '1516', variety: 'Lager' },
-  { brand: 'San Miguel', product: 'Sin Gluten', variety: 'Sin gluten' },
-  { brand: 'San Miguel', product: 'Radler', variety: 'Radler' },
-  { brand: 'Mahou', product: 'Negra', variety: 'Tostada' },
-  { brand: 'Mahou', product: 'Radler', variety: 'Radler' },
-  { brand: 'Alhambra', product: 'Negra', variety: 'Tostada' },
-  { brand: 'Alhambra', product: 'Reserva Roja', variety: 'Tostada' },
-  { brand: 'Alhambra', product: 'Radler', variety: 'Radler' },
-  { brand: 'Cruzcampo', product: 'Gran Selección', variety: 'Lager' },
-  { brand: 'Cruzcampo', product: 'Sin Gluten', variety: 'Sin gluten' },
-  { brand: 'Peroni', product: 'Nastro Azzurro', variety: 'Lager' },
-  { brand: 'Birra Moretti', variety: 'Lager' },
-  { brand: 'Grolsch', variety: 'Pilsner' },
-  { brand: "Beck's", variety: 'Pilsner' },
-  { brand: 'Warsteiner', variety: 'Pilsner' },
-  { brand: 'Löwenbräu', variety: 'Lager' },
-  { brand: 'Spaten', variety: 'Lager' },
-  { brand: 'Bitburger', variety: 'Pilsner' },
-  { brand: 'Kronenbourg', product: '1664', variety: 'Lager' },
-  { brand: '1664', product: 'Blanc', variety: 'Trigo' },
-  { brand: 'Duvel', variety: 'Belga' },
-  { brand: 'Chimay', product: 'Azul', variety: 'Belga' },
-  { brand: 'Delirium', product: 'Tremens', variety: 'Belga' },
-  { brand: 'Modelo', product: 'Especial', variety: 'Lager' },
-  { brand: 'Sol', variety: 'Lager' },
-  { brand: 'Tecate', variety: 'Lager' },
-  { brand: 'Pacifico', variety: 'Lager' },
-  { brand: 'Corona', product: 'Cero', variety: 'Sin alcohol' },
-  { brand: 'Asahi', product: 'Super Dry', variety: 'Lager' },
-  { brand: 'Sapporo', variety: 'Lager' },
-  { brand: 'Kirin', product: 'Ichiban', variety: 'Lager' },
-  { brand: 'Tiger', variety: 'Lager' },
-  { brand: 'Cobra', variety: 'Lager' },
-  { brand: 'Brooklyn', product: 'Lager', variety: 'Lager' },
-  { brand: 'Lagunitas', product: 'IPA', variety: 'IPA' },
-  { brand: 'Mythos', variety: 'Lager' },
-  { brand: 'Kilkenny', variety: 'Roja' },
-  { brand: "Murphy's", product: 'Irish Stout', variety: 'Stout' },
-  { brand: 'Estrella Galicia', product: 'Sin Filtrar', variety: 'Lager' },
-  { brand: 'Estrella Damm', product: 'Inedit', variety: 'Trigo' },
-  { brand: 'Estrella Damm', product: 'Sin Gluten', variety: 'Sin gluten' },
-  { brand: 'Ámbar', product: 'Radler', variety: 'Radler' },
-  { brand: 'Cervezas La Sagra', product: 'Rubia', variety: 'Lager' },
-  { brand: 'Mica', variety: 'Lager' },
-  { brand: 'Alhambra', product: 'Tradicional', variety: 'Lager' },
-];
+/** Cervezas habituales en España. Cabecera = estilo; «Marca: referencias». */
+export const BEERS = parseCatalog(`
+# Lager
+Mahou: Cinco Estrellas, Clásica, Maestra, Barrica
+Estrella Galicia: Especial, 1906 Reserva Especial=6.5, Sin Filtrar
+Cruzcampo: Especial, Gran Reserva, Gran Selección
+San Miguel: Especial=5.4, Selecta, 1516
+Estrella Damm
+Ámbar: Especial, 1900, 1900 sin filtrar, Gran Reserva, Export
+Amstel: Lager, Oro
+Heineken: *, Silver
+Alhambra: Reserva 1925, Especial, Tradicional
+Moritz: *, 7, Epidor
+Águila: Dorada
+Victoria: Málaga
+Keler: Lager
+Corona: Extra
+Budweiser
+Desperados
+Xibeca
+La Virgen: Madrid Lager
+Estrella de Levante: *, Sin Filtrar
+Madrí: Excepción
+Peroni: Nastro Azzurro
+Birra Moretti
+Löwenbräu
+Spaten
+Kronenbourg: 1664
+Modelo: Especial
+Sol
+Tecate
+Pacifico
+Asahi: Super Dry
+Sapporo
+Kirin: Ichiban
+Tiger
+Cobra
+Brooklyn: Lager
+Mythos
+Cervezas La Sagra: Rubia
+Mica
+
+# Sin alcohol
+Ámbar: Triple 0, Sin alcohol
+Mahou: Sin, 0,0, 0,0 Tostada
+Estrella Galicia: 0,0
+San Miguel: 0,0
+Free Damm: *, Limón, Tostada
+Amstel: 0,0
+Heineken: 0,0
+Corona: Cero
+
+# Clara
+Cruzcampo: Shandy
+
+# Radler
+San Miguel: Radler 0,0, Radler
+Damm: Lemon
+Amstel: Radler
+Mahou: Radler
+Alhambra: Radler
+Ámbar: Radler
+
+# Märzen
+Voll-Damm: *, Doble Malta
+Turia
+
+# Pilsner
+Stella Artois
+Carlsberg
+Grolsch
+Beck's
+Warsteiner
+Bitburger
+
+# Stout
+Guinness: Draught
+Murphy's: Irish Stout
+
+# Trigo
+Paulaner: Weissbier
+Franziskaner: Weissbier
+Erdinger: Weissbier
+Hoegaarden
+Damm: Inedit
+1664: Blanc
+Estrella Damm: Inedit
+
+# Belga
+Leffe: Rubia
+Duvel
+Chimay: Azul
+Delirium: Tremens
+
+# Sin gluten
+Damm: Daura
+Estrella Galicia: Sin Gluten
+San Miguel: Sin Gluten
+Cruzcampo: Sin Gluten
+Estrella Damm: Sin Gluten
+
+# Tostada
+Damm: Bock
+Mahou: Negra
+Alhambra: Negra, Reserva Roja
+
+# IPA
+Damm: Complot
+BrewDog: Punk IPA
+Dougall's: IPA 942
+Lagunitas: IPA
+
+# Roja
+Kilkenny
+`);

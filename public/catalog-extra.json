@@ -1,9 +1,6 @@
 {
   "_ayuda": "Catálogo extra que la app descarga al abrirse. Añade entradas a «items»; no hace falta compilar la app. Ver docs/CATALOGO.md.",
   "items": [
-    { "type": "chupito", "brand": "Tequifresi", "variety": "Licor" },
-    { "type": "licor", "brand": "Tequifresi", "variety": "Licor" },
-    { "type": "cerveza", "brand": "Madrí", "product": "Excepción", "variety": "Lager" },
     { "type": "coctel", "name": "Mojito de fresa", "abv": 10, "ml": 200 }
   ]
 }

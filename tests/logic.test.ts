@@ -302,6 +302,7 @@ test('Carajillo: se cuenta como categoría propia en el Resumen aunque se añada
 // ---- Catálogo: búsqueda tolerante, catálogo personal, remoto y búsqueda en internet ----
 import { setExtraCatalog } from '../src/catalog';
 import { parseOnline } from '../src/catalog/online';
+import { parseCatalog, parseCocktails } from '../src/catalog/parse';
 import { validateExtra } from '../src/catalog/extra';
 import type { DrinkType } from '../src/types';
 
@@ -311,7 +312,7 @@ test('Búsqueda: ignora apóstrofos y guiones, perdona erratas y entiende alias'
   assert.match(top('cubata', 'ballantines'), /Ballantine's/);
   assert.match(top('cerveza', 'voll damm'), /Voll-Damm/);
   assert.match(top('chupito', 'jaggermeister'), /Jägermeister/);
-  assert.match(top('licor', 'patxaran'), /Zoco|Baines|Etxeko|Usua/);
+  assert.match(top('licor', 'patxaran'), /Pacharán|Zoco|Baines|Etxeko|Usua/);
   assert.match(top('coctel', 'kalimotxo'), /Calimocho/);
   assert.match(top('cerveza', 'ambar 1900'), /1900/);
 });
@@ -369,4 +370,24 @@ test('Búsqueda en internet: filtra por categoría, quita la marca repetida y no
   assert.equal(b[0].fill.ml, 330);
   assert.deepEqual(parseOnline(json, 'coctel'), []);
   assert.deepEqual(parseOnline(null, 'cerveza'), []);
+});
+
+test('Catálogo compacto: lector, sin duplicados y marcas nuevas (tequilas de sabores, espumosos, vermuts)', () => {
+  const items = parseCatalog('# Lager\nMahou: *, Cinco Estrellas=5.5, Clásica\nHeineken\n# Tinto @ Rioja\nMuga: Reserva\nMahou: Clásica');
+  assert.deepEqual(items.map((i) => [i.brand, i.product ?? '', i.variety, i.region ?? '', i.abv ?? 0].join('|')), ['Mahou||Lager||0', 'Mahou|Cinco Estrellas|Lager||5.5', 'Mahou|Clásica|Lager||0', 'Heineken||Lager||0', 'Muga|Reserva|Tinto|Rioja|0', 'Mahou|Clásica|Tinto|Rioja|0']);
+  assert.deepEqual(parseCocktails('Mojito|10|200\nRaro||'), [{ name: 'Mojito', abv: 10, ml: 200 }, { name: 'Raro', abv: undefined, ml: undefined }]);
+  for (const [t, q, re] of [
+    ['chupito', 'crema de tequila turron', /Turrón/],
+    ['licor', 'kick the rules mango', /Kick The Rules/],
+    ['chupito', 'tequila rose', /Tequila Rose/],
+    ['vino', 'anna de codorniu rosado', /Anna de Codorníu/],
+    ['vino', 'cava cordon negro', /Cordón Negro/],
+    ['vino', 'lambrusco', /Lambrusco/],
+    ['vino', 'moet chandon imperial', /Moët/],
+    ['licor', 'yzaguirre', /Yzaguirre/],
+    ['licor', 'vermut casa mariol', /Mariol/],
+    ['coctel', 'negroni sbagliato', /Negroni sbagliato/],
+  ] as [DrinkType, string, RegExp][]) assert.match(searchCatalog(t, q)[0]?.title ?? '', re, `${t}: ${q}`);
+  assert.equal(popularNames('chupito', 3)[0], 'Jägermeister');
+  assert.equal(popularNames('cerveza', 3)[0], 'Mahou');
 });

@@ -4,7 +4,7 @@ import { normalize } from '../text';
 import type { CatalogItem } from './types';
 import { BEERS } from './beers';
 import { CIDERS, WINES, WINE_REGIONS } from './wines';
-import { COCKTAILS, CUBATA_BASES, MIXERS, SHOTS, SPIRITS } from './spirits';
+import { COCKTAILS, CUBATA_BASES, MIXERS, SHOTS, SHOT_FIRST, SPIRITS } from './spirits';
 
 export { CUBATA_BASES, MIXERS, WINE_REGIONS };
 
@@ -42,12 +42,25 @@ const CARAJILLOS: Suggestion[] = [
   { key: 'carajillo|whisky', title: 'Whisky · Carajillo', subtitle: 'Carajillo', fill: { brand: 'Whisky', product: 'Carajillo', variety: 'Carajillo' } },
 ];
 
+/** Chupitos: primero las marcas más pedidas (en su orden), luego el resto sin repetir. */
+function chupitoPool(): Suggestion[] {
+  const all = [...SHOTS, ...SPIRITS];
+  const rank = (b: string) => {
+    const i = SHOT_FIRST.indexOf(b);
+    return i < 0 ? SHOT_FIRST.length : i;
+  };
+  return all
+    .map((x, n) => ({ x, n }))
+    .sort((a, b) => rank(a.x.brand) - rank(b.x.brand) || a.n - b.n)
+    .map((e) => fromItem(e.x));
+}
+
 const POOLS: Record<Exclude<DrinkType, 'coctel'>, Suggestion[]> = {
   cerveza: BEERS.map(fromItem),
   vino: WINES.map(fromItem),
   sidra: CIDERS.map(fromItem),
   otros: [],
-  chupito: [...SHOTS, ...SPIRITS].map(fromItem),
+  chupito: chupitoPool(),
   cubata: SPIRITS.filter((s) => s.variety !== 'Crema').map(fromItem),
   licor: [...[...SPIRITS, ...SHOTS].map(fromItem), ...CARAJILLOS],
 };
