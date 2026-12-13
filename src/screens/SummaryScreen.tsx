@@ -199,7 +199,7 @@ export default function SummaryScreen({
                 <View style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
                   <Text style={{ color: DIAMOND, fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
                   <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginVertical: 4 }}>
-                    <RankBadge emoji={life.rank.emoji} size={56} />
+                    <RankBadge icon={life.rank.icon} size={56} />
                     <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22, flex: 1 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
                   </View>
                   <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{life.rank.line}</Text>

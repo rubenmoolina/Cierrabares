@@ -16,11 +16,11 @@ const CAT_COLOR: Record<string, string> = {
 };
 export const catColor = (cat: string) => CAT_COLOR[cat] ?? '#8A93A8';
 
-/** Insignia redonda del rango: un objeto sencillo sobre fondo dorado. */
-export function RankBadge({ emoji, size = 46 }: { emoji: string; size?: number }) {
+/** Insignia redonda del rango: icono de un objeto sobre fondo dorado. */
+export function RankBadge({ icon, size = 46 }: { icon: string; size?: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: DIAMOND + '33', borderWidth: 2, borderColor: DIAMOND, alignItems: 'center', justifyContent: 'center' }}>
-      <Text style={{ fontSize: size * 0.52 }}>{emoji}</Text>
+      <Icon name={icon} size={size * 0.62} color={DIAMOND} strokeWidth={1.7} />
     </View>
   );
 }
@@ -116,7 +116,7 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
               <View style={{ alignSelf: 'stretch', backgroundColor: DIAMOND + '22', borderRadius: 18, padding: 12, gap: 3, marginTop: 4 }}>
                 <Text style={{ color: DIAMOND, fontSize: 12.5, fontWeight: '800' }}>¡SUBES DE RANGO!</Text>
                 <View style={{ flexDirection: 'row', gap: 10, alignItems: 'center' }}>
-                  <RankBadge emoji={rankUp.emoji} />
+                  <RankBadge icon={rankUp.icon} />
                   <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', lineHeight: 21, flex: 1 }}>{`Has alcanzado al ilustre ${rankUp.title}`}</Text>
                 </View>
                 <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{rankUp.line}</Text>

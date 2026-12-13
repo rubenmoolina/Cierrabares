@@ -288,26 +288,25 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
 
 export interface Rank {
   from: number;
-  /** Insignia sencilla (un objeto, no el personaje) para reconocer el rango de un vistazo. */
-  emoji: string;
+  /** Insignia (icono de línea de un objeto, no el personaje) para reconocer el rango de un vistazo. */
+  icon: string;
   /** «Has alcanzado al ilustre …» */
   title: string;
   line: string;
 }
 
 export const RANKS: Rank[] = [
-  { from: 0, emoji: '😇', title: 'D. Ned Flanders, mártir de la infusión', line: 'Tu hígado todavía dice «¡holi-doli!». Qué asco de pureza.' },
-  { from: 500, emoji: '🩹', title: 'D. Amador Rivas, león herido en el after', line: 'Peleas como un león, caes como un cordero y todavía quieres una última.' },
-  { from: 1500, emoji: '🛋️', title: 'D. Peter Griffin, saco de bilis con tirantes', line: 'Te ríes de tus propios chistes con la cerveza en la mano y sin ninguna vergüenza.' },
-  { from: 3000, emoji: '🏴‍☠️', title: 'D. Jack Sparrow, náufrago de ron sin brújula', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
-  { from: 5000, emoji: '🪑', title: 'D. Barney Gumble, cadáver con eructo', line: 'Ya no bebes por gusto: bebes porque, si paras, el cuerpo te pide el libro de reclamaciones.' },
-  { from: 8000, emoji: '🦁', title: 'D. Maxi, «¿leones o huevones?»', line: 'Ni huevón ni nada: león de barra, con más moral que sentido y un bar entero de amigos que no te dejan solo.' },
-  { from: 12000, emoji: '🤖', title: 'D. Bender Rodríguez, chatarra etílica', line: 'Funcionas con alcohol puro; sobrio, te oxidas.' },
-  { from: 20000, emoji: '🧪', title: 'D. Rick Sánchez, genio con vómito cuántico', line: 'Eres el más listo de la barra y lo demuestras eructando entre palabra y palabra.' },
-  { from: 30000, emoji: '🚓', title: 'D. José Luis Torrente, patriota de barra', line: 'Palillo en la boca y carajillo de coñac a las nueve de la mañana, con la camisa llena de lo de ayer.' },
-  { from: 45000, emoji: '🥃', title: 'D. Charlie Harper, playboy de bata y cubitera', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
-  { from: 70000, emoji: '🍩', title: 'D. Homer Simpson, eructo con donut', line: 'Cerveza, donuts y ningún plan. Por el alcohol: causa y solución de todos tus problemas.' },
-  { from: 100000, emoji: '🛢️', title: 'San Cirrosis del Hígado Negro (Gran Maestre de la Cuba)', line: 'Hígado negro, hígado santo: ya te han hecho un altar en la barra y tu hígado cotiza en el IBEX 35.' },
+  { from: 0, icon: 'r_taza', title: 'D. Ned Flanders, mártir de la infusión', line: 'Tu hígado todavía dice «¡holi-doli!». Qué asco de pureza.' },
+  { from: 500, icon: 'r_venda', title: 'D. Amador Rivas, león herido en el after', line: 'Peleas como un león, caes como un cordero y todavía quieres una última.' },
+  { from: 1500, icon: 'r_tirantes', title: 'D. Peter Griffin, saco de bilis con tirantes', line: 'Te ríes de tus propios chistes con la cerveza en la mano y sin ninguna vergüenza.' },
+  { from: 3000, icon: 'r_sombrero', title: 'D. Jack Sparrow, náufrago de ron sin brújula', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
+  { from: 5000, icon: 'r_taburete', title: 'D. Barney Gumble, cadáver con eructo', line: 'Ya no bebes por gusto: bebes porque, si paras, el cuerpo te pide el libro de reclamaciones.' },
+  { from: 8000, icon: 'r_leon', title: 'D. Maxi, «¿leones o huevones?»', line: 'Ni huevón ni nada: león de barra, con más moral que sentido y un bar entero de amigos que no te dejan solo.' },
+  { from: 12000, icon: 'r_robot', title: 'D. Bender Rodríguez, chatarra etílica', line: 'Funcionas con alcohol puro; sobrio, te oxidas.' },
+  { from: 20000, icon: 'r_matraz', title: 'D. Rick Sánchez, genio con vómito cuántico', line: 'Eres el más listo de la barra y lo demuestras eructando entre palabra y palabra.' },
+  { from: 30000, icon: 'r_placa', title: 'D. José Luis Torrente, patriota de barra', line: 'Palillo en la boca y carajillo de coñac a las nueve de la mañana, con la camisa llena de lo de ayer.' },
+  { from: 50000, icon: 'r_vaso', title: 'D. Charlie Harper, playboy de bata y cubitera', line: 'Whisky de desayuno, camisa de bolos y la moral en el cubo de la fregona.' },
+  { from: 100000, icon: 'r_cuba', title: 'San Cirrosis del Hígado Negro (Gran Maestre de la Cuba)', line: 'Hígado negro, hígado santo: ya te han hecho un altar en la barra y tu hígado cotiza en el IBEX 35.' },
 ];
 
 export function rankFor(points: number): { rank: Rank; index: number; next: Rank | null } {
