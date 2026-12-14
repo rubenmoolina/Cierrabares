@@ -256,6 +256,8 @@ export function popularNames(type: DrinkType, n = 8, history: Drink[] = []): str
   const add = (name: string) => {
     if (name && !names.some((x) => normalize(x) === normalize(name))) names.push(name);
   };
+  // Easter egg: en cerveza, Ámbar es siempre la primera marca rápida, sea cual sea tu historial.
+  if (type === 'cerveza') add('Ámbar');
   const counts = new Map<string, { name: string; n: number }>();
   for (const d of history) {
     if (d.type !== type) continue;

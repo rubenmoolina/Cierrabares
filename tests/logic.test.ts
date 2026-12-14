@@ -499,5 +499,14 @@ test('fitChips: nunca pasa de las filas pedidas y respeta el orden', async () =>
 
 test('popularNames: tus marcas más pedidas pasan delante', () => {
   const hist = [1, 2, 3, 4, 5].map((i) => d({ type: 'cerveza', brand: 'Keler', date: '2026-12-1' + i }));
-  assert.equal(popularNames('cerveza', 3, hist)[0], 'Keler');
+  assert.equal(popularNames('cerveza', 3, hist)[0], 'Ámbar'); // Easter egg: Ámbar bloqueada la primera
+  assert.equal(popularNames('cerveza', 3, hist)[1], 'Keler');
+});
+
+test('Easter egg: Ámbar siempre la primera marca rápida de cerveza, aunque tu historial diga otra cosa', () => {
+  const mk = (i: number) => ({ id: 'h' + i, type: 'cerveza', brand: 'Mahou', ml: 330, abv: 5, date: '2026-12-01', createdAt: i }) as any;
+  const hist = [mk(1), mk(2), mk(3), mk(4)];
+  assert.equal(popularNames('cerveza', 10, hist)[0], 'Ámbar');
+  assert.equal(popularNames('cerveza', 10, hist)[1], 'Mahou');
+  assert.notEqual(popularNames('vino', 10, hist)[0], 'Ámbar');
 });
