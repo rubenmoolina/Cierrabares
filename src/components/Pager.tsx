@@ -1,8 +1,20 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, StyleSheet, View } from 'react-native';
 import { EnterContext, useSwallowClicks } from './Rise';
 import { MAX_WIDTH } from '../theme';
 
+/**
+ * Mientras el dedo está sobre algo que se desliza en horizontal (la fila de filtros del Diario), el pager no
+ * debe interpretarlo como «pasar de pestaña». Esas filas llaman a `usePagerLock()` y pasan los props a su ScrollView.
+ */
+const PagerLock = createContext<{ current: boolean }>({ current: false });
+export function usePagerLock() {
+  const lock = useContext(PagerLock);
+  return useMemo(() => {
+    const off = () => setTimeout(() => (lock.current = false), 60);
+    return { onTouchStart: () => (lock.current = true), onTouchEnd: off, onTouchCancel: off, onScrollBeginDrag: () => (lock.current = true), onScrollEndDrag: off };
+  }, [lock]);
+}
 
 /**
  * Pestañas deslizables como en iOS: las páginas siguen al dedo, se asientan con un muelle
@@ -30,6 +42,7 @@ export function Pager({
   // En la web, soltar tras un deslizamiento generaría un «clic» sobre lo que hubiera debajo del dedo: lo descartamos.
   const blockUntil = useRef(0);
   const rootRef = useRef<any>(null);
+  const lock = useRef(false);
   useSwallowClicks(rootRef, blockUntil);
   const count = pages.length;
   const posNow = useRef(0);
@@ -59,7 +72,7 @@ export function Pager({
   const pan = useMemo(
     () =>
       PanResponder.create({
-        onMoveShouldSetPanResponder: (_, g) => Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
+        onMoveShouldSetPanResponder: (_, g) => !lock.current && Math.abs(g.dx) > 12 && Math.abs(g.dx) > Math.abs(g.dy) * 1.6,
         onPanResponderGrant: () => {
           blockUntil.current = Infinity;
           pos.stopAnimation((v) => (start.current = v));
@@ -96,7 +109,7 @@ export function Pager({
             pointerEvents={i === index ? 'auto' : 'none'}
             style={[StyleSheet.absoluteFill, { opacity, transform: [{ translateX }, { scale }] }, Platform.OS === 'web' && !shown[i] && i !== index ? ({ visibility: 'hidden' } as any) : null]}
           >
-            <EnterContext.Provider value={enters.current[i]}>{page}</EnterContext.Provider>
+            <PagerLock.Provider value={lock}><EnterContext.Provider value={enters.current[i]}>{page}</EnterContext.Provider></PagerLock.Provider>
           </Animated.View>
         );
       })}

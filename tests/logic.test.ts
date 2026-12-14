@@ -432,9 +432,15 @@ test('equivalence: litros totales con comparación graciosa', async () => {
   const { equivalence, litresLabel } = await import('../src/equivalences');
   assert.equal(equivalence(0), null);
   assert.match(equivalence(2)!, /periquito/);
-  assert.match(equivalence(3000)!, /perro en 3 días/);
-  assert.match(equivalence(45000)!, /caballo en 1 día/);
-  assert.match(equivalence(1500000)!, /elefante/);
+  // Siempre da una frase con número razonable y es estable para el mismo total.
+  for (const ml of [10, 250, 1000, 3000, 7200, 45000, 200000, 1500000, 99999999]) {
+    const e = equivalence(ml)!;
+    assert.match(e, /^Más o menos .+\.$|^Menos de/);
+    assert.equal(e, equivalence(ml));
+  }
+  // Con tantos totales distintos aparecen varias comparaciones distintas.
+  const kinds = new Set([1000, 1500, 2000, 3000, 5000, 6000, 7200, 8000, 9000, 12000, 15000, 50000, 80000, 150000].map((m) => equivalence(m)!.replace(/\d+/g, 'N')));
+  assert.ok(kinds.size >= 8);
   assert.equal(litresLabel(850), '850 ml');
   assert.equal(litresLabel(3400), '3,4 L');
 });

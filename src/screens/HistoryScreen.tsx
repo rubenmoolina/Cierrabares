@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
+import { usePagerLock } from '../components/Pager';
 import { Chip, EmptyState, Group, Row, SearchBar, Screen, Stars } from '../components/ui';
 import { dayHeader, dayLabel } from '../dates';
 import { confirmAsync } from '../dialog';
@@ -28,6 +29,7 @@ interface Props {
 
 export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSheet }: Props) {
   const { c } = useTheme();
+  const pagerLock = usePagerLock();
   const { pb } = useInsets();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<StatKind | null>(null);
@@ -69,7 +71,7 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
         ) : (
           <>
             <SearchBar value={query} onChangeText={setQuery} placeholder="Marca, variedad, lugar…" />
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }} {...pagerLock}>
               <Chip label="Todo" active={typeFilter === null} onPress={() => setTypeFilter(null)} />
               {FILTERS.map((k) => (
                 <Chip key={k} label={kindLabel(k)} active={typeFilter === k} color={kindTint(k).main} onPress={() => setTypeFilter(typeFilter === k ? null : k)} />

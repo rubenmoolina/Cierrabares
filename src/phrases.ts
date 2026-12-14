@@ -32,6 +32,19 @@ export const ADD_PHRASES: string[] = [
   'Una más. Tu yo de las 8 de la mañana, ya pensando.',
   'Apuntada. Todo es por la cultura del bar.',
   'Guardada. Beber con moderación, decía el cartel.',
+  '¿Qué es una caña más para un tigre?',
+  'Apuntada. Esto en el informe de daños sale con foto.',
+  'Falta y delito: una más. El árbitro eres tú y miras para otro lado.',
+  'Pregunta rápida: ¿otra? Respuesta rápida: otra.',
+  'Anotada. Tu hígado pide la hoja de reclamaciones.',
+  'Guardada. A este ritmo, el informe necesita índice.',
+  'Una más y ya es oficial: esto es un patrón.',
+  'Apuntada. Nadie sabe cómo has llegado hasta aquí, pero aquí estás.',
+  'Hecho. Mañana llamarás «recuperación activa» a quedarte en el sofá.',
+  'Anotada. Es la de después de la última.',
+  'Guardada. El bar te debe ya una placa en la barra.',
+  'Apuntada. Lo que pasa en el bar queda en el informe.',
+  'Registrada. Esta app no te juzga, pero lleva libro de cuentas.',
 ];
 
 let last = -1;

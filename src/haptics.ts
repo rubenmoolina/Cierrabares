@@ -8,9 +8,45 @@ export const setHapticsEnabled = (on: boolean) => {
   enabled = on;
 };
 
+// iPhone: Safari no tiene navigator.vibrate, pero un interruptor <input type="checkbox" switch> (Safari 17.4 o más reciente)
+// da un golpecito háptico al activarse. Lo tocamos por código con un interruptor oculto. No se ha podido probar en un iPhone real.
+let iosSwitch: HTMLElement | null = null;
+function iosPulse() {
+  try {
+    if (!iosSwitch) {
+      const label = document.createElement('label');
+      label.setAttribute('aria-hidden', 'true');
+      label.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
+      const input = document.createElement('input');
+      input.type = 'checkbox';
+      input.setAttribute('switch', '');
+      label.appendChild(input);
+      document.body.appendChild(label);
+      iosSwitch = label;
+    }
+    iosSwitch.click();
+  } catch {
+    /* sin vibración */
+  }
+}
+
 function webVibrate(pattern: number | number[]) {
   try {
-    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+    if (typeof navigator === 'undefined') return;
+    if (typeof navigator.vibrate === 'function') {
+      navigator.vibrate(pattern);
+      return;
+    }
+    // Un golpecito por cada tramo de vibración del patrón.
+    const parts = Array.isArray(pattern) ? pattern : [pattern];
+    let t = 0;
+    parts.forEach((ms, i) => {
+      if (i % 2 === 0) {
+        if (t === 0) iosPulse();
+        else setTimeout(iosPulse, t);
+      }
+      t += ms;
+    });
   } catch {
     /* sin vibración */
   }

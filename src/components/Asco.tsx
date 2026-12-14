@@ -114,6 +114,8 @@ export function AscoPopup({ cards, level, rankUp, onClose, onOpenSummary }: { ca
       </Animated.View>
       <Animated.View style={{ width: '100%', maxWidth: 380, marginTop: pt(0) as any, opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
         <Pressable onPress={() => { tap(); close(); }} accessibilityRole="button">
+          {/* Fondo casi opaco: con el cristal solo, se transparentaba el texto de la pantalla de debajo y se veía mezclado. */}
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 30, backgroundColor: c.bg, opacity: 0.93 }} />
           <Glass strong radius={30} blur={30} tintColor={cc + '22'} contentStyle={{ padding: 22, alignItems: 'center', gap: 10 }}>
             <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '800', letterSpacing: 0.4 }}>ASCÓMETRO</Text>
             <Animated.View style={{ transform: [{ rotate: rot }] }}>

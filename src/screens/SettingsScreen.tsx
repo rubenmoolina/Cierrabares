@@ -86,7 +86,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         />
       </Group>
 
-      <Group footer="Un golpecito al pulsar, al guardar una bebida y al sacar una chapa. En iPhone la web no puede vibrar; en la app de Android sí.">
+      <Group footer="Un golpecito al pulsar, al guardar una bebida y al sacar una chapa. En iPhone depende de la versión de Safari (17.4 o más); en Android funciona siempre.">
         <Row
           icon="sparkle"
           title="Vibración"
