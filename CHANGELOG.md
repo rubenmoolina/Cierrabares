@@ -2,6 +2,10 @@
 
 ## 2.0.5 (en curso)
 
+- Quitada la franja negra de arriba que intentaba tapar el difuminado del iPhone (no funcionaba y quedaba peor). Los títulos siguen con el margen nuevo de 28 px.
+
+- Compartir la tarjeta (WhatsApp, etc.): ahora va solo la imagen, sin el texto «Cierrabares» añadido.
+
 - Tarjeta de compartir: se acaba la fina línea blanca de abajo en la imagen (el alto de la tarjeta sale siempre en píxeles enteros) y el Ascómetro queda simétrico: «ASCÓMETRO / rango» a la izquierda y «CHAPAS / puntos» a la derecha, con el mismo tamaño.
 
 - Tarjeta de compartir y «Productos favoritos»: los nombres salen como en el Diario («Ron con Coca-Cola», «Pacharán», «Barceló Añejo»), sin el «Ron · Ron» de antes.
@@ -16,13 +20,11 @@
 
 - Sprite vuelve a salir en los refrescos del cubata (mejor cálculo de cuántas burbujas caben). «Ginger beer» se cambia por «Monster». Al desplegar «Más detalles», las burbujas tienen el mismo tamaño que en el menú rápido.
 
-- iPhone (icono de inicio): contra el difuminado que iOS 26 pinta arriba, franja fija opaca con degradado de salida y los títulos más abajo (sin reinstalar el icono).
-
 - El aviso de resumen al abrir la app sale una sola vez por resumen (antes volvía cada vez). El recap del año llega en Nochebuena (24 de diciembre) y dura hasta el 31 de enero.
 
 - La vibración ya no se activa al tocar: solo al guardar una bebida y al ganar una chapa.
 
-- Aviso «Añadida» más estrecho: la categoría a la derecha de «Añadida». iPhone: franja opaca fija bajo la barra de estado y fondo del documento del color de la app, para frenar el difuminado que Safari de iOS 26 mete en lo de arriba.
+- Aviso «Añadida» más estrecho: la categoría a la derecha de «Añadida».
 
 - Aviso de «Añadida»: «Deshacer» abajo a la derecha y la frase siempre completa (probado con las 43 frases, 5 nombres y 4 anchos). Desenfoque del cristal en capa aparte (arregla el borroso de arriba del texto en iPhone). Easter egg: «👑 Ámbar: top 1 inamovible» junto a «Marca rápida» en cerveza.
 

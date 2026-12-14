@@ -165,7 +165,7 @@ async function shareImage(ref: React.RefObject<View | null>, name: string): Prom
       const nav = navigator as Navigator & { canShare?: (d: ShareData | { files: File[] }) => boolean };
       if (nav.canShare?.({ files: [file] })) {
         try {
-          await (nav as any).share({ files: [file], title: 'Cierrabares' });
+          await (nav as any).share({ files: [file] });
           return 'ok';
         } catch (e) {
           if (e instanceof DOMException && e.name === 'AbortError') return 'ok';
