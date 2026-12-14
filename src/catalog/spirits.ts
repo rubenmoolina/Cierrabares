@@ -235,8 +235,6 @@ export const MIXERS: string[] = [
   'Coca-Cola',
   'Coca-Cola Zero',
   'Tónica',
-  'Tónica premium',
-  'Pepsi',
   'Fanta Naranja',
   'Fanta Limón',
   'Sprite',

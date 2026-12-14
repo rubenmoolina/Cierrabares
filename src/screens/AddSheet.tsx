@@ -7,7 +7,7 @@ import { Button, ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
-import { useKeyboardBox, useInsets as useInsetsHook } from '../insets';
+import { useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
@@ -125,6 +125,7 @@ export default function AddSheet({
   const { c } = useTheme();
   const { height } = useWindowDimensions();
   const kbBox = useKeyboardBox();
+  const typing = useTyping();
   const kb = kbBox.kb;
   const visibleH = kb ? (Platform.OS === 'web' ? kbBox.height : height - kb) - 8 : height * 0.94;
   const ins = useInsetsHook();
@@ -163,7 +164,7 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, kb ? visibleH - 62 - 82 : visibleH - 118 - 128 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, kb ? visibleH - 62 - 82 : visibleH - 118 - 128 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} typing={typing} onSave={onSave} />
     </Sheet>
   );
 }
@@ -182,6 +183,7 @@ function FormBody({
   color,
   maxHeight,
   keyboard,
+  typing,
   onSave,
 }: {
   type: DrinkType;
@@ -198,6 +200,8 @@ function FormBody({
   maxHeight: number;
   /** Con el teclado abierto no hace falta dejar sitio a la barra de gestos. */
   keyboard?: boolean;
+  /** Hay un campo enfocado (aunque no se haya detectado el teclado): se enseña «Listo». */
+  typing?: boolean;
   onSave: (d: Drink) => void;
 }) {
   const { c } = useTheme();
@@ -247,7 +251,7 @@ function FormBody({
     const n = new Map<string, number>();
     for (const d of history) if (d.type === 'cubata' && d.mixer) n.set(d.mixer, (n.get(d.mixer) ?? 0) + 1);
     const mine = [...n.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]).filter((m) => MIXERS.includes(m));
-    return [...new Set([...mine, ...MIXERS])].slice(0, 8);
+    return [...new Set([...mine, ...MIXERS])].slice(0, 6);
   }, [history]);
 
   function applyFill(fill: Fill) {
@@ -365,7 +369,7 @@ function FormBody({
 
   const footer = (showToggle: 'more' | 'less' | null) => (
     <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(12)) as any, gap: 8 }}>
-      {keyboard ? (
+      {keyboard || typing ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable
             onPress={dismissKeyboard}
@@ -458,7 +462,7 @@ function FormBody({
             {type !== 'chupito' && <Group>{fmtChips}</Group>}
             {type === 'cubata' && (
               <Group>
-                <ChipsRow label="Mezcla" options={mixersQuick} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
+                <ChipsRow small={!expanded} label="Mezcla" options={mixersQuick} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
               </Group>
             )}
             {!isCoctel && brandGroup}

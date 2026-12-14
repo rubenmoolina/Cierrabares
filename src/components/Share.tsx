@@ -76,7 +76,7 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
           <Text style={{ color: hero, fontSize: 21 * s, fontWeight: '800' }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text>
         </View>
         <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 * s, fontWeight: '700', marginTop: 2 * s }}>{`${data.ml ? `${litresLabel(data.ml)} · ` : ''}${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
-        {data.ml && equivalence(data.ml) ? <Text style={{ color: hero, fontSize: 13.5 * s, fontWeight: '800', lineHeight: 17 * s, marginTop: 5 * s }}>{equivalence(data.ml)}</Text> : null}
+        {data.ml && equivalence(data.ml) ? <Text numberOfLines={2} style={{ color: hero, fontSize: 13.5 * s, fontWeight: '800', lineHeight: 17 * s, marginTop: 5 * s }}>{equivalence(data.ml)}</Text> : null}
         <View style={{ flexDirection: 'row', height: 10 * s, borderRadius: 5 * s, overflow: 'hidden', gap: 2 * s, marginTop: 12 * s }}>
           {data.byType.map((t) => (
             <View key={t.type} style={{ flex: t.count / sum, backgroundColor: col(t.type) }} />
@@ -262,7 +262,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
               ))}
             </View>
           </Rise>
-          {data.ml && equivalence(data.ml) ? <Rise index={5}><Text style={{ color: hero, fontSize: 20, fontWeight: '800', lineHeight: 26 }}>{equivalence(data.ml)}</Text></Rise> : null}
+          {data.ml && equivalence(data.ml) ? <Rise index={5}><Text numberOfLines={2} style={{ color: hero, fontSize: 20, fontWeight: '800', lineHeight: 26 }}>{equivalence(data.ml)}</Text></Rise> : null}
         </View>
       ),
     });
@@ -321,10 +321,10 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
                 <Rise key={k.name} index={4 + n}>
                   <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <Text style={{ color: white, fontSize: 20, fontWeight: '800', flexShrink: 1 }}>{k.name}</Text>
+                      <Text numberOfLines={1} style={{ color: white, fontSize: 20, fontWeight: '800', flexShrink: 1 }}>{k.name}</Text>
                       <Text style={{ color: '#F5B83D', fontSize: 18, fontWeight: '800' }}>{`${k.pts} chapas`}</Text>
                     </View>
-                    <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 20, marginTop: 4 }}>{k.line}</Text>
+                    <Text numberOfLines={2} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 20, marginTop: 4 }}>{k.line}</Text>
                   </View>
                 </Rise>
               ))}

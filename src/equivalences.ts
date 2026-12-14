@@ -13,28 +13,28 @@ const x = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n
 
 // De menor a mayor. Para cada total se eligen las que dan un número razonable (de 1 a 40) y una de ellas, siempre la misma para el mismo total.
 const UNITS: Unit[] = [
-  { l: 0.05, say: (n) => `${x(n, 'escupitajo', 'escupitajos')} de abuelo en la acera` },
-  { l: 0.25, say: (n) => `${x(n, 'vaso', 'vasos')} de lo que sale por el desagüe del suelo del bar` },
-  { l: 0.5, say: (n) => `${x(n, 'orinal', 'orinales')} de hospital a medias` },
-  { l: 1, say: (n) => `${x(n, 'pota', 'potas')} de camarero de Chipiona sin desayunar` },
-  { l: 2, say: (n) => `${x(n, 'aperitivo', 'aperitivos')} de tu cuñado, antes de que lleguen las bravas` },
-  { l: 5, say: (n) => `${x(n, 'garrafa', 'garrafas')} de mosto de dudosa procedencia` },
-  { l: 6, say: (n) => `${x(n, 'descarga', 'descargas')} de la cisterna del baño del bar, el que nadie limpia` },
-  { l: 8, say: (n) => `${x(n, 'cubo', 'cubos')} de fregar usado, hasta arriba y gris` },
-  { l: 10, say: (n) => `lo que cabe en ${x(n, 'WC', 'WC')} de obra, hasta el borde` },
-  { l: 15, say: (n) => `${x(n, 'charco', 'charcos')} de despedida de soltero a las siete de la mañana` },
-  { l: 50, say: (n) => `${x(n, 'lavadora', 'lavadoras')} de ropa de albañil, con el agua incluida` },
-  { l: 80, say: (n) => `${x(n, 'tanque', 'tanques')} de agua de pasar la fregona por un mercado` },
-  { l: 150, say: (n) => `${x(n, 'bañera', 'bañeras')} llena${n === 1 ? '' : 's'} de lo que suelta el friegaplatos del bar` },
-  { l: 200, say: (n) => `${x(n, 'baño químico', 'baños químicos')} de festival al tercer día` },
-  { l: 1000, say: (n) => `${x(n, 'piscina hinchable', 'piscinas hinchables')} de camping, con niños dentro y sin cloro` },
+  { l: 0.05, say: (n) => `${x(n, 'escupitajo', 'escupitajos')} de abuelo` },
+  { l: 0.25, say: (n) => `${x(n, 'vaso', 'vasos')} de agua del desagüe del bar` },
+  { l: 0.5, say: (n) => `${x(n, 'orinal', 'orinales')} de hospital, a medias` },
+  { l: 1, say: (n) => `${x(n, 'pota', 'potas')} de camarero de Chipiona en ayunas` },
+  { l: 2, say: (n) => `${x(n, 'aperitivo', 'aperitivos')} de tu cuñado, antes de las bravas` },
+  { l: 5, say: (n) => `${x(n, 'garrafa', 'garrafas')} de mosto dudoso` },
+  { l: 6, say: (n) => `${x(n, 'descarga', 'descargas')} de la cisterna del bar` },
+  { l: 8, say: (n) => `${x(n, 'cubo', 'cubos')} de fregar usado` },
+  { l: 10, say: (n) => `lo que cabe en ${x(n, 'WC', 'WC')} de obra` },
+  { l: 15, say: (n) => `${x(n, 'charco', 'charcos')} de despedida de soltero` },
+  { l: 50, say: (n) => `${x(n, 'lavadora', 'lavadoras')} de ropa de albañil` },
+  { l: 80, say: (n) => `${x(n, 'tanque', 'tanques')} de agua de fregona de mercado` },
+  { l: 150, say: (n) => `${x(n, 'bañera', 'bañeras')} de lo que suelta el friegaplatos` },
+  { l: 200, say: (n) => `${x(n, 'baño químico', 'baños químicos')} de festival, tercer día` },
+  { l: 1000, say: (n) => `${x(n, 'piscina hinchable', 'piscinas hinchables')} de camping, sin cloro` },
 ];
 
 /** Texto de la equivalencia para un volumen en ml. `null` si no hay volumen que comparar. */
 export function equivalence(ml: number): string | null {
   const litres = ml / 1000;
   if (!isFinite(litres) || litres <= 0) return null;
-  if (litres < UNITS[0].l) return 'Menos de lo que escupe un abuelo en la acera.';
+  if (litres < UNITS[0].l) return 'Menos de lo que escupe un abuelo.';
   const fits = UNITS.filter((u) => litres / u.l >= 1 && litres / u.l <= 40);
   // Si el total es enorme y ninguna cabe, la mayor.
   const pool = fits.length ? fits : [UNITS[UNITS.length - 1]];

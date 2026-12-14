@@ -130,7 +130,8 @@ export function useKeyboardBox(): KeyboardBox {
       };
       update();
       const doc = (globalThis as any).document;
-      const onFocus = () => setTimeout(update, 60);
+      // Safari tarda en encoger la zona visible tras enfocar: se vuelve a mirar varias veces.
+      const onFocus = () => [60, 250, 600, 1200].forEach((ms) => setTimeout(update, ms));
       doc?.addEventListener?.('focusin', onFocus);
       doc?.addEventListener?.('focusout', onFocus);
       vv.addEventListener('resize', update);
@@ -158,4 +159,30 @@ export function useKeyboardBox(): KeyboardBox {
 
 export function useKeyboardHeight(): number {
   return useKeyboardBox().kb;
+}
+
+/** En la web: ¿hay un campo de texto enfocado? (con un pequeño margen al pasar de un campo a otro). */
+export function useTyping(): boolean {
+  const [typing, setTyping] = React.useState(false);
+  React.useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    const doc = (globalThis as any).document;
+    if (!doc?.addEventListener) return;
+    let t: any;
+    const check = () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        const ae = doc.activeElement as HTMLElement | null;
+        setTyping(!!ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && (ae as HTMLInputElement).type !== 'checkbox');
+      }, 120);
+    };
+    doc.addEventListener('focusin', check);
+    doc.addEventListener('focusout', check);
+    return () => {
+      clearTimeout(t);
+      doc.removeEventListener('focusin', check);
+      doc.removeEventListener('focusout', check);
+    };
+  }, []);
+  return typing;
 }
