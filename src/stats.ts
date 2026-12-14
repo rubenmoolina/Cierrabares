@@ -1,6 +1,6 @@
 // Toda la lógica de estadísticas vive aquí, sin dependencias de React Native,
 // para poder probarla con `npm test`.
-import { DRINK_TYPES, beerServe, statKind } from './types';
+import { DRINK_TYPES, beerServe, drinkTitle, statKind } from './types';
 import type { Drink, DrinkType, StatKind } from './types';
 import { normalize } from './text';
 import { totalsOf } from './nutrition';
@@ -114,10 +114,8 @@ export function computeStats(drinks: Drink[]): Stats {
     byType,
     topBrands,
     topVarieties: countBy(drinks, (d) => d.variety),
-    topProducts: countBy(drinks, (d) => {
-      const second = d.product?.trim() || d.variety.trim();
-      return d.brand.trim() && second ? `${d.brand.trim()} · ${second}` : undefined;
-    }),
+    // Mismo nombre que en el Diario: «Ron con Coca-Cola», «Pacharán», «Protos Crianza».
+    topProducts: countBy(drinks, (d) => (d.brand.trim() ? drinkTitle(d) : undefined)),
     topPlaces: countBy(drinks, (d) => d.place),
     topMixers: countBy(drinks, (d) => (d.type === 'cubata' ? d.mixer : undefined)),
     bestRated,

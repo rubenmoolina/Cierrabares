@@ -180,7 +180,8 @@ export const VARIETY_CHIPS: Record<DrinkType, string[]> = {
 };
 
 export function drinkTitle(d: Drink): string {
-  let t = [d.brand, d.product].filter(Boolean).join(' ');
+  const sameAsBrand = !!d.product && !!d.brand && d.product.trim().toLowerCase() === d.brand.trim().toLowerCase();
+  let t = [d.brand, sameAsBrand ? '' : d.product].filter(Boolean).join(' ');
   if (!t) t = d.variety || typeInfo(d.type).label;
   if (d.type === 'cubata' && d.mixer && !d.mixer.startsWith('Sin mezcla')) t += ` con ${d.mixer}`;
   return t;

@@ -49,7 +49,7 @@ test('computeStats: totales, rankings y días de la semana', () => {
   assert.deepEqual(s.byType.map((t) => [t.type, t.count]), [['cerveza', 3], ['vino', 1], ['coctel', 1]]);
   assert.equal(s.topVarieties[0].name, 'Lager');
   assert.equal(s.topProducts[0].count, 2);
-  assert.ok(s.topProducts.some((p) => p.name === 'Protos · Crianza'));
+  assert.ok(s.topProducts.some((p) => p.name === 'Protos Crianza'));
   assert.equal(s.avgRating, 4.25);
   assert.equal(s.firstDate, '2025-12-31');
   assert.equal(s.lastDate, '2026-11-08');
@@ -522,4 +522,19 @@ test('brandsOfBase: marcas de ron para el cubata, las tuyas primero', () => {
   const mk = (i: number) => ({ id: 'r' + i, type: 'cubata', brand: 'Santa Teresa', variety: 'Ron', mixer: 'Coca-Cola', date: '2026-12-01', createdAt: i }) as any;
   assert.equal(brandsOfBase('Ron', 5, [mk(1), mk(2)])[0], 'Santa Teresa');
   assert.deepEqual(brandsOfBase('Inventado'), []);
+});
+
+test('tarjeta de compartir: mismo nombre que el Diario (cubata con refresco, sin repetir marca)', () => {
+  const mk = (o: any) => ({ id: Math.random().toString(), date: '2026-12-01', createdAt: 1, ml: 50, abv: 10, ...o }) as any;
+  const s = computeStats([
+    mk({ type: 'cubata', brand: 'Ron', product: '', variety: 'Ron', mixer: 'Coca-Cola' }),
+    mk({ type: 'cubata', brand: 'Ron', product: '', variety: 'Ron', mixer: 'Coca-Cola' }),
+    mk({ type: 'licor', brand: 'Pacharán', product: 'Pacharán', variety: 'Pacharán' }),
+    mk({ type: 'cubata', brand: 'Barceló', product: 'Añejo', variety: 'Ron', mixer: 'Sin mezcla' }),
+  ]);
+  const names = s.topProducts.map((p) => p.name);
+  assert.ok(names.includes('Ron con Coca-Cola'));
+  assert.ok(names.includes('Pacharán'));
+  assert.ok(names.includes('Barceló Añejo'));
+  assert.ok(!names.some((n) => n.includes('·')));
 });

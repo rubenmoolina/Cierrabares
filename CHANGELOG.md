@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Tarjeta de compartir y «Productos favoritos»: los nombres salen como en el Diario («Ron con Coca-Cola», «Pacharán», «Barceló Añejo»), sin el «Ron · Ron» de antes.
+
 - Los títulos de cada pantalla suben un poco (28 px de margen, igual en iPhone y Android) para ganar sitio, sobre todo en móviles pequeños.
 
 - Ajustes: el bloque de avisos y vibración ahora tiene su título, «Opciones».
