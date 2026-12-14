@@ -83,12 +83,12 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
               <Icon name={toast.icon ?? 'check'} size={22} color={color} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 10 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
                 <Text style={{ color: c.text, fontSize: 15, fontWeight: '700', flexShrink: 0 }} numberOfLines={1}>
                   {toast.title}
                 </Text>
                 {toast.text && toast.detail ? (
-                  <Text style={{ color, fontSize: 14, fontWeight: '700', flexShrink: 1, textAlign: 'right' }} numberOfLines={1}>
+                  <Text style={{ color, fontSize: 14, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
                     {toast.text}
                   </Text>
                 ) : null}
