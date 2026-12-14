@@ -343,7 +343,7 @@ export const RANKS: Rank[] = [
   { from: 2000, icon: 'r_tirantes', title: 'D. Peter Griffin, saco de bilis con tirantes', line: 'Te ríes de tus propios chistes con la cerveza en la mano y sin ninguna vergüenza.' },
   { from: 3500, icon: 'r_sombrero', title: 'D. Jack Sparrow, náufrago de ron sin brújula', line: '¿Por qué se ha acabado el ron? Porque te lo has bebido tú, camarada.' },
   { from: 7000, icon: 'r_taburete', title: 'D. Barney Gumble, cadáver con eructo', line: 'Ya no bebes por gusto: bebes porque, si paras, el cuerpo te pide el libro de reclamaciones.' },
-  { from: 10000, icon: 'r_leon', title: 'D. Maxi, «¿leones o huevones?»', line: 'Filósofo de barra sin carrera ni carné: sentencias a las cuatro de la mañana que nadie entiende y todos aplauden. León de barra, con más moral que sentido y un bar entero de amigos.' },
+  { from: 10000, icon: 'r_leon', title: 'D. Maxi, «¿leones o huevones?»', line: 'Me equivoqué claramente.' },
   { from: 20000, icon: 'r_robot', title: 'D. Bender Rodríguez, chatarra etílica', line: 'Funcionas con alcohol puro; sobrio, te oxidas.' },
   { from: 35000, icon: 'r_matraz', title: 'D. Rick Sánchez, genio con vómito cuántico', line: 'Eres el más listo de la barra y lo demuestras eructando entre palabra y palabra.' },
   { from: 50000, icon: 'r_placa', title: 'D. José Luis Torrente, patriota de barra', line: 'Palillo en la boca y carajillo de coñac a las nueve de la mañana, con la camisa llena de lo de ayer.' },
