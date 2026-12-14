@@ -1,11 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, LayoutAnimation, PanResponder, Platform, Pressable, StyleSheet, UIManager, useWindowDimensions, View } from 'react-native';
 import { Glass } from './Glass';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets, useKeyboardBox } from '../insets';
 import { ms, spring } from '../motion';
 
 const useNative = Platform.OS !== 'web';
+if (Platform.OS === 'android') UIManager.setLayoutAnimationEnabledExperimental?.(true);
 
 /**
  * Hoja que sube desde abajo, como las de iOS. Se cierra pulsando fuera,
@@ -35,6 +36,12 @@ export function Sheet({
   const kb = box.kb;
   // En la web con el teclado abierto la hoja se fija a la zona visible (Safari desplaza la página y la ventana no cambia).
   const pinned = Platform.OS === 'web' && kb > 0;
+  // Al salir o esconderse el teclado, la hoja cambia de tamaño con suavidad (en el móvil; en la web lo hace el CSS de abajo).
+  const lastKb = useRef(kb);
+  if (lastKb.current !== kb) {
+    lastKb.current = kb;
+    if (Platform.OS !== 'web') LayoutAnimation.configureNext({ duration: ms(240), update: { type: LayoutAnimation.Types.easeInEaseOut } });
+  }
   const y = useRef(new Animated.Value(height)).current;
   const [mounted, setMounted] = useState(open);
   const expandRef = useRef(onExpand);
@@ -75,7 +82,7 @@ export function Sheet({
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: scrim }]}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Cerrar" />
       </Animated.View>
-      <Animated.View style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: kb ? (pinned ? box.height : height - kb) - 8 : '94%', transform: [{ translateY: y }] }}>
+      <Animated.View style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: kb ? (pinned ? box.height : height - kb) - 8 : '94%', transform: [{ translateY: y }], ...(Platform.OS === 'web' ? ({ transitionProperty: 'max-height', transitionDuration: `${ms(240)}ms`, transitionTimingFunction: 'ease-out' } as any) : null) }}>
         <Glass strong radius={34} blur={40} style={{ borderBottomLeftRadius: 0, borderBottomRightRadius: 0 }}>
           <View {...pan.panHandlers} style={{ paddingTop: 8 }}>
             <View style={{ alignSelf: 'center', width: 38, height: 5, borderRadius: 3, backgroundColor: c.textTertiary, marginBottom: 6 }} />

@@ -92,10 +92,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         />
       </Group>
 
-      <Group
-        header="Ascómetro"
-        footer="Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
-      >
+      <Group header="Ascómetro">
         <Row
           icon="chapa"
           iconColor="#F5B83D"
@@ -111,6 +108,10 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           <Text style={{ color: c.text, fontSize: 14.5, lineHeight: 20, fontWeight: '600' }}>{abuela ? 'Anda, ve a dormir. Y bebe agua, que luego dices que no te lo he dicho.' : ASCO_WARNING}</Text>
         </Pressable>
       )}
+
+      <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19, marginHorizontal: 16, marginTop: settings.asco ? -8 : -14, marginBottom: 22 }}>
+        Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas…). No premia: te pone a caldo. Apágalo si prefieres una app seria.
+      </Text>
 
       <Group flush header="Tus datos" footer="Todo se guarda solo en este dispositivo. Exporta de vez en cuando para no perderlo si cambias de móvil o borras los datos del navegador.">
         <View style={{ flexDirection: 'row', gap: 12, padding: 14, backgroundColor: c.accent + '18' }}>
