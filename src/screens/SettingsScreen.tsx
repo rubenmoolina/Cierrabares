@@ -70,7 +70,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         </View>
       </Group>
 
-      <Group footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y Nochebuena (recap del año). Estos dos ajustes son solo para la app de Android (APK).' : 'Estos dos ajustes son solo para la app de Android (APK): en la web del iPhone no funcionan.'}>
+      <Group header="Opciones" footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y Nochebuena (recap del año). Estos dos ajustes son solo para la app de Android (APK).' : 'Estos dos ajustes son solo para la app de Android (APK): en la web del iPhone no funcionan.'}>
         <Row
           icon="bell"
           title="Avisos de resumen"
