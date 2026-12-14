@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Quitado del todo el velo de color de arriba detrás de los títulos. Ámbar bloqueada como primera marca de cerveza.
+
 - Con el teclado abierto solo salen «Listo» y «Añadir» (sin «Más detalles»). Botones del Resumen con la misma separación. «Compartir» más discreto. Velo superior más suave. Aviso de «Añadida» con la frase completa y «Deshacer» debajo. Importar copia explicado mejor.
 
 - Tarjeta de compartir: se ajusta sola (tamaños, leyenda, nº de bebidas) para que nada se corte con ninguna frase, nombre largo o total de 5 cifras. Probada con 4.048 combinaciones simuladas sin fallos.

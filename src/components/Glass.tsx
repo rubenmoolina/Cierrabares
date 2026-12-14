@@ -120,11 +120,11 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: 'hidden' }]}>
       {layers.prev ? (
         <Animated.View style={movement}>
-          <GradientLayer tint={layers.prev} id={`p${layers.n}`} dark={isDark} topSoft={0.4} topUp={-0.12} />
+          <GradientLayer tint={layers.prev} id={`p${layers.n}`} dark={isDark} topSoft={0} topUp={-0.12} />
         </Animated.View>
       ) : null}
       <Animated.View style={[movement, { opacity: layers.prev ? fade : 1 }]}>
-        <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} topSoft={0.4} topUp={-0.12} />
+        <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} topSoft={0} topUp={-0.12} />
       </Animated.View>
       {isWeb ? <View style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.035 : 0.025, backgroundImage: GRAIN } as any]} /> : null}
     </View>
