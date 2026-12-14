@@ -410,7 +410,10 @@ function FormBody({
     const isCoctel = type === 'coctel';
     const brandLine = isCoctel ? f.variety : [f.brand, f.product || f.variety].filter(Boolean).join(' · ');
     const brandGroup = (
-      <Group header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}>
+      <Group
+        header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}
+        headerRight={type === 'cerveza' && !brandLine ? <Text style={{ color: '#F5B83D', fontSize: 12.5, fontWeight: '700' }}>👑 Ámbar: top 1 inamovible</Text> : undefined}
+      >
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 12 }}>
           {quickBrands.map((p) => {
             const active = isCoctel ? !!f.variety.trim() && normalize(f.variety) === normalize(p) : [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));

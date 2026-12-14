@@ -12,6 +12,8 @@ export interface ToastData {
   id: number;
   title: string;
   text?: string;
+  /** Frase larga bajo el texto: nunca se corta. */
+  detail?: string;
   icon?: string;
   color?: string;
   actionLabel?: string;
@@ -85,9 +87,12 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                 {toast.title}
               </Text>
               {toast.text ? (
-                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={3}>
+                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={toast.detail ? 1 : 3}>
                   {toast.text}
                 </Text>
+              ) : null}
+              {toast.detail ? (
+                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }}>{toast.detail}</Text>
               ) : null}
               {toast.actionLabel ? (
                 <Pressable
@@ -97,7 +102,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                   }}
                   hitSlop={8}
                   accessibilityRole="button"
-                  style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, backgroundColor: color + '24', borderWidth: 1, borderColor: color + '55' }}
+                  style={{ alignSelf: 'flex-end', marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, backgroundColor: color + '24', borderWidth: 1, borderColor: color + '55' }}
                 >
                   <Text style={{ color, fontSize: 14, fontWeight: '700' }}>{toast.actionLabel}</Text>
                 </Pressable>

@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Aviso de «Añadida»: «Deshacer» abajo a la derecha y la frase siempre completa (probado con las 43 frases, 5 nombres y 4 anchos). Desenfoque del cristal en capa aparte (arregla el borroso de arriba del texto en iPhone). Easter egg: «👑 Ámbar: top 1 inamovible» junto a «Marca rápida» en cerveza.
+
 - Quitado del todo el velo de color de arriba detrás de los títulos. Ámbar bloqueada como primera marca de cerveza.
 
 - Con el teclado abierto solo salen «Listo» y «Añadir» (sin «Más detalles»). Botones del Resumen con la misma separación. «Compartir» más discreto. Velo superior más suave. Aviso de «Añadida» con la frase completa y «Deshacer» debajo. Importar copia explicado mejor.

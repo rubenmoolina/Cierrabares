@@ -46,9 +46,10 @@ export function Glass({
         style={[
           { borderRadius: radius, overflow: 'hidden', borderWidth: 1, borderColor: c.glassBorder },
           isWeb && { backgroundColor: strong ? c.glassStrong : c.glass },
-          webBlur(blur),
         ]}
       >
+        {/* El desenfoque va en una capa aparte, detrás del contenido: pegado al contenedor, Safari de iPhone lo pintaba sobre el borde de arriba del texto. */}
+        {isWeb && blur > 0 ? <View pointerEvents="none" style={[StyleSheet.absoluteFill, webBlur(blur)]} /> : null}
         {!isWeb && (
           <>
             {blur > 0 ? <BlurView intensity={blur * 2} tint={isDark ? 'dark' : 'light'} style={StyleSheet.absoluteFill} /> : null}

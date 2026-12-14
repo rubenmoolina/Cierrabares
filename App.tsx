@@ -177,7 +177,8 @@ function Main() {
       });
       showToast({
         title: 'Añadida',
-        text: `${drinkTitle(d)}\n${addPhrase()}`,
+        text: drinkTitle(d),
+        detail: addPhrase(),
         icon: d.type,
         color: TINTS[d.type].main,
         actionLabel: 'Deshacer',

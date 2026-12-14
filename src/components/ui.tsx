@@ -48,8 +48,11 @@ export function Group({
   children,
   style,
   flush,
+  headerRight,
 }: {
   header?: string;
+  /** Texto pequeño a la derecha de la cabecera del grupo. */
+  headerRight?: React.ReactNode;
   footer?: string;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
@@ -61,7 +64,10 @@ export function Group({
   return (
     <View style={[{ marginBottom: 22 }, style]}>
       {header ? (
-        <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 7, marginLeft: 16 }}>{header}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 7, marginHorizontal: 16 }}>
+          <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600', flexShrink: 1 }}>{header}</Text>
+          {headerRight}
+        </View>
       ) : null}
       <Glass radius={22}>
         {items.map((ch, i) => (
