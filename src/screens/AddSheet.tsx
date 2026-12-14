@@ -240,7 +240,7 @@ function FormBody({
     const r = await searchOnline(q, type);
     setOnline((cur) => (cur && cur.q === q ? (r.status === 'ok' ? { q, state: 'ok', hits: r.hits } : { q, state: 'error', hits: [] }) : cur));
   }
-  const popular = useMemo(() => popularNames(type, 8, history), [type, history]);
+  const popular = useMemo(() => popularNames(type, 16, history), [type, history]);
   // Mezclas ordenadas por las que más pides tú; si no hay historial, las clásicas primero.
   const mixersQuick = useMemo(() => {
     const n = new Map<string, number>();
@@ -385,7 +385,7 @@ function FormBody({
     const brandGroup = (
       <Group header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
-          {popular.slice(0, 6).map((p) => {
+          {popular.slice(0, 12).map((p) => {
             const active = isCoctel ? !!f.variety.trim() && normalize(f.variety) === normalize(p) : [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));
             return (
               <Chip
