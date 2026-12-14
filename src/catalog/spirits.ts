@@ -242,12 +242,12 @@ export const MIXERS: string[] = [
   'Kas Naranja',
   'Kas Limón',
   'Red Bull',
+  'Monster',
   'Zumo de naranja',
   'Zumo de piña',
   'Nestea',
   'Soda',
   'Ginger ale',
-  'Ginger beer',
   'Limón',
   'Sin mezcla (solo)',
 ];

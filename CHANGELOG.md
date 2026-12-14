@@ -2,6 +2,10 @@
 
 ## 2.0.5 (en curso)
 
+- Cubata, menú rápido rediseñado: «Mezcla predilecta» (3 combinaciones en una línea que aprenden de lo que pides; por defecto Ron cola, Vodka limón y Gin tonic) y «Haz tu mezcla» (Licor, Refresco y, al elegir licor, sus marcas). El menú normal (Más detalles) sigue igual, con todo.
+
+- Sprite vuelve a salir en los refrescos del cubata (mejor cálculo de cuántas burbujas caben). «Ginger beer» se cambia por «Monster». Al desplegar «Más detalles», las burbujas tienen el mismo tamaño que en el menú rápido.
+
 - iPhone (icono de inicio): contra el difuminado que iOS 26 pinta arriba, franja fija opaca con degradado de salida y los títulos más abajo (sin reinstalar el icono).
 
 - El aviso de resumen al abrir la app sale una sola vez por resumen (antes volvía cada vez). El recap del año llega en Nochebuena (24 de diciembre) y dura hasta el 31 de enero.

@@ -280,6 +280,22 @@ export function popularNames(type: DrinkType, n = 8, history: Drink[] = []): str
   return names.slice(0, n);
 }
 
+/** Marcas de cubata de una base (Ron, Ginebra…): primero las que más pides tú y luego las del catálogo. */
+export function brandsOfBase(base: string, n = 8, history: Drink[] = []): string[] {
+  const out: string[] = [];
+  const add = (b: string) => {
+    if (b && normalize(b) !== normalize(base) && !out.some((x) => normalize(x) === normalize(b))) out.push(b);
+  };
+  const counts = new Map<string, number>();
+  for (const d of history) {
+    if (d.type !== 'cubata' || normalize(d.variety) !== normalize(base) || !d.brand) continue;
+    counts.set(d.brand, (counts.get(d.brand) ?? 0) + 1);
+  }
+  [...counts.entries()].sort((a, b) => b[1] - a[1]).forEach(([b]) => add(b));
+  for (const s of POOLS.cubata) if (normalize(s.fill.variety ?? '') === normalize(base)) add(s.fill.brand ?? s.title);
+  return out.slice(0, n);
+}
+
 /** Cantidades y graduación que sugiere un cóctel del catálogo, por nombre. */
 export function cocktailDefaults(name: string): { abv?: number; ml?: number } | undefined {
   const n = normalize(name);

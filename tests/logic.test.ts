@@ -5,7 +5,7 @@ import { parseCsv, toCsv } from '../src/csv';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
 import { defaultAbv, drinkMetrics } from '../src/nutrition';
-import { cocktailDefaults, popularNames, searchCatalog } from '../src/catalog';
+import { cocktailDefaults, popularNames, searchCatalog, brandsOfBase } from '../src/catalog';
 import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
 import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
@@ -514,4 +514,12 @@ test('Easter egg: Ámbar siempre la primera marca rápida de cerveza, aunque tu 
   assert.equal(popularNames('cerveza', 10, hist)[0], 'Ámbar');
   assert.equal(popularNames('cerveza', 10, hist)[1], 'Mahou');
   assert.notEqual(popularNames('vino', 10, hist)[0], 'Ámbar');
+});
+
+test('brandsOfBase: marcas de ron para el cubata, las tuyas primero', () => {
+  const base = brandsOfBase('Ron', 5);
+  assert.ok(base.length > 0 && base.every((b) => normalize(b) !== 'ron'));
+  const mk = (i: number) => ({ id: 'r' + i, type: 'cubata', brand: 'Santa Teresa', variety: 'Ron', mixer: 'Coca-Cola', date: '2026-12-01', createdAt: i }) as any;
+  assert.equal(brandsOfBase('Ron', 5, [mk(1), mk(2)])[0], 'Santa Teresa');
+  assert.deepEqual(brandsOfBase('Inventado'), []);
 });

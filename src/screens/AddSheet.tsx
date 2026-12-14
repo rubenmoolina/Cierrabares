@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
 import { Button, ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
-import { MIXERS, popularNames, searchCatalog } from '../catalog';
+import { CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from '../catalog';
 import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
@@ -170,6 +170,15 @@ export default function AddSheet({
   );
 }
 
+// Mezcla predilecta del cubata: aprende de lo que pides; si aún no hay historial, las tres de siempre.
+const DEFAULT_COMBOS: { base: string; mixer: string }[] = [
+  { base: 'Ron', mixer: 'Coca-Cola' },
+  { base: 'Vodka', mixer: 'Fanta Limón' },
+  { base: 'Ginebra', mixer: 'Tónica' },
+];
+const MIX_SHORT: Record<string, string> = { 'Coca-Cola': 'cola', 'Coca-Cola Zero': 'cola zero', Tónica: 'tónica', 'Fanta Naranja': 'naranja', 'Fanta Limón': 'limón', Sprite: 'sprite', '7UP': '7up', 'Kas Naranja': 'kas naranja', 'Kas Limón': 'kas limón', 'Red Bull': 'red bull', Monster: 'monster', 'Zumo de naranja': 'naranja', 'Zumo de piña': 'piña', Nestea: 'nestea', Soda: 'soda', 'Ginger ale': 'ginger ale', Limón: 'limón' };
+const comboLabel = (base: string, mixer: string) => (base === 'Ginebra' && mixer === 'Tónica' ? 'Gin tonic' : `${base === 'Ginebra' ? 'Gin' : base} ${MIX_SHORT[mixer] ?? mixer.toLowerCase()}`);
+
 function FormBody({
   type,
   editing,
@@ -250,13 +259,13 @@ function FormBody({
   // El menú rápido siempre ocupa el mismo número de filas: 3 de marcas (4 en vino y cóctel) y 2 de mezclas.
   const sheetW = Math.min(useWindowDimensions().width, MAX_WIDTH);
   const brandRows = type === 'vino' || type === 'coctel' ? 4 : 3;
-  const quickBrands = useMemo(() => fitChips(popular, { width: sheetW - 62, rows: brandRows }), [popular, sheetW, brandRows]);
+  const quickBrands = useMemo(() => fitChips(popular, { width: sheetW - 62, rows: brandRows, charW: 7.4 }), [popular, sheetW, brandRows]);
   // Mezclas ordenadas por las que más pides tú; si no hay historial, las clásicas primero.
   const mixersQuick = useMemo(() => {
     const n = new Map<string, number>();
     for (const d of history) if (d.type === 'cubata' && d.mixer) n.set(d.mixer, (n.get(d.mixer) ?? 0) + 1);
     const mine = [...n.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]).filter((m) => MIXERS.includes(m));
-    return fitChips([...new Set([...mine, ...MIXERS])], { width: sheetW - 70, rows: 2 });
+    return fitChips([...new Set([...mine, ...MIXERS])], { width: sheetW - 70, rows: 2, charW: 7.4 });
   }, [history, sheetW]);
 
   function applyFill(fill: Fill) {
@@ -339,12 +348,12 @@ function FormBody({
   const fmtChips =
     type === 'cerveza' ? (
       <>
-        <ChipsRow small={!expanded} label="Formato · grifo" options={formats.filter((x) => x.group === 'grifo').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
-        <ChipsRow small={!expanded} label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella' && (expanded || x.label !== 'Litrona')).map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+        <ChipsRow small label="Formato · grifo" options={formats.filter((x) => x.group === 'grifo').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+        <ChipsRow small label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella' && (expanded || x.label !== 'Litrona')).map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
       </>
     ) : (
       <ChipsRow
-        small={!expanded}
+        small
         label={type === 'cubata' ? 'Cantidad de licor' : type === 'coctel' ? 'Tamaño' : 'Formato'}
         options={formats.map((x) => x.label)}
         value={f.format}
@@ -354,6 +363,7 @@ function FormBody({
     );
   const varietyChips = VARIETY_CHIPS[type].length ? (
     <ChipsRow
+      small
       label={type === 'cerveza' ? 'Estilo' : type === 'vino' || type === 'sidra' ? 'Tipo' : type === 'cubata' ? 'Licor base' : 'Categoría'}
       options={VARIETY_CHIPS[type]}
       value={f.variety}
@@ -404,6 +414,38 @@ function FormBody({
       ) : null}
     </View>
   );
+
+  // --- Cubata, menú rápido: mezcla predilecta + «haz tu mezcla» ---
+  const baseNow = CUBATA_BASES.find((b) => [f.variety, f.brand].some((x) => x.trim() && normalize(x) === normalize(b)));
+  const combos = useMemo(() => {
+    const n = new Map<string, { base: string; mixer: string; n: number }>();
+    for (const d of history) {
+      if (d.type !== 'cubata' || !d.mixer || d.mixer.startsWith('Sin mezcla')) continue;
+      const base = CUBATA_BASES.find((b) => [d.variety, d.brand].some((x) => x && normalize(x) === normalize(b)));
+      if (!base) continue;
+      const k = `${base}|${d.mixer}`;
+      const e = n.get(k) ?? { base, mixer: d.mixer, n: 0 };
+      e.n += 1;
+      n.set(k, e);
+    }
+    const mine = [...n.values()].sort((a, b) => b.n - a.n).map(({ base, mixer }) => ({ base, mixer }));
+    const all = [...mine, ...DEFAULT_COMBOS].filter((c1, i, arr) => arr.findIndex((c2) => c2.base === c1.base && c2.mixer === c1.mixer) === i);
+    const labels = all.slice(0, 3).map((c1) => comboLabel(c1.base, c1.mixer));
+    const keep = fitChips(labels, { width: sheetW - 62, rows: 1, charW: 7.4 });
+    return all.slice(0, keep.length);
+  }, [history, sheetW]);
+  const baseChips = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const d of history) {
+      if (d.type !== 'cubata') continue;
+      const b = CUBATA_BASES.find((x) => [d.variety, d.brand].some((y) => y && normalize(y) === normalize(x)));
+      if (b) n.set(b, (n.get(b) ?? 0) + 1);
+    }
+    const mine = [...n.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]);
+    return [...new Set([...mine, 'Whisky', 'Ginebra', 'Ron', 'Vodka', ...CUBATA_BASES])].slice(0, 4);
+  }, [history]);
+  const baseBrands = useMemo(() => (baseNow ? fitChips(brandsOfBase(baseNow, 12, history), { width: sheetW - 70, rows: 1, charW: 7.4 }) : []), [baseNow, history, sheetW]);
+  const pickBase = (b: string) => setF((p) => (baseNow === b ? { ...p, brand: '', product: '', variety: '' } : { ...p, brand: b, product: '', variety: b }));
 
   if (!expanded) {
     // Cóctel: lo que se pide es la receta (con ella se conoce el tamaño); en el resto, primero el formato.
@@ -469,11 +511,32 @@ function FormBody({
             {isCoctel && brandGroup}
             {type !== 'chupito' && <Group>{fmtChips}</Group>}
             {type === 'cubata' && (
-              <Group>
-                <ChipsRow small={!expanded} label="Mezcla" options={mixersQuick} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
-              </Group>
+              <>
+                <Group header="Mezcla predilecta" headerRight={<Text style={{ color, fontSize: 12.5, fontWeight: '700' }}>Aprende de lo que pides</Text>}>
+                  <View style={{ flexDirection: 'row', gap: 6, padding: 12 }}>
+                    {combos.map((cb) => (
+                      <Chip
+                        key={cb.base + cb.mixer}
+                        grow
+                        small
+                        label={comboLabel(cb.base, cb.mixer)}
+                        color={color}
+                        active={baseNow === cb.base && f.mixer === cb.mixer}
+                        onPress={() => setF((p) => (baseNow === cb.base && p.mixer === cb.mixer ? { ...p, brand: '', product: '', variety: '', mixer: '' } : { ...p, brand: baseNow === cb.base && p.brand ? p.brand : cb.base, product: baseNow === cb.base ? p.product : '', variety: cb.base, mixer: cb.mixer }))}
+                      />
+                    ))}
+                  </View>
+                </Group>
+                <Group header="Haz tu mezcla">
+                  <ChipsRow small label="Licor" options={baseChips} value={baseNow ?? ''} color={color} onChange={pickBase} />
+                  <ChipsRow small label="Refresco" options={mixersQuick} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
+                  {baseBrands.length > 0 ? (
+                    <ChipsRow small label={`Marca de ${baseNow?.toLowerCase()}`} options={baseBrands} value={[f.brand, f.product].find((x) => baseBrands.some((b) => normalize(b) === normalize(x))) ?? ''} color={color} onChange={(v) => setF((p) => (normalize(p.brand) === normalize(v) ? { ...p, brand: baseNow ?? '', product: '' } : { ...p, brand: v, product: '', variety: baseNow ?? p.variety }))} />
+                  ) : null}
+                </Group>
+              </>
             )}
-            {!isCoctel && brandGroup}
+            {!isCoctel && type !== 'cubata' && brandGroup}
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
             {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
           </FadeIn></TapAway>
@@ -491,6 +554,7 @@ function FormBody({
         {prefill && !editing ? (
           <Group header="Categoría" footer={prefill.note}>
             <ChipsRow
+              small
               label="Es…"
               options={DRINK_TYPES.map((x) => x.label)}
               value={typeInfo(type).label}
@@ -532,7 +596,7 @@ function FormBody({
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {popular.slice(0, 16).map((p) => (
-                <Chip key={p} grow label={p} color={color} onPress={() => setSearch(p)} />
+                <Chip key={p} grow small label={p} color={color} onPress={() => setSearch(p)} />
               ))}
             </View>
           )}
@@ -555,7 +619,7 @@ function FormBody({
           {type !== 'cubata' && type !== 'coctel' && type !== 'otros' && varietyChips}
           {type === 'vino' && <FieldRow label="Denominación" value={f.region} onChangeText={(v) => set('region', v)} placeholder="Rioja, Rueda…" />}
           {type === 'cubata' && (
-            <ChipsRow label="Mezcla" options={MIXERS} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
+            <ChipsRow small label="Mezcla" options={MIXERS} value={f.mixer} color={color} onChange={(v) => set('mixer', v)} />
           )}
           {type !== 'chupito' && type !== 'cerveza' && fmtChips}
           {type !== 'chupito' && type !== 'cerveza' && <FieldRow label="Cantidad ml" value={f.ml} onChangeText={(v) => set('ml', v)} keyboardType="number-pad" placeholder={type === 'cubata' ? 'Licor servido' : 'Opcional'} />}
@@ -573,6 +637,7 @@ function FormBody({
 
         <Group header="Cuándo y dónde">
           <ChipsRow
+            small
             label="Fecha rápida"
             options={['Hoy', 'Ayer']}
             value={f.date === todayStr() ? 'Hoy' : f.date === yesterdayStr() ? 'Ayer' : ''}
