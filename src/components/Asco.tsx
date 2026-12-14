@@ -8,7 +8,7 @@ import { ASCO_WARNING_SHORT, formatPts, lineFor } from '../asco';
 import type { AscoCard, EarnedCard, Rank } from '../asco';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { chapa, tap } from '../haptics';
+import { chapa } from '../haptics';
 import { ms, spring } from '../motion';
 
 export const DIAMOND = '#F5B83D';
@@ -110,10 +110,10 @@ export function AscoPopup({ cards, rankUp, onClose, onOpenSummary }: { cards: Ea
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 90, justifyContent: 'center', alignItems: 'center', paddingHorizontal: 22 }]} pointerEvents="box-none">
       <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.scrim, opacity: a }]}>
-        <Pressable style={StyleSheet.absoluteFill} onPress={() => { tap(); close(); }} accessibilityLabel="Cerrar Ascómetro" />
+        <Pressable style={StyleSheet.absoluteFill} onPress={() => { close(); }} accessibilityLabel="Cerrar Ascómetro" />
       </Animated.View>
       <Animated.View style={{ width: '100%', maxWidth: 380, marginTop: pt(0) as any, opacity: a, transform: [{ scale: a.interpolate({ inputRange: [0, 1], outputRange: [0.7, 1] }) }, { translateY: a.interpolate({ inputRange: [0, 1], outputRange: [40, 0] }) }] }}>
-        <Pressable onPress={() => { tap(); close(); }} accessibilityRole="button">
+        <Pressable onPress={() => { close(); }} accessibilityRole="button">
           {/* Fondo casi opaco: con el cristal solo, se transparentaba el texto de la pantalla de debajo y se veía mezclado. */}
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 30, backgroundColor: c.bg, opacity: 0.93 }} />
           <Glass strong radius={30} blur={30} tintColor={cc + '22'} contentStyle={{ padding: 22, alignItems: 'center', gap: 10 }}>
@@ -142,7 +142,6 @@ export function AscoPopup({ cards, rankUp, onClose, onOpenSummary }: { cards: Ea
             {extra > 0 ? (
               <Pressable
                 onPress={() => {
-                  tap();
                   onOpenSummary?.();
                   close();
                 }}

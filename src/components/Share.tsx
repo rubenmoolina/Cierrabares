@@ -8,12 +8,10 @@ import { RankBadge } from './Asco';
 import { Rise, EnterContext } from './Rise';
 import { Sheet } from './Sheet';
 import { Button } from './ui';
-import { NEUTRAL_TINT, TINTS, kindTint, roundedFont, useTheme } from '../theme';
+import { NEUTRAL_TINT, kindTint, roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { typeInfo } from '../types';
 import { kindLabel } from '../types';
 import type { DrinkType, StatKind } from '../types';
-import { tap } from '../haptics';
 import { ms } from '../motion';
 import { equivalence, litresLabel } from '../equivalences';
 
@@ -39,7 +37,6 @@ export interface ShareData {
 }
 
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const col = (t?: StatKind) => (t ? kindTint(t).main : NEUTRAL_TINT.main);
 const heroTint = (d: ShareData) => (d.byType[0] ? { main: NEUTRAL_TINT.main, alt: kindTint(d.byType[0].type).main } : NEUTRAL_TINT);
 
@@ -455,8 +452,8 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
           </EnterContext.Provider>
         </View>
         <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', top: pt(96) as any }]}>
-          <Pressable style={{ flex: 1 }} onPress={() => { tap(); setI((n) => Math.max(0, n - 1)); }} accessibilityLabel="Anterior" />
-          <Pressable style={{ flex: 2 }} onPress={() => { tap(); if (i >= slides.length - 1) onClose(); else setI(i + 1); }} accessibilityLabel="Siguiente" />
+          <Pressable style={{ flex: 1 }} onPress={() => { setI((n) => Math.max(0, n - 1)); }} accessibilityLabel="Anterior" />
+          <Pressable style={{ flex: 2 }} onPress={() => { if (i >= slides.length - 1) onClose(); else setI(i + 1); }} accessibilityLabel="Siguiente" />
         </View>
       </View>
     </Modal>

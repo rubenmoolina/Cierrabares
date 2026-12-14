@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Aviso «Añadida»: el icono queda centrado respecto a las dos primeras filas de texto y «Deshacer» va debajo. Limpieza interna del código (restos de la vibración al tocar y código sin usar).
+
 - Cubata, menú rápido rediseñado: «Mezcla predilecta» (3 combinaciones en una línea que aprenden de lo que pides; por defecto Ron cola, Vodka limón y Gin tonic) y «Haz tu mezcla» (Licor, Refresco y, al elegir licor, sus marcas). El menú normal (Más detalles) sigue igual, con todo.
 
 - Sprite vuelve a salir en los refrescos del cubata (mejor cálculo de cuántas burbujas caben). «Ginger beer» se cambia por «Monster». Al desplegar «Más detalles», las burbujas tienen el mismo tamaño que en el menú rápido.

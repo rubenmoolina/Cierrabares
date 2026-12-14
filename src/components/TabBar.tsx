@@ -4,7 +4,6 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
-import { tap } from '../haptics';
 import { useSwallowClicks } from './Rise';
 import { ms } from '../motion';
 
@@ -60,8 +59,7 @@ export function TabBar({
       posNow.current = value;
       const r = Math.max(0, Math.min(TABS.length - 1, Math.round(value)));
       setLive((prev) => {
-        if (prev !== r && scrubbing.current) tap();
-        return r;
+                return r;
       });
     });
     return () => pos.removeListener(id);
@@ -149,7 +147,6 @@ export function TabBar({
                 <Pressable
                   key={t.key}
                   onPress={() => {
-                    tap();
                     onChange(i);
                   }}
                   accessibilityRole="tab"

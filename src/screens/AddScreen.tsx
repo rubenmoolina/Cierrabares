@@ -8,7 +8,6 @@ import { dayHeader } from '../dates';
 import { TINTS, useTheme } from '../theme';
 import { ADD_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
-import { tap } from '../haptics';
 
 /** Fase 1: elegir qué te has tomado. La fase 2 es la hoja AddSheet. */
 export default function AddScreen({
@@ -49,7 +48,6 @@ export default function AddScreen({
             <Pressable
               key={t.key}
               onPress={() => {
-                tap();
                 onPick(t.key);
               }}
               accessibilityRole="button"
@@ -73,7 +71,6 @@ export default function AddScreen({
       {canScan ? (
         <Pressable
           onPress={() => {
-            tap();
             onScan();
           }}
           accessibilityRole="button"

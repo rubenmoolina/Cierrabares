@@ -51,9 +51,6 @@ function webVibrate(pattern: number | number[]) {
   }
 }
 
-/** Toque suave: ya no vibra (demasiada vibración y, con zumbadores mal calibrados, queda mal). Se mantiene para no tocar los sitios que lo llaman. */
-export function tap(): void {}
-
 /** Bebida guardada. */
 export function success(): void {
   if (!enabled) return;

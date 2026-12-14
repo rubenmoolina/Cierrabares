@@ -17,7 +17,6 @@ import type { PeriodKind } from '../summaries';
 import { kindTint, roundedFont, TINTS, useTheme } from '../theme';
 import { kindIcon, kindLabel } from '../types';
 import type { Drink } from '../types';
-import { tap } from '../haptics';
 
 const KINDS: { key: PeriodKind; label: string }[] = [
   { key: 'night', label: 'Noche' },
@@ -130,7 +129,6 @@ export default function SummaryScreen({
         };
 
   const step = (delta: number) => {
-    tap();
     setAnchor((a) => shiftAnchor(kind, a, delta));
   };
 
@@ -141,7 +139,6 @@ export default function SummaryScreen({
         stats.total > 0 ? (
           <Pressable
             onPress={() => {
-              tap();
               onShare(shareData);
             }}
             accessibilityRole="button"
@@ -211,10 +208,10 @@ export default function SummaryScreen({
             >
               {life ? (
                 <View>
-                  <Pressable onPress={() => { tap(); setShowRanks((v) => !v); }} accessibilityRole="button" accessibilityLabel="Ver todos los niveles" style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
+                  <Pressable onPress={() => { setShowRanks((v) => !v); }} accessibilityRole="button" accessibilityLabel="Ver todos los niveles" style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
                     <Text style={{ color: diamondText(isDark), fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginVertical: 4 }}>
-                      <Pressable onPress={() => { tap(); setSecret((n) => n + 1); }} accessibilityLabel="Insignia de tu rango" hitSlop={6}>
+                      <Pressable onPress={() => { setSecret((n) => n + 1); }} accessibilityLabel="Insignia de tu rango" hitSlop={6}>
                         <RankBadge icon={life.rank.icon} size={56} />
                       </Pressable>
                       <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22, flex: 1 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>

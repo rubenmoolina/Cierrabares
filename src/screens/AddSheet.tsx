@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';

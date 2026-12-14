@@ -5,7 +5,6 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { tap } from '../haptics';
 import { Rise, flatten } from './Rise';
 
 /** Pantalla con título grande al estilo iOS. */
@@ -127,7 +126,6 @@ export function Row({
   return (
     <Pressable
       onPress={() => {
-        tap();
         onPress();
       }}
       accessibilityRole="button"
@@ -245,7 +243,6 @@ export function Chip({
   return (
     <Pressable
       onPress={() => {
-        tap();
         onPress();
       }}
       accessibilityRole="button"
@@ -309,7 +306,6 @@ export function Button({
     <Pressable
       disabled={disabled}
       onPress={() => {
-        tap();
         onPress();
       }}
       accessibilityRole="button"
@@ -375,7 +371,6 @@ export function Segmented({
           <Pressable
             key={o.key}
             onPress={() => {
-              tap();
               onChange(o.key);
             }}
             accessibilityRole="button"
@@ -401,7 +396,6 @@ export function Stars({ value, onChange, size = 30 }: { value?: number; onChange
             key={n}
             disabled={!onChange}
             onPress={() => {
-              tap();
               onChange?.(value === n ? undefined : n);
             }}
             accessibilityLabel={`${n} estrellas`}

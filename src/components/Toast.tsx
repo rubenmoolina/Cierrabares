@@ -77,9 +77,10 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
               if (toast.onPress) dismiss();
             }}
             accessibilityRole={toast.onPress ? 'button' : 'alert'}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14 }}
+            style={{ padding: 14 }}
           >
-            <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: color + '2E', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ flexDirection: 'row', alignItems: toast.text || toast.detail ? 'flex-start' : 'center', gap: 12 }}>
+            <View style={{ width: 38, height: 38, borderRadius: 12, backgroundColor: color + '2E', alignItems: 'center', justifyContent: 'center', marginTop: toast.text || toast.detail ? 1 : 0 }}>
               <Icon name={toast.icon ?? 'check'} size={22} color={color} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
@@ -97,13 +98,20 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                 ) : null}
               </View>
               {toast.text && !toast.detail ? (
-                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={3}>
+                <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19, marginTop: 1 }} numberOfLines={3}>
                   {toast.text}
                 </Text>
               ) : null}
               {toast.detail ? (
-                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }}>{toast.detail}</Text>
+                <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19, marginTop: 1 }}>{toast.detail}</Text>
               ) : null}
+            </View>
+            {toast.sticky ? (
+              <Pressable onPress={dismiss} hitSlop={10} accessibilityLabel="Cerrar aviso">
+                <Icon name="x" size={18} color={c.textSecondary} />
+              </Pressable>
+            ) : null}
+            </View>
               {toast.actionLabel ? (
                 <Pressable
                   onPress={() => {
@@ -117,12 +125,6 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                   <Text style={{ color, fontSize: 14, fontWeight: '700' }}>{toast.actionLabel}</Text>
                 </Pressable>
               ) : null}
-            </View>
-            {toast.sticky ? (
-              <Pressable onPress={dismiss} hitSlop={10} accessibilityLabel="Cerrar aviso">
-                <Icon name="x" size={18} color={c.textSecondary} />
-              </Pressable>
-            ) : null}
           </Pressable>
         </Glass>
       </View>

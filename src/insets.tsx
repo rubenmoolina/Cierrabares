@@ -157,10 +157,6 @@ export function useKeyboardBox(): KeyboardBox {
   return box;
 }
 
-export function useKeyboardHeight(): number {
-  return useKeyboardBox().kb;
-}
-
 /** En la web: ¿hay un campo de texto enfocado? (con un pequeño margen al pasar de un campo a otro). */
 export function useTyping(): boolean {
   const [typing, setTyping] = React.useState(false);
