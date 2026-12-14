@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimen
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
-import { Button, ChipsRow, dismissKeyboard, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
+import { Button, ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
@@ -437,8 +437,8 @@ function FormBody({
           onContentSizeChange={(_, h) => setQuickH(Math.round(h))}
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}
           keyboardShouldPersistTaps="handled"
-          keyboardDismissMode="on-drag"
-          onScrollBeginDrag={Platform.OS === 'web' ? dismissKeyboard : undefined}
+          keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'}
+          onScrollBeginDrag={Platform.OS === 'web' ? dismissOnDrag : undefined}
           showsVerticalScrollIndicator={false}
         >
           <TapAway><FadeIn>
@@ -473,7 +473,7 @@ function FormBody({
 
   return (
     <>
-      <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScrollBeginDrag={Platform.OS === 'web' ? dismissKeyboard : undefined} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'} onScrollBeginDrag={Platform.OS === 'web' ? dismissOnDrag : undefined} showsVerticalScrollIndicator={false}>
         <TapAway><FadeIn>
         {pairRow}
         {prefill && !editing ? (
@@ -600,6 +600,19 @@ function FormBody({
 /** Aparece con un fundido suave al cambiar de paso en la hoja. */
 /** Tocar en un hueco del formulario esconde el teclado (los chips y campos siguen funcionando). */
 function TapAway({ children }: { children: React.ReactNode }) {
+  if (Platform.OS === 'web') {
+    // En la web, un Pressable envolvente le quita el foco al campo recién tocado: se mira el toque a mano.
+    return (
+      <View
+        onTouchEnd={(e: any) => {
+          const t = e?.target;
+          if (!t?.closest?.('input, textarea, [contenteditable], [role="button"], button, a')) dismissKeyboard();
+        }}
+      >
+        {children}
+      </View>
+    );
+  }
   return (
     <Pressable onPress={dismissKeyboard} accessible={false} focusable={false}>
       {children}

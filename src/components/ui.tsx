@@ -47,11 +47,14 @@ export function Group({
   footer,
   children,
   style,
+  flush,
 }: {
   header?: string;
   footer?: string;
   children: React.ReactNode;
   style?: StyleProp<ViewStyle>;
+  /** Las líneas de separación llegan de borde a borde (para grupos con un bloque de color a todo el ancho). */
+  flush?: boolean;
 }) {
   const { c } = useTheme();
   const items = React.Children.toArray(children).filter(Boolean);
@@ -64,7 +67,7 @@ export function Group({
         {items.map((ch, i) => (
           <View key={i}>
             {ch}
-            {i < items.length - 1 ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: 16 }} /> : null}
+            {i < items.length - 1 ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: flush ? 0 : 16 }} /> : null}
           </View>
         ))}
       </Glass>
@@ -143,7 +146,16 @@ export function dismissKeyboard(): void {
 export const fieldScroll: { ref: any } = { ref: null };
 
 /** Al tocar un campo, la pantalla se ajusta para que se vea por encima del teclado. */
+let lastFocusAt = 0;
+
+/** Esconde el teclado al arrastrar la hoja, salvo el movimiento que hace la propia pantalla al ajustarse a un campo recién tocado. */
+export function dismissOnDrag(): void {
+  if (Date.now() - lastFocusAt < 1200) return;
+  dismissKeyboard();
+}
+
 function revealField(e: any) {
+  lastFocusAt = Date.now();
   const node = e?.target;
   setTimeout(() => {
     try {

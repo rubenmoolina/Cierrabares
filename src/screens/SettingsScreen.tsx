@@ -63,6 +63,13 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
 
   return (
     <Screen title="Ajustes">
+      <Group header="Resumen" footer="Una noche va de las 6:00 a las 6:00: la madrugada del domingo cuenta en la noche del sábado.">
+        <View style={{ padding: 14, gap: 8 }}>
+          <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>El fin de semana empieza el</Text>
+          <Segmented options={[{ key: '4', label: 'Viernes' }, { key: '5', label: 'Sábado' }]} value={String(settings.weekendStart)} onChange={(k) => onSettings({ weekendStart: k === '5' ? 5 : 4 })} />
+        </View>
+      </Group>
+
       <Group
         header="Avisos"
         footer={
@@ -115,14 +122,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         </Pressable>
       )}
 
-      <Group header="Resumen" footer="Una noche va de las 6:00 a las 6:00: la madrugada del domingo cuenta en la noche del sábado.">
-        <View style={{ padding: 14, gap: 8 }}>
-          <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>El fin de semana empieza el</Text>
-          <Segmented options={[{ key: '4', label: 'Viernes' }, { key: '5', label: 'Sábado' }]} value={String(settings.weekendStart)} onChange={(k) => onSettings({ weekendStart: k === '5' ? 5 : 4 })} />
-        </View>
-      </Group>
-
-      <Group header="Tus datos" footer="Todo se guarda solo en este dispositivo. Exporta de vez en cuando para no perderlo si cambias de móvil o borras los datos del navegador.">
+      <Group flush header="Tus datos" footer="Todo se guarda solo en este dispositivo. Exporta de vez en cuando para no perderlo si cambias de móvil o borras los datos del navegador.">
         <View style={{ flexDirection: 'row', gap: 12, padding: 14, backgroundColor: c.accent + '18' }}>
           <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="sparkle" size={22} color="#fff" strokeWidth={1.9} />
