@@ -88,9 +88,12 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                   {toast.title}
                 </Text>
                 {toast.text && toast.detail ? (
-                  <Text style={{ color, fontSize: 14, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
-                    {toast.text}
-                  </Text>
+                  <>
+                    <Text style={{ color: c.textSecondary, fontSize: 17, fontWeight: '800', opacity: 0.85 }}>·</Text>
+                    <Text style={{ color, fontSize: 14, fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+                      {toast.text}
+                    </Text>
+                  </>
                 ) : null}
               </View>
               {toast.text && !toast.detail ? (

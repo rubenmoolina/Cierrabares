@@ -70,7 +70,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         </View>
       </Group>
 
-      <Group footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y 31 de diciembre (recap). La vibración en iPhone necesita Safari 17.4 o más.' : 'Los avisos del móvil solo van en la app. La vibración en iPhone necesita Safari 17.4 o más.'}>
+      <Group footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y 31 de diciembre (recap). Estos dos ajustes son solo para la app de Android (APK).' : 'Estos dos ajustes son solo para la app de Android (APK): en la web del iPhone no funcionan.'}>
         <Row
           icon="bell"
           title="Avisos de resumen"
