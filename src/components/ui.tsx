@@ -58,7 +58,7 @@ export function Group({
   return (
     <View style={[{ marginBottom: 22 }, style]}>
       {header ? (
-        <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600', marginBottom: 7, marginLeft: 16 }}>{header}</Text>
+        <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 7, marginLeft: 16 }}>{header}</Text>
       ) : null}
       <Glass radius={22}>
         {items.map((ch, i) => (
@@ -68,7 +68,7 @@ export function Group({
           </View>
         ))}
       </Glass>
-      {footer ? <Text style={{ color: c.textTertiary, fontSize: 12.5, lineHeight: 17, marginTop: 7, marginHorizontal: 16 }}>{footer}</Text> : null}
+      {footer ? <Text style={{ color: c.textTertiary, fontSize: 14, lineHeight: 17, marginTop: 7, marginHorizontal: 16 }}>{footer}</Text> : null}
     </View>
   );
 }
@@ -105,7 +105,7 @@ export function Row({
           {title}
         </Text>
         {subtitle ? (
-          <Text style={{ color: c.textSecondary, fontSize: 13.5, marginTop: 2 }} numberOfLines={2}>
+          <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
@@ -203,7 +203,7 @@ export function ChipsRow({
   const { c } = useTheme();
   return (
     <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 }}>
-      <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600', marginBottom: 8 }}>{label}</Text>
+      <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 8 }}>{label}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         {options.map((o) => (
           <Chip key={o} label={o} active={value === o} onPress={() => onChange(value === o ? '' : o)} color={color} />
@@ -362,7 +362,7 @@ export function BarList({ rows, color }: { rows: BarRow[]; color: string }) {
             </Text>
             <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }}>
               {r.valueLabel ?? r.value}
-              {r.sub ? <Text style={{ color: c.textSecondary, fontSize: 12.5, fontWeight: '500' }}>{`  ${r.sub}`}</Text> : null}
+              {r.sub ? <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '500' }}>{`  ${r.sub}`}</Text> : null}
             </Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: c.fill, overflow: 'hidden' }}>
@@ -402,7 +402,7 @@ export function ColumnChart({
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: dense ? 2 : 6, height: height + 36 }}>
       {data.map((d, i) => (
         <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
-          {!dense && d.value > 0 ? <Text style={{ color: c.textSecondary, fontSize: 11, marginBottom: 3 }}>{d.value}</Text> : null}
+          {!dense && d.value > 0 ? <Text style={{ color: c.textSecondary, fontSize: 12, marginBottom: 3 }}>{d.value}</Text> : null}
           <View
             style={{
               width: '100%',
@@ -412,7 +412,7 @@ export function ColumnChart({
               backgroundColor: d.value > 0 ? color : c.fill,
             }}
           />
-          <Text style={{ color: c.textTertiary, fontSize: 11, marginTop: 6, height: 14 }} numberOfLines={1}>
+          <Text style={{ color: c.textTertiary, fontSize: 12, marginTop: 6, height: 14 }} numberOfLines={1}>
             {d.show === false ? '' : d.label}
           </Text>
         </View>
@@ -428,7 +428,7 @@ export function BigNumber({ value, label, color }: { value: string; label: strin
       <Text style={{ color: color ?? c.text, fontSize: 25, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -0.5 }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
-      <Text style={{ color: c.textSecondary, fontSize: 13, marginTop: 2 }} numberOfLines={2}>
+      <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={2}>
         {label}
       </Text>
     </View>
@@ -449,7 +449,7 @@ export function EmptyState({ icon, title, text }: { icon: string; title: string;
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 56 },
   rowIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  chip: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 999 },
+  chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999 },
   button: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 22 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 12 },
   segment: { flexDirection: 'row', borderRadius: 14, padding: 3 },

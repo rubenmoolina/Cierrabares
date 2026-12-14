@@ -55,6 +55,17 @@ function chupitoPool(): Suggestion[] {
     .map((e) => fromItem(e.x));
 }
 
+/**
+ * Destacadas en los campos rápidos: lo que más se pide en España (pacharán, whisky, vermut, aperol…),
+ * por categoría y no por marca, para que salgan arriba aunque aún no haya historial.
+ */
+const generic = (title: string, variety: string, abv?: number): Suggestion => ({ key: `generic|${title}`, title, subtitle: 'Categoría', fill: { brand: title, product: '', variety, abv } });
+const FEATURED: Partial<Record<DrinkType, Suggestion[]>> = {
+  licor: [generic('Pacharán', 'Pacharán'), generic('Whisky', 'Whisky'), generic('Vermut', 'Vermut'), generic('Aperol', 'Licor', 11), generic('Orujo', 'Orujo'), generic('Anís', 'Anís')],
+  chupito: [generic('Pacharán', 'Pacharán'), generic('Orujo', 'Orujo'), generic('Whisky', 'Whisky'), generic('Tequila', 'Tequila')],
+  cubata: [generic('Whisky', 'Whisky'), generic('Ginebra', 'Ginebra'), generic('Ron', 'Ron'), generic('Vodka', 'Vodka')],
+};
+
 const POOLS: Record<Exclude<DrinkType, 'coctel'>, Suggestion[]> = {
   cerveza: BEERS.map(fromItem),
   vino: WINES.map(fromItem),
@@ -105,7 +116,7 @@ export function setExtraCatalog(items: ExtraItem[]): void {
 }
 
 function pool(type: DrinkType): Suggestion[] {
-  const base = type === 'coctel' ? COCKTAIL_POOL : POOLS[type];
+  const base = type === 'coctel' ? COCKTAIL_POOL : [...(FEATURED[type] ?? []), ...POOLS[type]];
   const extra = EXTRA[type];
   return extra?.length ? [...base, ...extra] : base;
 }

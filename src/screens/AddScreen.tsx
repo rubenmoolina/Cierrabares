@@ -62,7 +62,7 @@ export default function AddScreen({
                 </View>
                 <View>
                   <Text style={{ color: c.text, fontSize: 19, fontWeight: '700' }}>{t.label}</Text>
-                  <Text style={{ color: c.textSecondary, fontSize: 13, marginTop: 2 }}>{t.hint}</Text>
+                  <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }}>{t.hint}</Text>
                 </View>
               </Glass>
             </Pressable>
@@ -86,7 +86,7 @@ export default function AddScreen({
             </View>
             <View style={{ flex: 1 }}>
               <Text style={{ color: c.text, fontSize: 17, fontWeight: '700' }}>Escanear código de barras</Text>
-              <Text style={{ color: c.textSecondary, fontSize: 13, marginTop: 2 }}>Rellena la ficha de manera automática con los datos básicos</Text>
+              <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }}>Rellena la ficha de manera automática con los datos básicos</Text>
             </View>
             <Icon name="next" size={18} color={c.textTertiary} />
           </Glass>

@@ -15,6 +15,7 @@ import { kindLabel } from '../types';
 import type { DrinkType, StatKind } from '../types';
 import { tap } from '../haptics';
 import { ms } from '../motion';
+import { equivalence, litresLabel } from '../equivalences';
 
 /** Lo necesario para pintar la tarjeta y las historias de un resumen. */
 export interface ShareData {
@@ -23,6 +24,8 @@ export interface ShareData {
   /** Periodo concreto: «7 – 13 dic 2026», «Noviembre 2026». */
   period: string;
   total: number;
+  /** Volumen total en ml (para los litros del informe). */
+  ml?: number;
   ube: number;
   kcal: number;
   top: { name: string; count: number; type?: DrinkType }[];
@@ -52,6 +55,9 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
   const GOLD = '#F5B83D';
   const a = data.asco;
   const label = (t: string) => ({ cerveza: 'Cerveza', vino: 'Vino', chupito: 'Chupito', cubata: 'Cubata', coctel: 'Cóctel', licor: 'Licor', carajillo: 'Carajillo', sidra: 'Sidra', otros: 'Otros' } as Record<string, string>)[t] ?? t;
+  // Con más de 3 bebidas en la lista, todo se compacta para que quepa sin cortar nada.
+  const rows = data.top.slice(0, 5);
+  const compact = rows.length > 3;
   const rankName = data.rank ? data.rank.title.split(',')[0] : '';
   return (
     <View style={{ width, height: (width * 16) / 9, borderRadius: flat ? 0 : 26 * s, overflow: 'hidden', backgroundColor: '#080A14', paddingHorizontal: 20 * s, paddingTop: 20 * s, paddingBottom: 16 * s, justifyContent: 'space-between' }}>
@@ -61,55 +67,56 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
 
       {/* Cabecera y total: el protagonista */}
       <View>
-        <Text style={{ color: hero, fontSize: 11 * s, fontWeight: '800', letterSpacing: 1.4 * s }}>CIERRABARES</Text>
-        <Text style={{ color: '#fff', fontSize: 25 * s, fontWeight: '800', letterSpacing: -0.5 * s, lineHeight: 29 * s, marginTop: 3 * s }}>{`${['semana', 'noche'].includes(data.noun) ? 'Esta' : 'Este'} es tu ${data.noun}`}</Text>
+        <Text style={{ color: hero, fontSize: 12.5 * s, fontWeight: '800', letterSpacing: 1.4 * s }}>CIERRABARES</Text>
+        <Text style={{ color: '#fff', fontSize: 25 * s, fontWeight: '800', letterSpacing: -0.5 * s, lineHeight: 29 * s, marginTop: 3 * s }}>Informe de daños</Text>
         <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14 * s, fontWeight: '600', marginTop: 2 * s }}>{data.period}</Text>
 
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * s, marginTop: 14 * s }}>
-          <Text style={{ color: '#fff', fontSize: 84 * s, fontWeight: '800', letterSpacing: -3.5 * s, fontFamily: roundedFont, lineHeight: 88 * s }}>{data.total}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * s, marginTop: 10 * s }}>
+          <Text style={{ color: '#fff', fontSize: (compact ? 54 : 68) * s, fontWeight: '800', letterSpacing: -3 * s, fontFamily: roundedFont, lineHeight: (compact ? 58 : 72) * s }}>{data.total}</Text>
           <Text style={{ color: hero, fontSize: 21 * s, fontWeight: '800' }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text>
         </View>
-        <Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 14 * s, fontWeight: '600', marginTop: 2 * s }}>{`${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
+        <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 * s, fontWeight: '700', marginTop: 2 * s }}>{`${data.ml ? `${litresLabel(data.ml)} · ` : ''}${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
+        {data.ml && equivalence(data.ml) ? <Text style={{ color: hero, fontSize: 13.5 * s, fontWeight: '800', lineHeight: 17 * s, marginTop: 5 * s }}>{equivalence(data.ml)}</Text> : null}
         <View style={{ flexDirection: 'row', height: 10 * s, borderRadius: 5 * s, overflow: 'hidden', gap: 2 * s, marginTop: 12 * s }}>
           {data.byType.map((t) => (
             <View key={t.type} style={{ flex: t.count / sum, backgroundColor: col(t.type) }} />
           ))}
         </View>
-        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 11.5 * s, fontWeight: '600', marginTop: 7 * s }}>
+        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13 * s, fontWeight: '700', marginTop: 7 * s }}>
           {data.byType.slice(0, 3).map((t) => `${label(t.type)} ${t.count}`).join('  ·  ')}
         </Text>
       </View>
 
       {/* Lo más pedido */}
-      <View style={{ gap: 6 * s }}>
-        {data.top.slice(0, 3).map((t) => {
+      <View style={{ gap: (compact ? 4 : 6) * s }}>
+        {rows.map((t) => {
           const cc = col(t.type);
           return (
-            <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: cc + '2E', borderRadius: 12 * s, overflow: 'hidden', borderWidth: 1, borderColor: cc + '55' }}>
+            <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: cc + '2E', borderRadius: 12 * s, overflow: 'hidden', borderWidth: 1, borderColor: cc + '55', paddingVertical: (compact ? 3 : 5) * s }}>
               <View style={{ width: 4 * s, alignSelf: 'stretch', backgroundColor: cc }} />
-              <Text numberOfLines={1} style={{ flex: 1, color: '#fff', fontSize: 14 * s, fontWeight: '700', paddingVertical: 7 * s, paddingHorizontal: 10 * s }}>{t.name}</Text>
-              <Text style={{ color: '#fff', fontSize: 15 * s, fontWeight: '800', fontFamily: roundedFont, paddingRight: 12 * s }}>{`×${t.count}`}</Text>
+              <Text numberOfLines={compact ? 1 : 2} style={{ flex: 1, color: '#fff', fontSize: (compact ? 12.5 : 13.5) * s, fontWeight: '700', paddingHorizontal: 10 * s }}>{t.name}</Text>
+              <Text style={{ color: '#fff', fontSize: (compact ? 13.5 : 15) * s, fontWeight: '800', fontFamily: roundedFont, paddingRight: 12 * s }}>{`×${t.count}`}</Text>
             </View>
           );
         })}
       </View>
 
       {/* Ascómetro: una sola línea de rango y chapas */}
-      <View>
+      <View style={{ marginTop: 8 * s }}>
         {a ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 * s, backgroundColor: 'rgba(245,184,61,0.13)', borderColor: GOLD + '99', borderWidth: 1.2, borderRadius: 16 * s, padding: 9 * s }}>
-            {data.rank ? <RankBadge icon={data.rank.icon} size={42 * s} /> : <Icon name="chapa" size={34 * s} color={GOLD} />}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * s, backgroundColor: 'rgba(245,184,61,0.13)', borderColor: GOLD + '99', borderWidth: 1.2, borderRadius: 14 * s, paddingVertical: (compact ? 4 : 6) * s, paddingHorizontal: 8 * s }}>
+            {data.rank ? <RankBadge icon={data.rank.icon} size={(compact ? 26 : 32) * s} /> : <Icon name="chapa" size={34 * s} color={GOLD} />}
             <View style={{ flex: 1 }}>
-              <Text style={{ color: GOLD, fontSize: 9.5 * s, fontWeight: '800', letterSpacing: 0.8 * s }}>ASCÓMETRO</Text>
-              <Text numberOfLines={2} style={{ color: '#fff', fontSize: 13.5 * s, fontWeight: '800', lineHeight: 16 * s }}>{rankName || 'Tus chapas'}</Text>
+              <Text style={{ color: GOLD, fontSize: (compact ? 10.5 : 11.5) * s, fontWeight: '800', letterSpacing: 0.8 * s }}>ASCÓMETRO</Text>
+              <Text numberOfLines={1} style={{ color: '#fff', fontSize: (compact ? 12.5 : 13.5) * s, fontWeight: '800', lineHeight: 15 * s }}>{rankName || 'Tus chapas'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ color: '#fff', fontSize: 18 * s, fontWeight: '800', fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
-              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 10 * s, fontWeight: '600' }}>chapas</Text>
+              <Text style={{ color: '#fff', fontSize: (compact ? 14 : 16) * s, fontWeight: '800', fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
+              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: (compact ? 10.5 : 12) * s, fontWeight: '700' }}>chapas</Text>
             </View>
           </View>
         ) : null}
-        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.5)', fontSize: 9.5 * s, textAlign: 'center', marginTop: 8 * s }}>{a ? 'No bebas, porfi, te lo dice tu abu 👵' : 'Cierrabares · tu diario de barra'}</Text>
+        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11.5 * s, textAlign: 'center', marginTop: 7 * s }}>{a ? 'No bebas, porfi. Te lo dice tu abu 👵' : 'Cierrabares · tu diario de barra'}</Text>
       </View>
     </View>
   );
@@ -167,7 +174,7 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
       onClose={onClose}
       header={
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingBottom: 10 }}>
-          <Text style={{ color: c.text, fontSize: 21, fontWeight: '800', flex: 1 }}>Compartir resumen</Text>
+          <Text style={{ color: c.text, fontSize: 21, fontWeight: '800', flex: 1 }}>Compartir informe</Text>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="x" size={18} color={c.textSecondary} />
           </Pressable>
@@ -234,7 +241,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
       node: (
         <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 36 }}>
           <View>
-            <Rise index={0}><Text style={{ color: white, fontSize: 34, fontWeight: '800', letterSpacing: -1, lineHeight: 40 }}>{`Cierrabares, ${['semana', 'noche'].includes(data.noun) ? 'esta' : 'este'} es tu ${data.noun}`}</Text></Rise>
+            <Rise index={0}><Text style={{ color: white, fontSize: 34, fontWeight: '800', letterSpacing: -1, lineHeight: 40 }}>Informe de daños</Text></Rise>
             <Rise index={1}><Text style={{ color: hero, fontSize: 22, fontWeight: '800', marginTop: 8 }}>{data.period}</Text></Rise>
           </View>
           <View>
@@ -242,17 +249,20 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
             <Rise index={3}><Text style={{ color: hero, fontSize: 38, fontWeight: '800', marginTop: -4 }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
           </View>
           <Rise index={4}>
-            <View style={{ flexDirection: 'row', gap: 12 }}>
-              <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
-                <Text style={{ color: white, fontSize: 40, fontWeight: '800', fontFamily: roundedFont }}>{fmt(data.ube)}</Text>
-                <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 16, fontWeight: '600' }}>UBE</Text>
-              </View>
-              <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 16, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
-                <Text style={{ color: white, fontSize: 40, fontWeight: '800', fontFamily: roundedFont }}>{Math.round(data.kcal)}</Text>
-                <Text style={{ color: 'rgba(255,255,255,0.75)', fontSize: 16, fontWeight: '600' }}>kcal</Text>
-              </View>
+            <View style={{ gap: 8 }}>
+              {[
+                ...(data.ml ? [{ v: litresLabel(data.ml).split(' ')[0], u: litresLabel(data.ml).split(' ')[1] === 'L' ? 'litros' : 'ml' }] : []),
+                { v: fmt(data.ube), u: 'UBE' },
+                { v: String(Math.round(data.kcal)), u: 'kcal' },
+              ].map((r) => (
+                <View key={r.u} style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 20, paddingVertical: 10, paddingHorizontal: 18, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+                  <Text style={{ color: white, fontSize: 36, fontWeight: '800', fontFamily: roundedFont }}>{r.v}</Text>
+                  <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 20, fontWeight: '700' }}>{r.u}</Text>
+                </View>
+              ))}
             </View>
           </Rise>
+          {data.ml && equivalence(data.ml) ? <Rise index={5}><Text style={{ color: hero, fontSize: 20, fontWeight: '800', lineHeight: 26 }}>{equivalence(data.ml)}</Text></Rise> : null}
         </View>
       ),
     });
@@ -309,7 +319,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
               <Rise index={3}><Text style={{ color: 'rgba(255,255,255,0.6)', fontSize: 13, lineHeight: 17 }}>⚠️ No te animamos a beber: cada nivel que subes, tu abuela te da menos propina y en casa te miran peor.</Text></Rise>
               {a.cards.slice(0, 3).map((k, n) => (
                 <Rise key={k.name} index={4 + n}>
-                  <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 14, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
+                  <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
                       <Text style={{ color: white, fontSize: 20, fontWeight: '800', flexShrink: 1 }}>{k.name}</Text>
                       <Text style={{ color: '#F5B83D', fontSize: 18, fontWeight: '800' }}>{`${k.pts} chapas`}</Text>

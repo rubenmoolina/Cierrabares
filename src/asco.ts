@@ -312,6 +312,19 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
     .sort((a, b) => b.card.pts - a.card.pts);
 }
 
+/**
+ * Deja en `seen` solo las tarjetas que la noche todavía tiene. Si borras bebidas (o todo) y las vuelves a apuntar,
+ * la tarjeta vuelve a salir, en vez de quedar «ya avisada» para siempre.
+ */
+export function pruneSeen(drinks: Drink[], seen: string[]): string[] {
+  const earned = new Map<string, Set<string>>();
+  for (const [key, ds] of groupNights(drinks)) earned.set(key, new Set(cardsForNight(nightFacts(key, ds)).map((e) => e.card.id)));
+  return seen.filter((k) => {
+    const i = k.indexOf(':');
+    return i > 0 && !!earned.get(k.slice(0, i))?.has(k.slice(i + 1));
+  });
+}
+
 // ---- Rangos --------------------------------------------------------------------------------------------------
 // Según las chapas de toda tu vida. Solo personajes de ficción: la sátira, sin personas reales.
 

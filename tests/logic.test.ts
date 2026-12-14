@@ -396,7 +396,11 @@ test('Catálogo compacto: lector, sin duplicados y marcas nuevas (tequilas de sa
     ['licor', 'vermut casa mariol', /Mariol/],
     ['coctel', 'negroni sbagliato', /Negroni sbagliato/],
   ] as [DrinkType, string, RegExp][]) assert.match(searchCatalog(t, q)[0]?.title ?? '', re, `${t}: ${q}`);
-  assert.equal(popularNames('chupito', 3)[0], 'Jägermeister');
+  // Destacadas en los campos rápidos: lo más pedido en España, por categoría.
+  assert.equal(popularNames('chupito', 6)[0], 'Pacharán');
+  assert.ok(popularNames('chupito', 6).includes('Jägermeister'));
+  assert.deepEqual(popularNames('licor', 3), ['Pacharán', 'Whisky', 'Vermut']);
+  assert.ok(popularNames('cubata', 4).includes('Whisky'));
   assert.equal(popularNames('cerveza', 3)[0], 'Mahou');
 });
 
@@ -422,4 +426,41 @@ test('importar CSV: ignora mililitros absurdos', () => {
   const { drinks } = parseCsv(csv);
   assert.equal(drinks[0].ml, undefined);
   assert.equal(drinks[1].ml, 330);
+});
+
+test('equivalence: litros totales con comparación graciosa', async () => {
+  const { equivalence, litresLabel } = await import('../src/equivalences');
+  assert.equal(equivalence(0), null);
+  assert.match(equivalence(2)!, /periquito/);
+  assert.match(equivalence(3000)!, /perro en 3 días/);
+  assert.match(equivalence(45000)!, /caballo en 1 día/);
+  assert.match(equivalence(1500000)!, /elefante/);
+  assert.equal(litresLabel(850), '850 ml');
+  assert.equal(litresLabel(3400), '3,4 L');
+});
+
+test('pruneSeen: al borrar bebidas, las tarjetas avisadas de esa noche vuelven a poder salir', async () => {
+  const { pruneSeen, freshCards, cardsForNight, nightFacts } = await import('../src/asco');
+  const { groupNights } = await import('../src/nights');
+  const mk = (i: number): Drink => d({ brand: 'X', ml: 330, abv: 5, date: '2026-12-10', createdAt: Date.UTC(2026, 11, 10, 22, i) });
+  const ds = Array.from({ length: 12 }, (_, i) => mk(i));
+  const night = [...groupNights(ds).keys()][0];
+  const fresh = freshCards(ds, night, []);
+  assert.ok(fresh.length > 0);
+  const seen = fresh.map((e) => `${night}:${e.card.id}`);
+  assert.deepEqual(pruneSeen(ds, seen).sort(), seen.sort());
+  assert.deepEqual(pruneSeen([], seen), []);
+  assert.ok(cardsForNight(nightFacts(night, ds)).length > 0);
+});
+
+test('addPhrase: no repite la anterior y hay variedad', async () => {
+  const { addPhrase, ADD_PHRASES } = await import('../src/phrases');
+  assert.ok(ADD_PHRASES.length >= 30);
+  assert.equal(new Set(ADD_PHRASES).size, ADD_PHRASES.length);
+  let prev = addPhrase(() => 0);
+  for (let i = 0; i < 50; i++) {
+    const cur = addPhrase(() => 0);
+    assert.notEqual(cur, prev);
+    prev = cur;
+  }
 });

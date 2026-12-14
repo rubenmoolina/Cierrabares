@@ -119,9 +119,10 @@ export default function SummaryScreen({
           noun: kind === 'night' ? 'noche' : kind === 'weekend' ? 'finde' : kind === 'week' ? 'semana' : kind === 'month' ? 'mes' : kind === 'year' ? 'año' : 'historial',
           period: kind === 'all' ? 'Desde que empezaste' : kind === 'year' ? `Recap ${range?.label}` : range!.label,
           total: stats.total,
+          ml: stats.alcohol.ml,
           ube: stats.alcohol.ube,
           kcal: stats.alcohol.kcal,
-          top: (stats.topProducts.length >= 3 ? stats.topProducts : stats.topBrands).slice(0, 3).map((x) => ({ name: x.name, count: x.count, type: x.type })),
+          top: (stats.topProducts.length >= 3 ? stats.topProducts : stats.topBrands).slice(0, 5).map((x) => ({ name: x.name, count: x.count, type: x.type })),
           star: starItem ? { name: starItem.name, count: starItem.count, type: starItem.type } : undefined,
           busiest: stats.busiestDay && stats.busiestDay.count > 1 ? { label: dayLabel(stats.busiestDay.date), count: stats.busiestDay.count } : undefined,
           byType: stats.byType.map((x) => ({ type: x.type, count: x.count })),
@@ -146,9 +147,10 @@ export default function SummaryScreen({
             }}
             accessibilityRole="button"
             accessibilityLabel="Compartir resumen"
-            style={({ pressed }) => ({ width: 42, height: 42, borderRadius: 21, backgroundColor: c.glass, borderWidth: 1, borderColor: c.glassBorder, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.9 : 1 }] })}
+            style={({ pressed }) => ({ height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent, shadowColor: c.accent, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, transform: [{ scale: pressed ? 0.94 : 1 }] })}
           >
-            <Icon name="share" size={21} color={c.text} />
+            <Icon name="share" size={20} color="#fff" />
+            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Compartir</Text>
           </Pressable>
         ) : undefined
       }
@@ -184,7 +186,7 @@ export default function SummaryScreen({
             {asco && asco.points > 0 ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 }}>
                 <Icon name="chapa" size={16} color={DIAMOND} strokeWidth={2} />
-                <Text style={{ color: c.textSecondary, fontSize: 13.5, fontWeight: '600' }}>{`${formatPts(asco.points)} chapas de Ascómetro${asco.worst && kind !== 'night' ? ` · peor noche: ${asco.worst.level.toLowerCase()}` : asco.nights[0] && kind === 'night' ? ` · ${asco.nights[0].level.toLowerCase()}` : ''}`}</Text>
+                <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>{`${formatPts(asco.points)} chapas de Ascómetro${asco.worst && kind !== 'night' ? ` · peor noche: ${asco.worst.level.toLowerCase()}` : asco.nights[0] && kind === 'night' ? ` · ${asco.nights[0].level.toLowerCase()}` : ''}`}</Text>
               </View>
             ) : null}
           </Glass>
@@ -219,9 +221,9 @@ export default function SummaryScreen({
                       <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22, flex: 1 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
                       <Text style={{ color: c.textTertiary, fontSize: 18 }}>{showRanks ? '▴' : '▾'}</Text>
                     </View>
-                    <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{secret > 0 ? SECRET_LINES[(secret - 1) % SECRET_LINES.length] : life.rank.line}</Text>
-                    {life.next ? <Text style={{ color: c.textTertiary, fontSize: 12.5, marginTop: 2 }}>{`Siguiente: ${life.next.title}, a ${formatPts(life.next.from)} chapas`}</Text> : null}
-                    {!showRanks ? <Text style={{ color: c.textTertiary, fontSize: 12.5 }}>Toca para ver todos los niveles</Text> : null}
+                    <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{secret > 0 ? SECRET_LINES[(secret - 1) % SECRET_LINES.length] : life.rank.line}</Text>
+                    {life.next ? <Text style={{ color: c.textTertiary, fontSize: 14, marginTop: 2 }}>{`Siguiente: ${life.next.title}, a ${formatPts(life.next.from)} chapas`}</Text> : null}
+                    {!showRanks ? <Text style={{ color: c.textTertiary, fontSize: 14 }}>Toca para ver todos los niveles</Text> : null}
                   </Pressable>
                   {showRanks &&
                     RANKS.map((r, i) => {
@@ -232,7 +234,7 @@ export default function SummaryScreen({
                           <RankBadge icon={r.icon} size={40} />
                           <View style={{ flex: 1 }}>
                             <Text style={{ color: c.text, fontSize: 14.5, fontWeight: '700' }}>{r.title}</Text>
-                            <Text style={{ color: c.textSecondary, fontSize: 12.5 }}>{current ? 'Tu nivel actual' : `${formatPts(r.from)} chapas${reached ? ' · conseguido' : ''}`}</Text>
+                            <Text style={{ color: c.textSecondary, fontSize: 14 }}>{current ? 'Tu nivel actual' : `${formatPts(r.from)} chapas${reached ? ' · conseguido' : ''}`}</Text>
                           </View>
                         </View>
                       );
@@ -293,7 +295,7 @@ export default function SummaryScreen({
                     <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVE_COLOR[x.key] }} />
                       <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{SERVE_LABEL[x.key]}</Text>
-                      <Text style={{ color: c.textSecondary, fontSize: 13 }}>{`${fmt(x.ml / 1000)} l`}</Text>
+                      <Text style={{ color: c.textSecondary, fontSize: 14 }}>{`${fmt(x.ml / 1000)} l`}</Text>
                       <Text style={{ color: c.text, fontSize: 15, fontWeight: '700', minWidth: 28, textAlign: 'right' }}>{x.count}</Text>
                     </View>
                   ))}

@@ -155,7 +155,7 @@ export default function AddSheet({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontSize: kb ? 18 : 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
-            {kb ? null : <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desplaza para ver más o pulsa «Más detalles».'}</Text>}
+            {kb ? null : <Text style={{ color: c.textSecondary, fontSize: 14 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desplaza para ver más o pulsa «Más detalles».'}</Text>}
           </View>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="x" size={18} color={c.textSecondary} />
@@ -440,7 +440,7 @@ function FormBody({
               </Group>
             )}
             {!isCoctel && brandGroup}
-            {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6 }}>{preview}</Text> : null}
+            {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
             {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
           </FadeIn>
         </Animated.ScrollView>
@@ -556,7 +556,7 @@ function FormBody({
           <TextArea value={f.notes} onChangeText={(v) => set('notes', v)} placeholder="Sabor, con quién, ocasión…" />
         </Group>
 
-        {preview ? <Text style={{ color: c.textSecondary, fontSize: 13, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
+        {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
         {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
         </FadeIn>
       </Animated.ScrollView>

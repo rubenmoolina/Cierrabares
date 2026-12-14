@@ -162,7 +162,7 @@ export function TabBar({
                       <View style={{ position: 'absolute', right: -4, top: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.glassStrong }} />
                     ) : null}
                   </View>
-                  <Text style={{ color: active ? accent : c.textSecondary, fontSize: 11, fontWeight: active ? '700' : '500', marginTop: 3 }}>{t.label}</Text>
+                  <Text style={{ color: active ? accent : c.textSecondary, fontSize: 12, fontWeight: active ? '700' : '500', marginTop: 3 }}>{t.label}</Text>
                 </Pressable>
               );
             })}

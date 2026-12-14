@@ -86,6 +86,15 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         />
       </Group>
 
+      <Group footer="Un golpecito al pulsar, al guardar una bebida y al sacar una chapa. En iPhone la web no puede vibrar; en la app de Android sí.">
+        <Row
+          icon="sparkle"
+          title="Vibración"
+          subtitle={settings.haptics ? 'Activada' : 'Apagada'}
+          right={<Switch value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} trackColor={{ true: c.ok }} />}
+        />
+      </Group>
+
       <Group
         header="Ascómetro"
         footer="Tarjetas con mote, chapas y una frase por cada hazaña de la noche (10 cervezas, 5 cubatas, litronas…). No premia: te pone a caldo. Apágalo si prefieres una app seria."
@@ -99,7 +108,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         />
         {settings.asco && (
           <View style={{ padding: 14, gap: 8 }}>
-            <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600' }}>Intensidad de las frases</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>Intensidad de las frases</Text>
             <Segmented options={ASCO_LEVELS} value={settings.ascoLevel} onChange={(k) => onSettings({ ascoLevel: k as Settings['ascoLevel'] })} />
           </View>
         )}
@@ -114,7 +123,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
 
       <Group header="Resumen" footer="Una noche va de las 6:00 a las 6:00: la madrugada del domingo cuenta en la noche del sábado.">
         <View style={{ padding: 14, gap: 8 }}>
-          <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '600' }}>El fin de semana empieza el</Text>
+          <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>El fin de semana empieza el</Text>
           <Segmented options={[{ key: '4', label: 'Viernes' }, { key: '5', label: 'Sábado' }]} value={String(settings.weekendStart)} onChange={(k) => onSettings({ weekendStart: k === '5' ? 5 : 4 })} />
         </View>
       </Group>
@@ -126,7 +135,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>Exporta y pregunta a tu IA</Text>
-            <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19, marginTop: 2 }}>
+            <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19, marginTop: 2 }}>
               Una copia en CSV con todas tus bebidas: pásasela a tu IA de confianza para sacar métricas y hacerle preguntas sobre tus hábitos. Sirve también como copia de seguridad.
             </Text>
             <Pressable

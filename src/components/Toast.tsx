@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { useTheme, MAX_WIDTH } from '../theme';
@@ -26,10 +26,25 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
   const { c } = useTheme();
   const { pt } = useInsets();
   const y = useRef(new Animated.Value(-160)).current;
+  const drag = useRef(new Animated.Value(0)).current;
+  const dismissRef = useRef<() => void>(() => {});
+  // Deslizar el aviso hacia arriba lo quita (si no, tapa los botones de debajo, como «Compartir»).
+  const pan = useRef(
+    PanResponder.create({
+      onMoveShouldSetPanResponder: (_, g) => g.dy < -6 && Math.abs(g.dy) > Math.abs(g.dx),
+      onPanResponderMove: (_, g) => drag.setValue(Math.min(0, g.dy)),
+      onPanResponderRelease: (_, g) => {
+        if (g.dy < -28 || g.vy < -0.5) dismissRef.current();
+        else Animated.timing(drag, { toValue: 0, duration: ms(160), useNativeDriver: useNative }).start();
+      },
+      onPanResponderTerminate: () => Animated.timing(drag, { toValue: 0, duration: ms(160), useNativeDriver: useNative }).start(),
+    }),
+  ).current;
 
   useEffect(() => {
     if (!toast) return;
     y.setValue(-160);
+    drag.setValue(0);
     spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 6, speed: 14 }).start();
     if (toast.sticky) return;
     const t = setTimeout(() => dismiss(), 4200);
@@ -39,15 +54,18 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
   function dismiss() {
     if (!toast) return;
     const id = toast.id;
+    Animated.timing(drag, { toValue: -200, duration: ms(220), easing: Easing.in(Easing.cubic), useNativeDriver: useNative }).start();
     Animated.timing(y, { toValue: -160, duration: ms(220), easing: Easing.in(Easing.cubic), useNativeDriver: useNative }).start(() => onDismiss(id));
   }
 
+  dismissRef.current = dismiss;
   if (!toast) return null;
   const color = toast.color ?? c.accent;
   return (
     <Animated.View
       pointerEvents="box-none"
-      style={{ position: 'absolute', top: pt(8) as any, left: 0, right: 0, alignItems: 'center', zIndex: 100, transform: [{ translateY: y }] }}
+      {...pan.panHandlers}
+      style={{ position: 'absolute', top: pt(8) as any, left: 0, right: 0, alignItems: 'center', zIndex: 100, transform: [{ translateY: Animated.add(y, drag) }] }}
     >
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 12 }}>
         <Glass strong radius={26} blur={40} tintColor={c.glassStrong}>
@@ -67,7 +85,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                 {toast.title}
               </Text>
               {toast.text ? (
-                <Text style={{ color: c.textSecondary, fontSize: 13.5, marginTop: 1 }} numberOfLines={2}>
+                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={2}>
                   {toast.text}
                 </Text>
               ) : null}

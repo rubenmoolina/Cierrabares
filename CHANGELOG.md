@@ -1,6 +1,13 @@
 # Cambios
 
 ## 2.0.5 (en curso)
+- **Informe de daños:** la tarjeta de compartir y el recap pasan a llamarse «Informe de daños» y añaden los litros totales, con una equivalencia graciosa («más o menos lo que bebe un perro en 7 días»). La lista admite hasta 5 bebidas y el Ascómetro es más pequeño para que no se solape.
+- **Recap animado:** litros, UBE y kcal van en tres barras, una debajo de otra.
+- **Legibilidad:** textos grises más grandes (12–14 px) y con más contraste, chips del Diario de 44 px, pestaña activa más gruesa.
+- **Vibración** (Ajustes la apaga): al pulsar, al guardar y al sacar una chapa. En iPhone la web no puede vibrar.
+- **Aviso «Añadida»:** se quita deslizando hacia arriba y trae una frase rotatoria nueva (30 frases). El botón «Compartir» del Resumen es más vistoso.
+- **Logros tras borrar datos:** corregido. Si borrabas todo y volvías a apuntar, las tarjetas de esa noche no volvían a salir.
+- **Destacadas en los campos rápidos:** Pacharán, Whisky, Vermut, Aperol, Orujo y Anís en Licor; Pacharán, Orujo, Whisky y Tequila en Chupito; Whisky, Ginebra, Ron y Vodka en Cubata.
 - **Abrir más rápido con mala cobertura:** el servicio de la web guarda los archivos del código (llevan la versión en el nombre) y los abre directamente, sin esperar a la red. Solo consulta si hay una versión nueva, con un máximo de 1,5 s de espera.
 - **Importar CSV sin duplicados:** al importar, se omiten las bebidas que ya están (misma fecha, tipo, marca, referencia, formato, mililitros, graduación, lugar y notas), respetando las repetidas de verdad (dos cañas el mismo día). Se avisa de cuántas eran nuevas y cuántas ya estaban.
 - **Datos más seguros:** si los datos guardados están dañados o hay entradas ilegibles, se guarda antes una copia de seguridad en el propio dispositivo y la app avisa. Si no se puede guardar (almacenamiento lleno o bloqueado), avisa una vez para exportar una copia.

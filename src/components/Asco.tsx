@@ -8,7 +8,7 @@ import { ASCO_WARNING_SHORT, formatPts, lineFor } from '../asco';
 import type { AscoCard, AscoLevel, EarnedCard, Rank } from '../asco';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { tap } from '../haptics';
+import { chapa, tap } from '../haptics';
 import { ms, spring } from '../motion';
 
 export const DIAMOND = '#F5B83D';
@@ -56,7 +56,7 @@ export function AscoCardView({ earned, card, level, times, locked, compact }: { 
         <View style={{ alignSelf: 'flex-start', backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
           <Text style={{ color: cc, fontSize: 11.5, fontWeight: '700' }}>{card.category}</Text>
         </View>
-        <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{locked ? `Cómo se consigue: ${card.hint}.` : earned ? lineFor(earned, level) : ''}</Text>
+        <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{locked ? `Cómo se consigue: ${card.hint}.` : earned ? lineFor(earned, level) : ''}</Text>
       </View>
     </View>
   );
@@ -75,6 +75,7 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
   useEffect(() => {
     if (!cards || cards.length === 0) return;
     setShown(cards);
+    chapa();
     setPts(0);
     a.setValue(0);
     spin.setValue(0);
@@ -119,7 +120,7 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
               <Icon name="chapa" size={64} color={DIAMOND} strokeWidth={1.6} />
             </Animated.View>
             <Text style={{ color: c.text, fontSize: 40, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -1 }}>{`+${formatPts(pts)}`}</Text>
-            <Text style={{ color: c.textSecondary, fontSize: 13, fontWeight: '700', marginTop: -8 }}>chapas</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '700', marginTop: -8 }}>chapas</Text>
             <Text style={{ color: c.text, fontSize: 22, fontWeight: '800', textAlign: 'center', lineHeight: 27 }}>{top.card.name}</Text>
             <View style={{ backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}>
               <Text style={{ color: cc, fontSize: 12.5, fontWeight: '700' }}>{top.card.category}</Text>
@@ -132,10 +133,10 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
                   <RankBadge icon={rankUp.icon} />
                   <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', lineHeight: 21, flex: 1 }}>{`Has alcanzado al ilustre ${rankUp.title}`}</Text>
                 </View>
-                <Text style={{ color: c.textSecondary, fontSize: 13.5, lineHeight: 19 }}>{rankUp.line}</Text>
+                <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{rankUp.line}</Text>
               </View>
             ) : null}
-            <Text style={{ color: c.textTertiary, fontSize: 11.5, lineHeight: 15, textAlign: 'center', marginTop: 4 }}>{`⚠️ ${ASCO_WARNING_SHORT}`}</Text>
+            <Text style={{ color: c.textTertiary, fontSize: 12.5, lineHeight: 15, textAlign: 'center', marginTop: 4 }}>{`⚠️ ${ASCO_WARNING_SHORT}`}</Text>
             {extra > 0 ? <Text style={{ color: DIAMOND, fontSize: 13.5, fontWeight: '800' }}>{`y ${extra} tarjeta${extra === 1 ? '' : 's'} más en Resumen`}</Text> : null}
           </Glass>
         </Pressable>

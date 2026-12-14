@@ -1,6 +1,7 @@
 // Persistencia local. En el móvil usa almacenamiento nativo; en la web, el del navegador.
 // No hay servidor ni cuentas: los datos viven en cada dispositivo.
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { setHapticsEnabled } from './haptics';
 import { migrateType, upgradeType } from './types';
 import type { Drink } from './types';
 import { isValidDate } from './dates';
@@ -16,6 +17,8 @@ export interface Settings {
   ascoLevel: 'suave' | 'normal' | 'bestia';
   /** Primer día del finde: 4 = viernes, 5 = sábado. */
   weekendStart: 4 | 5;
+  /** Vibración al pulsar, guardar y sacar chapas. */
+  haptics: boolean;
 }
 
 export type StorageIssue = 'corrupt' | 'unreadable-entries' | 'save-failed';
@@ -123,15 +126,20 @@ export const saveSeen = (seen: string[]) => writeJson(SEEN_KEY, seen.slice(-60))
 
 export async function loadSettings(): Promise<Settings> {
   const v = (await readJson(SETTINGS_KEY)) as Partial<Settings> | null;
+  setHapticsEnabled(v?.haptics !== false);
   return {
     notifications: v?.notifications === true,
     asco: v?.asco !== false,
     ascoLevel: v?.ascoLevel === 'suave' || v?.ascoLevel === 'bestia' ? v.ascoLevel : 'normal',
     weekendStart: v?.weekendStart === 5 ? 5 : 4,
+    haptics: v?.haptics !== false,
   };
 }
 
-export const saveSettings = (s: Settings) => writeJson(SETTINGS_KEY, s);
+export const saveSettings = (s: Settings) => {
+  setHapticsEnabled(s.haptics);
+  return writeJson(SETTINGS_KEY, s);
+};
 
 const ASCO_KEY = 'cuenta-copas:asco:v1';
 

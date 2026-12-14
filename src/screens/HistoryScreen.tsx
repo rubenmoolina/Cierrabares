@@ -75,7 +75,7 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
                 <Chip key={k} label={kindLabel(k)} active={typeFilter === k} color={kindTint(k).main} onPress={() => setTypeFilter(typeFilter === k ? null : k)} />
               ))}
             </ScrollView>
-            <Text style={{ color: c.textSecondary, fontSize: 13, marginBottom: 14, marginLeft: 4 }}>
+            <Text style={{ color: c.textSecondary, fontSize: 14, marginBottom: 14, marginLeft: 4 }}>
               {groups.total} {groups.total === 1 ? 'bebida' : 'bebidas'}
             </Text>
 
@@ -120,7 +120,7 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
                 <Text style={{ color: c.text, fontSize: 19, fontWeight: '800' }} numberOfLines={2}>
                   {drinkTitle(shown)}
                 </Text>
-                <Text style={{ color: c.textSecondary, fontSize: 13.5 }}>{dayLabel(shown.date)}</Text>
+                <Text style={{ color: c.textSecondary, fontSize: 14 }}>{dayLabel(shown.date)}</Text>
               </View>
             </View>
           ) : (

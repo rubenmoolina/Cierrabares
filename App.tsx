@@ -23,7 +23,8 @@ import { disableSummaryNotifications, enableSummaryNotifications } from './src/n
 import { onStorageIssue, loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
 import type { Settings } from './src/storage';
 import { AscoPopup } from './src/components/Asco';
-import { freshCards, rankFor, summarize } from './src/asco';
+import { addPhrase } from './src/phrases';
+import { freshCards, pruneSeen, rankFor, summarize } from './src/asco';
 import type { Rank } from './src/asco';
 import type { EarnedCard } from './src/asco';
 import { currentNight } from './src/nights';
@@ -70,7 +71,7 @@ function Main() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
   const [notificationsOn, setNotificationsOn] = useState(false);
-  const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, ascoLevel: 'normal', weekendStart: 4 });
+  const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, ascoLevel: 'normal', weekendStart: 4, haptics: true });
   const ascoSeen = useRef<string[]>([]);
   const [popup, setPopup] = useState<EarnedCard[] | null>(null);
   const [rankUp, setRankUp] = useState<Rank | null>(null);
@@ -143,6 +144,16 @@ function Main() {
     showToast({ title: p.title, text: p.text, icon: p.kind === 'year' ? 'sparkle' : 'chart', color: c.accent, sticky: true, onPress: () => openSummary(p) });
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Si se borran bebidas, las tarjetas de esas noches dejan de estar «ya avisadas»: al volver a apuntarlas, vuelven a salir.
+  useEffect(() => {
+    if (!loaded) return;
+    const kept = pruneSeen(drinks, ascoSeen.current);
+    if (kept.length !== ascoSeen.current.length) {
+      ascoSeen.current = kept;
+      void saveAscoSeen(kept);
+    }
+  }, [drinks, loaded]);
+
   const addDrink = useCallback(
     (d: Drink) => {
       setDrinks((prev) => {
@@ -166,7 +177,7 @@ function Main() {
       });
       showToast({
         title: 'Añadida',
-        text: drinkTitle(d),
+        text: `${drinkTitle(d)}\n${addPhrase()}`,
         icon: d.type,
         color: TINTS[d.type].main,
         actionLabel: 'Deshacer',
