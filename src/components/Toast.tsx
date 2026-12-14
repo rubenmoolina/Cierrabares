@@ -87,7 +87,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
                 {toast.title}
               </Text>
               {toast.text ? (
-                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={toast.detail ? 1 : 3}>
+                <Text style={{ color: toast.detail ? color : c.textSecondary, fontSize: 14, fontWeight: toast.detail ? '700' : '400', marginTop: 1 }} numberOfLines={toast.detail ? 1 : 3}>
                   {toast.text}
                 </Text>
               ) : null}
