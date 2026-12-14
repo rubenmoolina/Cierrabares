@@ -163,11 +163,14 @@ export function Chip({
   active,
   onPress,
   color,
+  grow,
 }: {
   label: string;
   active?: boolean;
   onPress: () => void;
   color?: string;
+  /** Estira el chip para que la fila llene el ancho (sin huecos a la derecha). */
+  grow?: boolean;
 }) {
   const { c } = useTheme();
   const bg = color ?? c.accent;
@@ -179,7 +182,7 @@ export function Chip({
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
-      style={[styles.chip, { backgroundColor: active ? bg : c.fill }]}
+      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, { backgroundColor: active ? bg : c.fill }]}
     >
       <Text style={{ color: active ? '#fff' : c.text, fontSize: 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
     </Pressable>
@@ -206,7 +209,7 @@ export function ChipsRow({
       <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 8 }}>{label}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
         {options.map((o) => (
-          <Chip key={o} label={o} active={value === o} onPress={() => onChange(value === o ? '' : o)} color={color} />
+          <Chip key={o} grow label={o} active={value === o} onPress={() => onChange(value === o ? '' : o)} color={color} />
         ))}
       </View>
     </View>

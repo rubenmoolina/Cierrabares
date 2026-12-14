@@ -8,23 +8,21 @@ export const setHapticsEnabled = (on: boolean) => {
   enabled = on;
 };
 
-// iPhone: Safari no tiene navigator.vibrate, pero un interruptor <input type="checkbox" switch> (Safari 17.4 o más reciente)
+// iPhone: Safari no tiene navigator.vibrate, pero un interruptor <input type="checkbox" switch> da un golpecito háptico al pulsarlo por código (solo dentro de un toque del usuario).
 // da un golpecito háptico al activarse. Lo tocamos por código con un interruptor oculto. No se ha podido probar en un iPhone real.
-let iosSwitch: HTMLElement | null = null;
 function iosPulse() {
+  // Como hacen las librerías que lo usan (ios-haptics): se crea una etiqueta oculta con un interruptor, se pulsa y se quita.
   try {
-    if (!iosSwitch) {
-      const label = document.createElement('label');
-      label.setAttribute('aria-hidden', 'true');
-      label.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none';
-      const input = document.createElement('input');
-      input.type = 'checkbox';
-      input.setAttribute('switch', '');
-      label.appendChild(input);
-      document.body.appendChild(label);
-      iosSwitch = label;
-    }
-    iosSwitch.click();
+    const label = document.createElement('label');
+    label.setAttribute('aria-hidden', 'true');
+    label.style.display = 'none';
+    const input = document.createElement('input');
+    input.type = 'checkbox';
+    input.setAttribute('switch', '');
+    label.appendChild(input);
+    document.body.appendChild(label);
+    label.click();
+    label.remove();
   } catch {
     /* sin vibración */
   }

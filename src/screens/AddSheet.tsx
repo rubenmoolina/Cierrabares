@@ -390,6 +390,7 @@ function FormBody({
             return (
               <Chip
                 key={p}
+                grow
                 label={p}
                 color={color}
                 active={active}
@@ -498,7 +499,7 @@ function FormBody({
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
               {popular.map((p) => (
-                <Chip key={p} label={p} color={color} onPress={() => setSearch(p)} />
+                <Chip key={p} grow label={p} color={color} onPress={() => setSearch(p)} />
               ))}
             </View>
           )}
