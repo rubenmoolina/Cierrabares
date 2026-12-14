@@ -67,7 +67,8 @@ const FEATURED: Partial<Record<DrinkType, Suggestion[]>> = {
 };
 
 const POOLS: Record<Exclude<DrinkType, 'coctel'>, Suggestion[]> = {
-  cerveza: BEERS.map(fromItem),
+  // Ámbar (Zaragoza) siempre la primera.
+  cerveza: [...BEERS].sort((a, b) => Number(b.brand === 'Ámbar') - Number(a.brand === 'Ámbar')).map(fromItem),
   vino: WINES.map(fromItem),
   sidra: CIDERS.map(fromItem),
   otros: [],

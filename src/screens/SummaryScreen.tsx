@@ -86,7 +86,6 @@ export default function SummaryScreen({
   }, [beer, kind, range, list]);
   const cols = useMemo(() => buckets(kind, range, list), [kind, range, list]);
   const asco = useMemo(() => (settings.asco ? summarize(list) : null), [settings.asco, list]);
-  const level = settings.ascoLevel;
   const life = useMemo(() => (settings.asco ? rankFor(summarize(drinks).points) : null), [settings.asco, drinks]);
   const lifePts = useMemo(() => (settings.asco ? summarize(drinks).points : 0), [settings.asco, drinks]);
 
@@ -127,7 +126,7 @@ export default function SummaryScreen({
           busiest: stats.busiestDay && stats.busiestDay.count > 1 ? { label: dayLabel(stats.busiestDay.date), count: stats.busiestDay.count } : undefined,
           byType: stats.byType.map((x) => ({ type: x.type, count: x.count })),
           rank: life ? { title: life.rank.title, icon: life.rank.icon } : undefined,
-          asco: asco && asco.tally.length ? { points: asco.points, worst: asco.worst ? `${dayOf(asco.worst.key)} · ${asco.worst.level}` : undefined, cards: asco.tally.slice(0, 3).map((t) => ({ name: t.card.name, pts: t.card.pts, line: lineFor(t.sample, level) })) } : undefined,
+          asco: asco && asco.tally.length ? { points: asco.points, worst: asco.worst ? `${dayOf(asco.worst.key)} · ${asco.worst.level}` : undefined, cards: asco.tally.slice(0, 3).map((t) => ({ name: t.card.name, pts: t.card.pts, line: lineFor(t.sample) })) } : undefined,
         };
 
   const step = (delta: number) => {
@@ -242,10 +241,10 @@ export default function SummaryScreen({
                 </View>
               ) : null}
               {asco.tally.slice(0, showAllCards ? 99 : 4).map((t) => (
-                <AscoCardView key={t.card.id} card={t.card} earned={t.sample} level={level} times={t.times} />
+                <AscoCardView key={t.card.id} card={t.card} earned={t.sample} times={t.times} />
               ))}
               {showAllCards &&
-                ALL_CARDS.filter((cd) => !asco.tally.some((t) => t.card.id === cd.id)).map((cd) => <AscoCardView key={cd.id} card={cd} level={level} locked />)}
+                ALL_CARDS.filter((cd) => !asco.tally.some((t) => t.card.id === cd.id)).map((cd) => <AscoCardView key={cd.id} card={cd} locked />)}
               <Row title={showAllCards ? 'Ver menos' : 'Ver colección completa'} subtitle={showAllCards ? undefined : `${ALL_CARDS.length} tarjetas, con las que aún te faltan`} onPress={() => setShowAllCards((v) => !v)} chevron />
             </Group>
           )}

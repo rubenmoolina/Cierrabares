@@ -3,7 +3,7 @@ import { Pressable, Switch, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
 import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
-import { ASCO_LEVELS, ASCO_WARNING } from '../asco';
+import { ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
 import { mergeImported, parseCsv, toCsv } from '../csv';
 import { dateToStr } from '../dates';
@@ -103,15 +103,9 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           icon="chapa"
           iconColor="#F5B83D"
           title="Ascómetro"
-          subtitle={settings.asco ? 'Avisos con tarjetas, puntos y frases' : 'Apagado: sin avisos ni tarjetas'}
+          subtitle={settings.asco ? 'Avisos con tarjetas, chapas y frases sin piedad' : 'Apagado: sin avisos ni tarjetas'}
           right={<Switch value={settings.asco} onValueChange={(v) => onSettings({ asco: v })} trackColor={{ true: c.ok }} />}
         />
-        {settings.asco && (
-          <View style={{ padding: 14, gap: 8 }}>
-            <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>Intensidad de las frases</Text>
-            <Segmented options={ASCO_LEVELS} value={settings.ascoLevel} onChange={(k) => onSettings({ ascoLevel: k as Settings['ascoLevel'] })} />
-          </View>
-        )}
       </Group>
 
       {settings.asco && (

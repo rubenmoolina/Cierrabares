@@ -5,7 +5,7 @@ import { RANK_ART } from './rankArt';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { ASCO_WARNING_SHORT, formatPts, lineFor } from '../asco';
-import type { AscoCard, AscoLevel, EarnedCard, Rank } from '../asco';
+import type { AscoCard, EarnedCard, Rank } from '../asco';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { chapa, tap } from '../haptics';
@@ -39,7 +39,7 @@ export function RankBadge({ icon, size = 46 }: { icon: string; size?: number }) 
 }
 
 /** Tarjeta del Ascómetro: chapa y puntos a la izquierda, mote, categoría y la frase. `locked` la deja en gris con su pista. */
-export function AscoCardView({ earned, card, level, times, locked, compact }: { earned?: EarnedCard; card: AscoCard; level: AscoLevel; times?: number; locked?: boolean; compact?: boolean }) {
+export function AscoCardView({ earned, card, times, locked, compact }: { earned?: EarnedCard; card: AscoCard; times?: number; locked?: boolean; compact?: boolean }) {
   const { c, isDark } = useTheme();
   const cc = catColor(card.category);
   return (
@@ -56,14 +56,14 @@ export function AscoCardView({ earned, card, level, times, locked, compact }: { 
         <View style={{ alignSelf: 'flex-start', backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
           <Text style={{ color: cc, fontSize: 11.5, fontWeight: '700' }}>{card.category}</Text>
         </View>
-        <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{locked ? `Cómo se consigue: ${card.hint}.` : earned ? lineFor(earned, level) : ''}</Text>
+        <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{locked ? `Cómo se consigue: ${card.hint}.` : earned ? lineFor(earned) : ''}</Text>
       </View>
     </View>
   );
 }
 
 /** Aviso animado que sale al conseguir una tarjeta nueva. Se cierra solo o tocándolo. */
-export function AscoPopup({ cards, level, rankUp, onClose, onOpenSummary }: { cards: EarnedCard[] | null; level: AscoLevel; rankUp?: Rank | null; onClose: () => void; onOpenSummary?: () => void }) {
+export function AscoPopup({ cards, rankUp, onClose, onOpenSummary }: { cards: EarnedCard[] | null; rankUp?: Rank | null; onClose: () => void; onOpenSummary?: () => void }) {
   const { c } = useTheme();
   const { pt } = useInsets();
   const a = useRef(new Animated.Value(0)).current;
@@ -127,7 +127,7 @@ export function AscoPopup({ cards, level, rankUp, onClose, onOpenSummary }: { ca
             <View style={{ backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}>
               <Text style={{ color: cc, fontSize: 12.5, fontWeight: '700' }}>{top.card.category}</Text>
             </View>
-            <Text style={{ color: c.textSecondary, fontSize: 16, lineHeight: 22, textAlign: 'center' }}>{lineFor(top, level)}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 16, lineHeight: 22, textAlign: 'center' }}>{lineFor(top)}</Text>
             {rankUp ? (
               <View style={{ alignSelf: 'stretch', backgroundColor: DIAMOND + '22', borderRadius: 18, padding: 12, gap: 3, marginTop: 4 }}>
                 <Text style={{ color: DIAMOND, fontSize: 12.5, fontWeight: '800' }}>¡SUBES DE RANGO!</Text>

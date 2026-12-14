@@ -401,7 +401,7 @@ test('Catálogo compacto: lector, sin duplicados y marcas nuevas (tequilas de sa
   assert.ok(popularNames('chupito', 6).includes('Jägermeister'));
   assert.deepEqual(popularNames('licor', 3), ['Pacharán', 'Whisky', 'Vermut']);
   assert.ok(popularNames('cubata', 4).includes('Whisky'));
-  assert.equal(popularNames('cerveza', 3)[0], 'Mahou');
+  assert.deepEqual(popularNames('cerveza', 3), ['Ámbar', 'Mahou', 'Estrella Galicia']); // Ámbar (Zaragoza) siempre la primera
 });
 
 test('importar CSV: no repite lo que ya está y respeta las repetidas de verdad', async () => {
@@ -431,7 +431,7 @@ test('importar CSV: ignora mililitros absurdos', () => {
 test('equivalence: litros totales con comparación graciosa', async () => {
   const { equivalence, litresLabel } = await import('../src/equivalences');
   assert.equal(equivalence(0), null);
-  assert.match(equivalence(2)!, /periquito/);
+  assert.match(equivalence(2)!, /^Menos de/);
   // Siempre da una frase con número razonable y es estable para el mismo total.
   for (const ml of [10, 250, 1000, 3000, 7200, 45000, 200000, 1500000, 99999999]) {
     const e = equivalence(ml)!;

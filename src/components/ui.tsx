@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
@@ -129,6 +129,40 @@ export function Row({
 }
 
 /** Fila de formulario: etiqueta a la izquierda y campo a la derecha. */
+/** Esconde el teclado (en el móvil y en la web). */
+export function dismissKeyboard(): void {
+  try {
+    Keyboard.dismiss();
+    if (Platform.OS === 'web') (document.activeElement as HTMLElement | null)?.blur?.();
+  } catch {
+    /* nada */
+  }
+}
+
+/** Hoja con scroll que el campo enfocado puede mover para quedar a la vista (la pone el formulario de Añadir). */
+export const fieldScroll: { ref: any } = { ref: null };
+
+/** Al tocar un campo, la pantalla se ajusta para que se vea por encima del teclado. */
+function revealField(e: any) {
+  const node = e?.target;
+  setTimeout(() => {
+    try {
+      if (Platform.OS === 'web') {
+        node?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
+      } else if (node && fieldScroll.ref?.current) {
+        UIManager.measureLayout(
+          node,
+          findNodeHandle(fieldScroll.ref.current) as number,
+          () => {},
+          (_x: number, y: number) => fieldScroll.ref.current?.scrollTo?.({ y: Math.max(0, y - 90), animated: true }),
+        );
+      }
+    } catch {
+      /* sin ajuste */
+    }
+  }, 280);
+}
+
 export function FieldRow({ label, ...props }: TextInputProps & { label: string }) {
   const { c } = useTheme();
   return (
@@ -140,6 +174,10 @@ export function FieldRow({ label, ...props }: TextInputProps & { label: string }
         placeholderTextColor={c.textTertiary}
         autoCorrect={false}
         {...props}
+        onFocus={(e) => {
+          props.onFocus?.(e);
+          revealField(e);
+        }}
         style={[{ flex: 1, minWidth: 0, color: c.text, fontSize: 16, textAlign: 'right', paddingVertical: 8, outlineStyle: 'none' } as any, props.style]}
       />
     </View>
@@ -153,6 +191,10 @@ export function TextArea({ ...props }: TextInputProps) {
       multiline
       placeholderTextColor={c.textTertiary}
       {...props}
+      onFocus={(e) => {
+        props.onFocus?.(e);
+        revealField(e);
+      }}
       style={[{ color: c.text, fontSize: 16, minHeight: 88, padding: 16, textAlignVertical: 'top', outlineStyle: 'none' } as any, props.style]}
     />
   );
@@ -164,6 +206,7 @@ export function Chip({
   onPress,
   color,
   grow,
+  small,
 }: {
   label: string;
   active?: boolean;
@@ -171,6 +214,8 @@ export function Chip({
   color?: string;
   /** Estira el chip para que la fila llene el ancho (sin huecos a la derecha). */
   grow?: boolean;
+  /** Un poco más pequeño, para ver muchos a la vez. */
+  small?: boolean;
 }) {
   const { c } = useTheme();
   const bg = color ?? c.accent;
@@ -182,9 +227,9 @@ export function Chip({
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
-      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, { backgroundColor: active ? bg : c.fill }]}
+      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, small && { minHeight: 36, paddingHorizontal: 12 }, { backgroundColor: active ? bg : c.fill }]}
     >
-      <Text style={{ color: active ? '#fff' : c.text, fontSize: 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
+      <Text style={{ color: active ? '#fff' : c.text, fontSize: small ? 13.5 : 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -196,20 +241,22 @@ export function ChipsRow({
   value,
   onChange,
   color,
+  small,
 }: {
   label: string;
   options: string[];
   value?: string;
   onChange: (v: string) => void;
   color?: string;
+  small?: boolean;
 }) {
   const { c } = useTheme();
   return (
-    <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 6 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: small ? 8 : 12, paddingBottom: small ? 2 : 6 }}>
       <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600', marginBottom: 8 }}>{label}</Text>
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 6 }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: small ? 6 : 8, marginBottom: small ? 4 : 6 }}>
         {options.map((o) => (
-          <Chip key={o} grow label={o} active={value === o} onPress={() => onChange(value === o ? '' : o)} color={color} />
+          <Chip key={o} grow small={small} label={o} active={value === o} onPress={() => onChange(value === o ? '' : o)} color={color} />
         ))}
       </View>
     </View>

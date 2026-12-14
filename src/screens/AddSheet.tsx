@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, ScrollView, Text, useWindowDimen
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
-import { Button, ChipsRow, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
+import { Button, ChipsRow, dismissKeyboard, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
@@ -217,6 +217,7 @@ function FormBody({
     Animated.timing(hAnim, { toValue: target, duration: ms(300), easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
   const scrollRef = useRef<any>(null);
+  fieldScroll.ref = scrollRef;
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
   }, [expanded]);
@@ -329,11 +330,12 @@ function FormBody({
   const fmtChips =
     type === 'cerveza' ? (
       <>
-        <ChipsRow label="Formato · grifo" options={formats.filter((x) => x.group === 'grifo').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
-        <ChipsRow label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+        <ChipsRow small={!expanded} label="Formato · grifo" options={formats.filter((x) => x.group === 'grifo').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+        <ChipsRow small={!expanded} label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella' && (expanded || x.label !== 'Litrona')).map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
       </>
     ) : (
       <ChipsRow
+        small={!expanded}
         label={type === 'cubata' ? 'Cantidad de licor' : type === 'coctel' ? 'Tamaño' : 'Formato'}
         options={formats.map((x) => x.label)}
         value={f.format}
@@ -363,7 +365,23 @@ function FormBody({
 
   const footer = (showToggle: 'more' | 'less' | null) => (
     <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(12)) as any, gap: 8 }}>
-      <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+      {keyboard ? (
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          <Pressable
+            onPress={dismissKeyboard}
+            accessibilityRole="button"
+            accessibilityLabel="Esconder el teclado"
+            style={{ paddingHorizontal: 20, borderRadius: 26, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center' }}
+          >
+            <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>Listo</Text>
+          </Pressable>
+          <View style={{ flex: 1 }}>
+            <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+          </View>
+        </View>
+      ) : (
+        <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+      )}
       {showToggle && !keyboard ? (
         <Pressable
           onPress={showToggle === 'more' ? onExpand : onCollapse}
@@ -384,13 +402,14 @@ function FormBody({
     const brandLine = isCoctel ? f.variety : [f.brand, f.product || f.variety].filter(Boolean).join(' · ');
     const brandGroup = (
       <Group header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, padding: 14 }}>
-          {popular.slice(0, 12).map((p) => {
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 12 }}>
+          {popular.slice(0, 10).map((p) => {
             const active = isCoctel ? !!f.variety.trim() && normalize(f.variety) === normalize(p) : [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));
             return (
               <Chip
                 key={p}
                 grow
+                small
                 label={p}
                 color={color}
                 active={active}
@@ -418,9 +437,11 @@ function FormBody({
           onContentSizeChange={(_, h) => setQuickH(Math.round(h))}
           contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 8 }}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScrollBeginDrag={Platform.OS === 'web' ? dismissKeyboard : undefined}
           showsVerticalScrollIndicator={false}
         >
-          <FadeIn>
+          <TapAway><FadeIn>
             {pairRow}
             {last ? (
               <Group>
@@ -443,7 +464,7 @@ function FormBody({
             {!isCoctel && brandGroup}
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
             {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
-          </FadeIn>
+          </FadeIn></TapAway>
         </Animated.ScrollView>
         {footer('more')}
       </>
@@ -452,8 +473,8 @@ function FormBody({
 
   return (
     <>
-      <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-        <FadeIn>
+      <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" onScrollBeginDrag={Platform.OS === 'web' ? dismissKeyboard : undefined} showsVerticalScrollIndicator={false}>
+        <TapAway><FadeIn>
         {pairRow}
         {prefill && !editing ? (
           <Group header="Categoría" footer={prefill.note}>
@@ -559,7 +580,7 @@ function FormBody({
 
         {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
         {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
-        </FadeIn>
+        </FadeIn></TapAway>
       </Animated.ScrollView>
       {footer(!editing && !prefill ? 'less' : null)}
       <Scanner
@@ -577,6 +598,15 @@ function FormBody({
 }
 
 /** Aparece con un fundido suave al cambiar de paso en la hoja. */
+/** Tocar en un hueco del formulario esconde el teclado (los chips y campos siguen funcionando). */
+function TapAway({ children }: { children: React.ReactNode }) {
+  return (
+    <Pressable onPress={dismissKeyboard} accessible={false} focusable={false}>
+      {children}
+    </Pressable>
+  );
+}
+
 function FadeIn({ children }: { children: React.ReactNode }) {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => {

@@ -71,7 +71,7 @@ function Main() {
   const [toast, setToast] = useState<ToastData | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
   const [notificationsOn, setNotificationsOn] = useState(false);
-  const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, ascoLevel: 'normal', weekendStart: 4, haptics: true });
+  const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, weekendStart: 4, haptics: true });
   const ascoSeen = useRef<string[]>([]);
   const [popup, setPopup] = useState<EarnedCard[] | null>(null);
   const [rankUp, setRankUp] = useState<Rank | null>(null);
@@ -339,7 +339,7 @@ function Main() {
       />
       <StoryViewer open={share.story} data={share.data} onClose={() => setShare((s) => ({ ...s, story: false }))} />
       <Scanner open={scanOpen} onClose={() => setScanOpen(false)} onDetected={(code) => void onScanned(code)} />
-      <AscoPopup cards={popup} rankUp={rankUp} level={settings.ascoLevel} onClose={() => setPopup(null)} onOpenSummary={() => goTo(2)} />
+      <AscoPopup cards={popup} rankUp={rankUp} onClose={() => setPopup(null)} onOpenSummary={() => goTo(2)} />
       <Toast toast={toast} onDismiss={(id) => setToast((cur) => (cur?.id === id ? null : cur))} />
     </View>
   );

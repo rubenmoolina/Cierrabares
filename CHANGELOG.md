@@ -1,6 +1,10 @@
 # Cambios
 
 ## 2.0.5 (en curso)
+- **Ascómetro simplificado:** solo frases «sin piedad» (se quitan Suave y Normal y el ajuste de intensidad).
+- **Informe de daños:** equivalencias de humor ácido (WC de obra, potas, aperitivo del cuñado…).
+- **Añadir:** 10 marcas rápidas más pequeñas (Ámbar siempre la primera en cerveza) y formatos en dos filas; «Litrona» pasa a «Más detalles».
+- **Teclado:** botón «Listo» junto a Añadir, se esconde al tocar fuera o desplazar, y la pantalla se ajusta al campo tocado.
 - **Informe de daños:** la tarjeta de compartir y el recap pasan a llamarse «Informe de daños» y añaden los litros totales, con una equivalencia graciosa («más o menos lo que bebe un perro en 7 días»). La lista admite hasta 5 bebidas y el Ascómetro es más pequeño para que no se solape.
 - **Recap animado:** litros, UBE y kcal van en tres barras, una debajo de otra.
 - **Legibilidad:** textos grises más grandes (12–14 px) y con más contraste, chips del Diario de 44 px, pestaña activa más gruesa.

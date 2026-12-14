@@ -31,7 +31,7 @@ test('10 cervezas: estopa; 5 cubatas: la llave no entra', () => {
   assert.equal(nightLevel(f.score), 'Vas como estopa');
   const cub = Array.from({ length: 5 }, () => at('2026-12-12', 23, { type: 'cubata', variety: 'Ron', format: 'Normal' }));
   const e = cardsForNight(nightFacts('2026-12-12', cub)).find((x) => x.card.id === 'cub5')!;
-  assert.match(lineFor(e, 'normal'), /5 cubatas: no aciertas a meter la llave/);
+  assert.match(lineFor(e), /5 cubatas/);
 });
 
 test('litrona y yonkilata', () => {
@@ -63,7 +63,7 @@ test('resumen: puntos, peor noche y rachas', () => {
 
 test('las tarjetas tienen frases y puntos válidos', () => {
   for (const c of ALL_CARDS) {
-    assert.equal(c.lines.length, 3);
+    assert.ok(c.line.length > 0);
     assert.ok(c.pts >= 50 && c.pts <= 4500, c.id);
     assert.ok(c.name && c.hint && c.category);
   }

@@ -14,7 +14,6 @@ export interface Settings {
   notifications: boolean;
   /** Ascómetro: tarjetas con puntos y frases. */
   asco: boolean;
-  ascoLevel: 'suave' | 'normal' | 'bestia';
   /** Primer día del finde: 4 = viernes, 5 = sábado. */
   weekendStart: 4 | 5;
   /** Vibración al pulsar, guardar y sacar chapas. */
@@ -130,7 +129,6 @@ export async function loadSettings(): Promise<Settings> {
   return {
     notifications: v?.notifications === true,
     asco: v?.asco !== false,
-    ascoLevel: v?.ascoLevel === 'suave' || v?.ascoLevel === 'bestia' ? v.ascoLevel : 'normal',
     weekendStart: v?.weekendStart === 5 ? 5 : 4,
     haptics: v?.haptics !== false,
   };
