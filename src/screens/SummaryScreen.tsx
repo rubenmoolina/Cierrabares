@@ -147,7 +147,7 @@ export default function SummaryScreen({
             }}
             accessibilityRole="button"
             accessibilityLabel="Compartir resumen"
-            style={({ pressed }) => ({ height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent, shadowColor: c.accent, shadowOpacity: 0.45, shadowRadius: 12, shadowOffset: { width: 0, height: 4 }, transform: [{ scale: pressed ? 0.94 : 1 }] })}
+            style={({ pressed }) => ({ height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', transform: [{ scale: pressed ? 0.94 : 1 }] })}
           >
             <Icon name="share" size={20} color="#fff" />
             <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Compartir</Text>

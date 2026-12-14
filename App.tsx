@@ -339,7 +339,7 @@ function Main() {
       />
       <StoryViewer open={share.story} data={share.data} onClose={() => setShare((s) => ({ ...s, story: false }))} />
       <Scanner open={scanOpen} onClose={() => setScanOpen(false)} onDetected={(code) => void onScanned(code)} />
-      <AscoPopup cards={popup} rankUp={rankUp} level={settings.ascoLevel} onClose={() => setPopup(null)} />
+      <AscoPopup cards={popup} rankUp={rankUp} level={settings.ascoLevel} onClose={() => setPopup(null)} onOpenSummary={() => goTo(2)} />
       <Toast toast={toast} onDismiss={(id) => setToast((cur) => (cur?.id === id ? null : cur))} />
     </View>
   );

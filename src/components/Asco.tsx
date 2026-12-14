@@ -63,7 +63,7 @@ export function AscoCardView({ earned, card, level, times, locked, compact }: { 
 }
 
 /** Aviso animado que sale al conseguir una tarjeta nueva. Se cierra solo o tocándolo. */
-export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard[] | null; level: AscoLevel; rankUp?: Rank | null; onClose: () => void }) {
+export function AscoPopup({ cards, level, rankUp, onClose, onOpenSummary }: { cards: EarnedCard[] | null; level: AscoLevel; rankUp?: Rank | null; onClose: () => void; onOpenSummary?: () => void }) {
   const { c } = useTheme();
   const { pt } = useInsets();
   const a = useRef(new Animated.Value(0)).current;
@@ -137,7 +137,19 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
               </View>
             ) : null}
             <Text style={{ color: c.textTertiary, fontSize: 12.5, lineHeight: 15, textAlign: 'center', marginTop: 4 }}>{`⚠️ ${ASCO_WARNING_SHORT}`}</Text>
-            {extra > 0 ? <Text style={{ color: DIAMOND, fontSize: 13.5, fontWeight: '800' }}>{`y ${extra} tarjeta${extra === 1 ? '' : 's'} más en Resumen`}</Text> : null}
+            {extra > 0 ? (
+              <Pressable
+                onPress={() => {
+                  tap();
+                  onOpenSummary?.();
+                  close();
+                }}
+                accessibilityRole="button"
+                style={{ marginTop: 4, paddingVertical: 8, paddingHorizontal: 16, borderRadius: 999, backgroundColor: DIAMOND + '26', borderWidth: 1, borderColor: DIAMOND + '88' }}
+              >
+                <Text style={{ color: DIAMOND, fontSize: 14, fontWeight: '800' }}>{`Ver ${extra === 1 ? 'la otra tarjeta' : `las otras ${extra} tarjetas`} en Resumen`}</Text>
+              </Pressable>
+            ) : null}
           </Glass>
         </Pressable>
       </Animated.View>
