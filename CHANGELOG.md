@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Tarjeta de compartir: se acaba la fina línea blanca de abajo en la imagen (el alto de la tarjeta sale siempre en píxeles enteros) y el Ascómetro queda simétrico: «ASCÓMETRO / rango» a la izquierda y «CHAPAS / puntos» a la derecha, con el mismo tamaño.
+
 - Tarjeta de compartir y «Productos favoritos»: los nombres salen como en el Diario («Ron con Coca-Cola», «Pacharán», «Barceló Añejo»), sin el «Ron · Ron» de antes.
 
 - Los títulos de cada pantalla suben un poco (28 px de margen, igual en iPhone y Android) para ganar sitio, sobre todo en móviles pequeños.

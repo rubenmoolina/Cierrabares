@@ -145,8 +145,8 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
               <Text numberOfLines={1} style={{ color: '#fff', fontSize: (compact ? 12.5 : 13.5) * s, fontWeight: '800', lineHeight: 15 * s }}>{rankName || 'Tus chapas'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text numberOfLines={1} style={{ color: '#fff', fontSize: (compact ? 14 : 16) * s, fontWeight: '800', fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
-              <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: (compact ? 10.5 : 12) * s, fontWeight: '700' }}>chapas</Text>
+              <Text style={{ color: GOLD, fontSize: (compact ? 10.5 : 11.5) * s, fontWeight: '800', letterSpacing: 0.8 * s }}>CHAPAS</Text>
+              <Text numberOfLines={1} style={{ color: '#fff', fontSize: (compact ? 12.5 : 13.5) * s, fontWeight: '800', lineHeight: 15 * s, fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
             </View>
           </View>
         ) : null}
@@ -198,7 +198,8 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
   const [flat, setFlat] = useState(false);
   const { height: winH } = useWindowDimensions();
   // La tarjeta se ajusta a la altura disponible (hoja al 94 % menos cabecera, botones y márgenes).
-  const cardW = Math.max(150, Math.min(228, ((winH * 0.94 - 300) * 9) / 16));
+  // Ancho múltiplo de 9: el alto (16/9) sale entero y la imagen exportada no deja una línea blanca abajo.
+  const cardW = Math.floor(Math.max(153, Math.min(225, ((winH * 0.94 - 300) * 9) / 16)) / 9) * 9;
   useEffect(() => {
     if (open) setMsg(null);
   }, [open]);
@@ -217,7 +218,7 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
     >
       {data ? (
         <View style={{ alignItems: 'center', paddingHorizontal: 16, paddingBottom: 18, gap: 14 }}>
-          <View ref={ref} collapsable={false}>
+          <View ref={ref} collapsable={false} style={flat ? { backgroundColor: '#080A14' } : undefined}>
             <ShareCard data={data} width={cardW} flat={flat} />
           </View>
           {msg ? <Text style={{ color: c.danger, fontSize: 14 }}>{msg}</Text> : null}
