@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Aviso «Añadida» más estrecho: la categoría a la derecha de «Añadida». iPhone: franja opaca fija bajo la barra de estado y fondo del documento del color de la app, para frenar el difuminado que Safari de iOS 26 mete en lo de arriba.
+
 - Aviso de «Añadida»: «Deshacer» abajo a la derecha y la frase siempre completa (probado con las 43 frases, 5 nombres y 4 anchos). Desenfoque del cristal en capa aparte (arregla el borroso de arriba del texto en iPhone). Easter egg: «👑 Ámbar: top 1 inamovible» junto a «Marca rápida» en cerveza.
 
 - Quitado del todo el velo de color de arriba detrás de los títulos. Ámbar bloqueada como primera marca de cerveza.

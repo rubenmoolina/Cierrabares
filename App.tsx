@@ -47,6 +47,12 @@ export default function App() {
 
 function Main() {
   const { c, isDark } = useTheme();
+  // Web: el fondo del documento tiene el color de la app (Safari tiñe de ahí la barra de estado).
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    document.documentElement.style.backgroundColor = c.bg;
+    document.body.style.backgroundColor = c.bg;
+  }, [c.bg]);
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);
@@ -310,6 +316,8 @@ function Main() {
     <View style={{ flex: 1 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <GlassBackground tint={sheetType} />
+      {/* iPhone (iOS 26): Safari difumina lo que queda bajo la barra de estado. Una franja opaca del color del fondo, fija arriba, evita que el texto quede ahí debajo. */}
+      {Platform.OS === 'web' ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'env(safe-area-inset-top, 0px)' as any, backgroundColor: c.bg, zIndex: 50 }} /> : null}
 
       <View style={{ flex: 1, alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH }}>
