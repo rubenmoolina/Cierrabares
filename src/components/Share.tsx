@@ -14,6 +14,7 @@ import { typeInfo } from '../types';
 import { kindLabel } from '../types';
 import type { DrinkType, StatKind } from '../types';
 import { tap } from '../haptics';
+import { ms } from '../motion';
 
 /** Lo necesario para pintar la tarjeta y las historias de un resumen. */
 export interface ShareData {
@@ -209,7 +210,7 @@ function CountUp({ to, style }: { to: number; style: any }) {
   const [n, setN] = useState(0);
   useEffect(() => {
     const id = v.addListener(({ value }) => setN(Math.round(value)));
-    Animated.timing(v, { toValue: to, duration: 1300, delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    Animated.timing(v, { toValue: to, duration: ms(1300), delay: 200, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
     return () => v.removeListener(id);
   }, [to]); // eslint-disable-line react-hooks/exhaustive-deps
   return <Text style={style}>{n}</Text>;

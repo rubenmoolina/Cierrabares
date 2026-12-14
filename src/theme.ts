@@ -25,8 +25,8 @@ export interface Palette {
 const light: Palette = {
   bg: '#EEF0F6',
   text: '#15151C',
-  textSecondary: 'rgba(60,60,75,0.68)',
-  textTertiary: 'rgba(60,60,75,0.42)',
+  textSecondary: 'rgba(60,60,75,0.80)',
+  textTertiary: 'rgba(60,60,75,0.60)',
   glass: 'rgba(255,255,255,0.52)',
   glassStrong: 'rgba(255,255,255,0.74)',
   glassBorder: 'rgba(255,255,255,0.75)',

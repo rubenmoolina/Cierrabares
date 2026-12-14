@@ -18,6 +18,7 @@ import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
+import { ms } from '../motion';
 
 interface Form {
   brand: string;
@@ -213,7 +214,7 @@ function FormBody({
       setReady(true);
       return;
     }
-    Animated.timing(hAnim, { toValue: target, duration: 300, easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
+    Animated.timing(hAnim, { toValue: target, duration: ms(300), easing: Easing.out(Easing.cubic), useNativeDriver: false }).start();
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
   const scrollRef = useRef<any>(null);
   useEffect(() => {
@@ -578,7 +579,7 @@ function FormBody({
 function FadeIn({ children }: { children: React.ReactNode }) {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(o, { toValue: 1, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(o, { toValue: 1, duration: ms(220), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [o]);
   return <Animated.View style={{ opacity: o }}>{children}</Animated.View>;
 }

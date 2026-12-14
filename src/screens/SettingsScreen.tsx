@@ -5,12 +5,13 @@ import { Icon } from '../components/Icon';
 import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
 import { ASCO_LEVELS, ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
-import { parseCsv, toCsv } from '../csv';
+import { mergeImported, parseCsv, toCsv } from '../csv';
 import { dateToStr } from '../dates';
 import { confirmAsync, notify } from '../dialog';
 import { exportCsv } from '../exportFile';
 import { notificationsSupported } from '../notifications';
 import { useTheme } from '../theme';
+import { diamondText } from '../components/Asco';
 import type { Drink } from '../types';
 
 interface Props {
@@ -24,7 +25,7 @@ interface Props {
 }
 
 export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, onImport, onClear }: Props) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const [importOpen, setImportOpen] = useState(false);
   const [abuela, setAbuela] = useState(false);
   const [text, setText] = useState('');
@@ -44,10 +45,16 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
       setResult({ text: errors[0] ?? 'No he encontrado bebidas en el texto.', ok: false });
       return;
     }
-    onImport(parsed);
+    const { fresh, skipped } = mergeImported(drinks, parsed);
     setText('');
-    const extra = errors.length ? ` (${errors.length} líneas ignoradas)` : '';
-    setResult({ text: `Importadas ${parsed.length} bebidas.${extra}`, ok: true });
+    const ignored = errors.length ? ` (${errors.length} líneas ignoradas)` : '';
+    if (fresh.length === 0) {
+      setResult({ text: `No hay nada nuevo: las ${skipped} bebidas ya estaban en la app.${ignored}`, ok: true });
+      return;
+    }
+    onImport(fresh);
+    const had = skipped > 0 ? ` ${skipped} ya estaban y no se han repetido.` : '';
+    setResult({ text: `Importadas ${fresh.length} bebidas nuevas.${had}${ignored}`, ok: true });
   }
 
   async function doClear() {
@@ -100,7 +107,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
 
       {settings.asco && (
         <Pressable onPress={() => setAbuela((v) => !v)} accessibilityRole="button" accessibilityLabel="Aviso de tu abuela" style={{ marginHorizontal: 4, marginBottom: 18, marginTop: -6, backgroundColor: 'rgba(245,184,61,0.16)', borderColor: '#F5B83D', borderWidth: 1.5, borderRadius: 18, padding: 14, gap: 4 }}>
-          <Text style={{ color: '#F5B83D', fontSize: 13, fontWeight: '800' }}>{abuela ? '👵 TU ABUELA, OTRA VEZ' : '⚠️ AVISO DE TU ABUELA'}</Text>
+          <Text style={{ color: diamondText(isDark), fontSize: 13, fontWeight: '800' }}>{abuela ? '👵 TU ABUELA, OTRA VEZ' : '⚠️ AVISO DE TU ABUELA'}</Text>
           <Text style={{ color: c.text, fontSize: 14.5, lineHeight: 20, fontWeight: '600' }}>{abuela ? 'Anda, ve a dormir. Y bebe agua, que luego dices que no te lo he dicho.' : ASCO_WARNING}</Text>
         </Pressable>
       )}

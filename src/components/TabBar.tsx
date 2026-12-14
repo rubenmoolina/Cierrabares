@@ -6,6 +6,7 @@ import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
 import { tap } from '../haptics';
 import { useSwallowClicks } from './Rise';
+import { ms } from '../motion';
 
 export type Tab = 'add' | 'history' | 'summary' | 'settings';
 
@@ -116,7 +117,7 @@ export function TabBar({
 
   const hide = useRef(new Animated.Value(hidden ? 1 : 0)).current;
   useEffect(() => {
-    Animated.timing(hide, { toValue: hidden ? 1 : 0, duration: 220, useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(hide, { toValue: hidden ? 1 : 0, duration: ms(220), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [hidden, hide]);
 
   return (

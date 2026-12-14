@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
+import { ms } from '../motion';
 
 const useNative = Platform.OS !== 'web';
 
@@ -25,8 +26,8 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
     v.setValue(0);
     Animated.timing(v, {
       toValue: 1,
-      duration: 620,
-      delay: Math.min(index, 9) * 55,
+      duration: ms(320),
+      delay: Math.min(index, 9) * 30,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: useNative,
     }).start();
@@ -37,7 +38,7 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
       style={{
         opacity: v,
         transform: [
-          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [22, 0] }) },
+          { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) },
           { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },
         ],
       }}

@@ -4,6 +4,7 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
+import { ms, spring } from '../motion';
 
 const useNative = Platform.OS !== 'web';
 
@@ -29,7 +30,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
   useEffect(() => {
     if (!toast) return;
     y.setValue(-160);
-    Animated.spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 6, speed: 14 }).start();
+    spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 6, speed: 14 }).start();
     if (toast.sticky) return;
     const t = setTimeout(() => dismiss(), 4200);
     return () => clearTimeout(t);
@@ -38,7 +39,7 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
   function dismiss() {
     if (!toast) return;
     const id = toast.id;
-    Animated.timing(y, { toValue: -160, duration: 220, easing: Easing.in(Easing.cubic), useNativeDriver: useNative }).start(() => onDismiss(id));
+    Animated.timing(y, { toValue: -160, duration: ms(220), easing: Easing.in(Easing.cubic), useNativeDriver: useNative }).start(() => onDismiss(id));
   }
 
   if (!toast) return null;

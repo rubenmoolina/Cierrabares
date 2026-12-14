@@ -1,6 +1,6 @@
 # Cierrabares: estado del proyecto
 
-Documento de traspaso para seguir trabajando versión a versión. Última versión: **2.0.4 (en curso)**. Siguiente: **2.0.4** (correcciones y pulido).
+Documento de traspaso para seguir trabajando versión a versión. Última versión cerrada: **2.0.4**. En curso: **2.0.5** (correcciones y pulido; sin APK hasta darla por cerrada).
 
 ## Qué es
 App personal para anotar bebidas alcohólicas y ver estadísticas. Sin App Store: **PWA** en GitHub Pages (iPhone y cualquiera) y **APK de Android** generado con GitHub Actions. Todos los datos viven en el dispositivo (AsyncStorage / localStorage). Única llamada a internet: consulta opcional de códigos de barras a Open Food Facts. Idioma: español. Quien la usa y prueba no programa; un amigo programador continuará el código.
@@ -42,7 +42,7 @@ Expo SDK 58, React Native 0.88, TypeScript, react-native-web, react-native-svg, 
 - La firma del APK es la de depuración de Expo: vale entre amigos, no para Google Play.
 - Chupito y cubata no se pueden deducir de un código de barras (un destilado se guarda como licor).
 
-## Pendiente para 2.0.4
+## Pendiente para 2.0.5
 - Confirmar en iPhone real (15 y 6) que desaparece el hueco inferior. Si no, abrir Ajustes, tocar 7 veces la versión y mandar el texto del panel: sirve para decidir si hace falta cambiar `apple-mobile-web-app-status-bar-style` a `black` (obliga a reinstalar la app).
 - Probar en móvil la hoja en dos pasos y las estadísticas de cerveza.
 - Recoger los fallos nuevos.

@@ -18,6 +18,37 @@ export interface Settings {
   weekendStart: 4 | 5;
 }
 
+export type StorageIssue = 'corrupt' | 'unreadable-entries' | 'save-failed';
+
+const listeners = new Set<(issue: StorageIssue) => void>();
+const queued: StorageIssue[] = [];
+let saveFailedReported = false;
+
+/** Avisos sobre el almacenamiento. Los que ocurren antes de suscribirse se entregan al suscribirse. */
+export function onStorageIssue(fn: (issue: StorageIssue) => void): () => void {
+  listeners.add(fn);
+  while (queued.length) fn(queued.shift() as StorageIssue);
+  return () => {
+    listeners.delete(fn);
+  };
+}
+
+function report(issue: StorageIssue) {
+  if (listeners.size === 0) queued.push(issue);
+  else listeners.forEach((fn) => fn(issue));
+}
+
+/** Guarda tal cual el texto que no se pudo leer, para que nunca se pierda al guardar encima. Una copia por día. */
+async function backupRaw(raw: string) {
+  try {
+    const d = new Date();
+    const day = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    await AsyncStorage.setItem(`${KEY}:backup:${day}`, raw);
+  } catch {
+    // Si ni la copia se puede guardar, el aviso de «no se guarda» saldrá al primer cambio.
+  }
+}
+
 async function readJson(key: string): Promise<unknown> {
   try {
     const raw = await AsyncStorage.getItem(key);
@@ -31,20 +62,52 @@ async function writeJson(key: string, value: unknown): Promise<void> {
   try {
     await AsyncStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Si falla el guardado (almacenamiento lleno o bloqueado) no rompemos la app.
+    // Si falla el guardado (almacenamiento lleno o bloqueado) no rompemos la app, pero avisamos una vez.
+    if (!saveFailedReported) {
+      saveFailedReported = true;
+      report('save-failed');
+    }
   }
 }
 
 export async function loadDrinks(): Promise<Drink[]> {
-  const parsed = await readJson(KEY);
-  if (!Array.isArray(parsed)) return [];
+  let raw: string | null = null;
+  try {
+    raw = await AsyncStorage.getItem(KEY);
+  } catch {
+    return [];
+  }
+  if (!raw) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    parsed = null;
+  }
+  if (!Array.isArray(parsed)) {
+    // Datos dañados: copia aparte antes de que el siguiente guardado los pise.
+    await backupRaw(raw);
+    report('corrupt');
+    return [];
+  }
   const out: Drink[] = [];
+  let dropped = 0;
   for (const d of parsed) {
-    if (typeof d !== 'object' || d === null || typeof d.id !== 'string' || typeof d.date !== 'string' || !isValidDate(d.date)) continue;
+    if (typeof d !== 'object' || d === null || typeof d.id !== 'string' || typeof d.date !== 'string' || !isValidDate(d.date)) {
+      dropped++;
+      continue;
+    }
     const type = migrateType(d.type); // convierte los tipos de la versión anterior
-    if (!type) continue;
+    if (!type) {
+      dropped++;
+      continue;
+    }
     const up = upgradeType(type, typeof d.variety === 'string' ? d.variety : '');
     out.push({ ...d, type: up.type, brand: typeof d.brand === 'string' ? d.brand : '', variety: up.variety });
+  }
+  if (dropped > 0) {
+    await backupRaw(raw);
+    report('unreadable-entries');
   }
   return out;
 }

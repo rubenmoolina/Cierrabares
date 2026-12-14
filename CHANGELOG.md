@@ -1,6 +1,14 @@
 # Cambios
 
-## 2.0.4 (en curso)
+## 2.0.5 (en curso)
+- **Abrir más rápido con mala cobertura:** el servicio de la web guarda los archivos del código (llevan la versión en el nombre) y los abre directamente, sin esperar a la red. Solo consulta si hay una versión nueva, con un máximo de 1,5 s de espera.
+- **Importar CSV sin duplicados:** al importar, se omiten las bebidas que ya están (misma fecha, tipo, marca, referencia, formato, mililitros, graduación, lugar y notas), respetando las repetidas de verdad (dos cañas el mismo día). Se avisa de cuántas eran nuevas y cuántas ya estaban.
+- **Datos más seguros:** si los datos guardados están dañados o hay entradas ilegibles, se guarda antes una copia de seguridad en el propio dispositivo y la app avisa. Si no se puede guardar (almacenamiento lleno o bloqueado), avisa una vez para exportar una copia.
+- **«Reducir movimiento»:** la app respeta el ajuste del móvil o del navegador; las animaciones decorativas pasan a ser instantáneas.
+- **Cascada de entrada más corta** al cambiar de pestaña (320 ms en vez de 620, menos desplazamiento).
+- **Contraste en modo claro:** textos secundarios más oscuros y el amarillo del Ascómetro y del aviso de la abuela pasa a un ámbar oscuro sobre fondo claro.
+
+## 2.0.4 (cerrada)
 - Carajillo con un solo criterio: Resumen, compartir, Diario, filtros, Ascómetro (tarjetas del carajillo) y graduación por defecto usan la misma regla (licor o cóctel con «carajillo» en formato, variedad, referencia o marca). Antes el Ascómetro miraba cualquier texto, de cualquier tipo de bebida.
 - Cóctel pasa de rosa a naranja (#FF7A3D) para no confundirlo con el Vino; aplica en tarjeta, hoja, resumen, diario e imagen de compartir.
 - **Carajillo como categoría propia en toda la app** (Resumen, imagen de compartir, recap, Diario y su filtro): una única regla (`isCarajillo`): licor o cóctel con «Carajillo» en el formato, la variedad o la referencia. Sale con color café y el icono del licor.

@@ -29,6 +29,29 @@ export function toCsv(drinks: Drink[]): string {
   return '﻿' + [CSV_HEADER.join(','), ...rows].join('\r\n');
 }
 
+/** Clave para reconocer una bebida igual (sin el identificador). */
+const sameKey = (d: Drink) =>
+  [d.date, d.type, d.brand, d.product ?? '', d.variety, d.format ?? '', d.ml ?? '', d.abv ?? '', d.mixer ?? '', d.place ?? '', d.notes ?? '']
+    .join('\u0001')
+    .toLowerCase();
+
+/** Separa lo que ya estaba de lo nuevo. Cuenta repeticiones: dos cañas iguales el mismo día son dos bebidas, no un duplicado. */
+export function mergeImported(existing: Drink[], imported: Drink[]): { fresh: Drink[]; skipped: number } {
+  const have = new Map<string, number>();
+  for (const d of existing) have.set(sameKey(d), (have.get(sameKey(d)) ?? 0) + 1);
+  const fresh: Drink[] = [];
+  let skipped = 0;
+  for (const d of imported) {
+    const k = sameKey(d);
+    const n = have.get(k) ?? 0;
+    if (n > 0) {
+      have.set(k, n - 1);
+      skipped++;
+    } else fresh.push(d);
+  }
+  return { fresh, skipped };
+}
+
 /** Parser CSV mínimo con soporte de comillas, comas y saltos de línea dentro de celdas. */
 export function parseRows(text: string, delimiter: string): string[][] {
   const rows: string[][] = [];
@@ -116,7 +139,7 @@ export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
       variety: up.variety,
       product: get('referencia') || undefined,
       format: get('formato') || undefined,
-      ml: ml !== undefined && ml > 0 ? ml : undefined,
+      ml: ml !== undefined && ml > 0 && ml <= 5000 ? ml : undefined,
       abv: abv !== undefined && abv >= 0 && abv <= 100 ? abv : undefined,
       mixer: get('mezcla') || undefined,
       region: get('region') || undefined,

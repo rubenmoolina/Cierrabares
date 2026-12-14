@@ -9,8 +9,11 @@ import type { AscoCard, AscoLevel, EarnedCard, Rank } from '../asco';
 import { roundedFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { tap } from '../haptics';
+import { ms, spring } from '../motion';
 
 export const DIAMOND = '#F5B83D';
+/** Versión del amarillo que se lee sobre fondo claro (el normal solo se lee sobre oscuro). */
+export const diamondText = (isDark: boolean) => (isDark ? DIAMOND : '#8A4B00');
 
 const CAT_COLOR: Record<string, string> = {
   Cerveza: '#F5A623', Formato: '#E8A33D', Cubata: '#5B7CFA', Mezcla: '#B070F0', Chupito: '#F0555A', Vino: '#C0405E', Licor: '#9B6BFF',
@@ -37,7 +40,7 @@ export function RankBadge({ icon, size = 46 }: { icon: string; size?: number }) 
 
 /** Tarjeta del Ascómetro: chapa y puntos a la izquierda, mote, categoría y la frase. `locked` la deja en gris con su pista. */
 export function AscoCardView({ earned, card, level, times, locked, compact }: { earned?: EarnedCard; card: AscoCard; level: AscoLevel; times?: number; locked?: boolean; compact?: boolean }) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const cc = catColor(card.category);
   return (
     <View style={{ flexDirection: 'row', gap: 12, padding: compact ? 12 : 14, alignItems: 'center', opacity: locked ? 0.55 : 1 }}>
@@ -48,7 +51,7 @@ export function AscoCardView({ earned, card, level, times, locked, compact }: { 
       <View style={{ flex: 1, gap: 3 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <Text style={{ color: c.text, fontSize: 16, fontWeight: '800', flexShrink: 1 }}>{card.name}</Text>
-          {times && times > 1 ? <Text style={{ color: DIAMOND, fontSize: 13, fontWeight: '800' }}>{`×${times}`}</Text> : null}
+          {times && times > 1 ? <Text style={{ color: diamondText(isDark), fontSize: 13, fontWeight: '800' }}>{`×${times}`}</Text> : null}
         </View>
         <View style={{ alignSelf: 'flex-start', backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
           <Text style={{ color: cc, fontSize: 11.5, fontWeight: '700' }}>{card.category}</Text>
@@ -75,8 +78,8 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
     setPts(0);
     a.setValue(0);
     spin.setValue(0);
-    Animated.spring(a, { toValue: 1, stiffness: 170, damping: 13, mass: 0.9, useNativeDriver: native }).start();
-    Animated.timing(spin, { toValue: 1, duration: 900, easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
+    spring(a, { toValue: 1, stiffness: 170, damping: 13, mass: 0.9, useNativeDriver: native }).start();
+    Animated.timing(spin, { toValue: 1, duration: ms(900), easing: Easing.out(Easing.cubic), useNativeDriver: native }).start();
     const target = cards[0].card.pts;
     const t0 = Date.now();
     const iv = setInterval(() => {
@@ -92,7 +95,7 @@ export function AscoPopup({ cards, level, rankUp, onClose }: { cards: EarnedCard
   }, [cards]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function close() {
-    Animated.timing(a, { toValue: 0, duration: 220, useNativeDriver: native }).start(() => {
+    Animated.timing(a, { toValue: 0, duration: ms(220), useNativeDriver: native }).start(() => {
       setShown(null);
       onClose();
     });

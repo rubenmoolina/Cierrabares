@@ -11,7 +11,7 @@ import type { Count } from '../stats';
 import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
 import { ALL_CARDS, ASCO_WARNING, RANKS, SECRET_LINES, formatPts, lineFor, rankFor, summarize } from '../asco';
-import { AscoCardView, DIAMOND, RankBadge } from '../components/Asco';
+import { AscoCardView, DIAMOND, RankBadge, diamondText } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
 import { kindTint, roundedFont, TINTS, useTheme } from '../theme';
@@ -56,7 +56,7 @@ export default function SummaryScreen({
   /** Abre la hoja de compartir (la gestiona la app para que quede por encima de la barra). */
   onShare: (data: ShareData | null) => void;
 }) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const [kind, setKind] = useState<PeriodKind>('week');
   const [showAllCards, setShowAllCards] = useState(false);
   const [showRanks, setShowRanks] = useState(false);
@@ -211,7 +211,7 @@ export default function SummaryScreen({
               {life ? (
                 <View>
                   <Pressable onPress={() => { tap(); setShowRanks((v) => !v); }} accessibilityRole="button" accessibilityLabel="Ver todos los niveles" style={{ padding: 14, gap: 3, backgroundColor: DIAMOND + '14' }}>
-                    <Text style={{ color: DIAMOND, fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
+                    <Text style={{ color: diamondText(isDark), fontSize: 12, fontWeight: '800' }}>{`TU RANGO · ${formatPts(lifePts)} chapas en total`}</Text>
                     <View style={{ flexDirection: 'row', gap: 12, alignItems: 'center', marginVertical: 4 }}>
                       <Pressable onPress={() => { tap(); setSecret((n) => n + 1); }} accessibilityLabel="Insignia de tu rango" hitSlop={6}>
                         <RankBadge icon={life.rank.icon} size={56} />

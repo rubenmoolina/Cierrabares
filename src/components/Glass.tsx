@@ -6,6 +6,7 @@ import { BlurView } from 'expo-blur';
 import { NEUTRAL_TINT, TINTS, useTheme } from '../theme';
 import type { Tint } from '../theme';
 import type { DrinkType } from '../types';
+import { ms } from '../motion';
 
 const isWeb = Platform.OS === 'web';
 
@@ -109,7 +110,7 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
     }
     setLayers((l) => ({ prev: l.cur, cur: target, n: l.n + 1 }));
     fade.setValue(0);
-    Animated.timing(fade, { toValue: 1, duration: 700, easing: Easing.out(Easing.cubic), useNativeDriver: !isWeb }).start();
+    Animated.timing(fade, { toValue: 1, duration: ms(700), easing: Easing.out(Easing.cubic), useNativeDriver: !isWeb }).start();
   }, [tint]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Capa un poco más grande que la pantalla, fija: moverla sin parar obligaba a repintar todo cada fotograma.

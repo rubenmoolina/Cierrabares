@@ -3,6 +3,7 @@ import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, useWin
 import { Glass } from './Glass';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets, useKeyboardBox } from '../insets';
+import { ms, spring } from '../motion';
 
 const useNative = Platform.OS !== 'web';
 
@@ -43,9 +44,9 @@ export function Sheet({
     if (open) {
       setMounted(true);
       y.setValue(height);
-      Animated.timing(y, { toValue: 0, duration: 360, easing: Easing.out(Easing.cubic), useNativeDriver: useNative }).start();
+      Animated.timing(y, { toValue: 0, duration: ms(360), easing: Easing.out(Easing.cubic), useNativeDriver: useNative }).start();
     } else if (mounted) {
-      Animated.timing(y, { toValue: height, duration: 260, easing: Easing.in(Easing.cubic), useNativeDriver: useNative }).start(() => setMounted(false));
+      Animated.timing(y, { toValue: height, duration: ms(260), easing: Easing.in(Easing.cubic), useNativeDriver: useNative }).start(() => setMounted(false));
     }
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -56,10 +57,10 @@ export function Sheet({
         onPanResponderMove: (_, g) => y.setValue(Math.max(0, g.dy)),
         onPanResponderRelease: (_, g) => {
           if (g.dy < -40 || (g.dy < -12 && g.vy < -0.6)) {
-            Animated.spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 0 }).start();
+            spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 0 }).start();
             expandRef.current?.();
           } else if (g.dy > 120 || g.vy > 0.9) onClose();
-          else Animated.spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 4 }).start();
+          else spring(y, { toValue: 0, useNativeDriver: useNative, bounciness: 4 }).start();
         },
       }),
     [onClose, y],

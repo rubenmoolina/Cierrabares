@@ -399,3 +399,27 @@ test('Catálogo compacto: lector, sin duplicados y marcas nuevas (tequilas de sa
   assert.equal(popularNames('chupito', 3)[0], 'Jägermeister');
   assert.equal(popularNames('cerveza', 3)[0], 'Mahou');
 });
+
+test('importar CSV: no repite lo que ya está y respeta las repetidas de verdad', async () => {
+  const { mergeImported } = await import('../src/csv');
+  const mk = (id: string, over: Partial<Drink> = {}): Drink => ({ id, type: 'cerveza', brand: 'Mahou', variety: 'Lager', ml: 330, abv: 5, date: '2026-12-13', createdAt: 1, ...over });
+  const existing = [mk('a'), mk('b')];
+  // mismo CSV otra vez: nada nuevo
+  assert.equal(mergeImported(existing, [mk('x'), mk('y')]).fresh.length, 0);
+  assert.equal(mergeImported(existing, [mk('x'), mk('y')]).skipped, 2);
+  // una caña más de las que había: solo esa es nueva
+  const m = mergeImported(existing, [mk('x'), mk('y'), mk('z')]);
+  assert.equal(m.fresh.length, 1);
+  assert.equal(m.skipped, 2);
+  // otra fecha u otra marca: nuevas
+  assert.equal(mergeImported(existing, [mk('x', { date: '2026-12-14' }), mk('y', { brand: 'Estrella' })]).fresh.length, 2);
+  // sin datos previos: todo entra
+  assert.equal(mergeImported([], [mk('x'), mk('y')]).fresh.length, 2);
+});
+
+test('importar CSV: ignora mililitros absurdos', () => {
+  const csv = 'fecha,tipo,marca,ml\n2026-12-01,cerveza,Mahou,99999\n2026-12-01,cerveza,Mahou,330';
+  const { drinks } = parseCsv(csv);
+  assert.equal(drinks[0].ml, undefined);
+  assert.equal(drinks[1].ml, 330);
+});

@@ -20,7 +20,7 @@ import { lookupBarcode } from './src/barcode';
 import { loadExtraCatalog } from './src/catalog/remote';
 import { todayStr } from './src/dates';
 import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
-import { loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
+import { onStorageIssue, loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
 import type { Settings } from './src/storage';
 import { AscoPopup } from './src/components/Asco';
 import { freshCards, rankFor, summarize } from './src/asco';
@@ -103,6 +103,21 @@ function Main() {
     toastId.current += 1;
     setToast({ ...t, id: toastId.current });
   }, []);
+
+  // Avisos si los datos guardados estaban dañados o si no se puede guardar.
+  useEffect(
+    () =>
+      onStorageIssue((issue) => {
+        const text = {
+          corrupt: ['No he podido leer tus datos guardados', 'Se ha guardado una copia en este dispositivo. Si faltan bebidas, no añadas más y pásasela a quien te ayuda con la app.'],
+          'unreadable-entries': ['Algunas bebidas no se han podido leer', 'Se ha guardado una copia por si hace falta recuperarlas.'],
+          'save-failed': ['No se está guardando', 'El almacenamiento está lleno o bloqueado. Exporta una copia desde Ajustes para no perder tus bebidas.'],
+        }[issue];
+        // Aviso a pantalla completa: un cartel de resumen no debe taparlo.
+        setTimeout(() => notify(text[0], text[1]), 700);
+      }),
+    [],
+  );
 
   const pending: PendingSummary[] = useMemo(() => (loaded ? pendingSummaries(drinks, new Date(), seen) : []), [loaded, drinks, seen]);
 
