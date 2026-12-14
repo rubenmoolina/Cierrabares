@@ -471,3 +471,33 @@ test('addPhrase: no repite la anterior y hay variedad', async () => {
     prev = cur;
   }
 });
+
+test('fitChips: nunca pasa de las filas pedidas y respeta el orden', async () => {
+  const { fitChips } = await import('../src/chipsFit');
+  const names = ['Ámbar', 'Mahou', 'Estrella Galicia', 'Cruzcampo', 'San Miguel', 'Estrella Damm', 'Amstel', 'Heineken', 'Alhambra', 'Steinburg', 'Águila', 'Victoria', 'Keler', 'Corona', 'Budweiser', 'Desperados', 'Xibeca', 'La Virgen', 'Estrella de Levante', 'Madrí'];
+  for (const width of [300, 337, 380, 500]) {
+    for (const rows of [1, 2, 3, 4]) {
+      const got = fitChips(names, { width, rows });
+      assert.deepEqual(got, names.slice(0, got.length));
+      // Se vuelve a repartir por filas con la misma regla: no puede salir una fila de más.
+      let row = 1;
+      let used = 0;
+      for (const n of got) {
+        const w = Math.min(width, n.length * 8 + 24);
+        const need = used === 0 ? w : used + 6 + w;
+        if (need <= width) used = need;
+        else { row += 1; used = w; }
+      }
+      assert.ok(row <= rows, `${width}/${rows}: ${row} filas`);
+      assert.ok(got.length >= 1);
+    }
+  }
+  // Un nombre larguísimo no rompe nada.
+  assert.equal(fitChips(['x'.repeat(80)], { width: 300, rows: 1 }).length, 1);
+  assert.deepEqual(fitChips([], { width: 300, rows: 2 }), []);
+});
+
+test('popularNames: tus marcas más pedidas pasan delante', () => {
+  const hist = [1, 2, 3, 4, 5].map((i) => d({ type: 'cerveza', brand: 'Keler', date: '2026-12-1' + i }));
+  assert.equal(popularNames('cerveza', 3, hist)[0], 'Keler');
+});

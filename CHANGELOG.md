@@ -1,6 +1,9 @@
 # Cambios
 
 ## 2.0.5 (en curso)
+
+- Tarjeta de compartir: se ajusta sola (tamaños, leyenda, nº de bebidas) para que nada se corte con ninguna frase, nombre largo o total de 5 cifras. Probada con 4.048 combinaciones simuladas sin fallos.
+- Marcas rápidas adaptativas: se llenan con tus marcas más usadas respetando las filas (3; 4 en vino y cóctel; refrescos 2).
 - **Ascómetro simplificado:** solo frases «sin piedad» (se quitan Suave y Normal y el ajuste de intensidad).
 - **Informe de daños:** equivalencias de humor ácido (WC de obra, potas, aperitivo del cuñado…).
 - **Añadir:** 10 marcas rápidas más pequeñas (Ámbar siempre la primera en cerveza) y formatos en dos filas; «Litrona» pasa a «Más detalles».

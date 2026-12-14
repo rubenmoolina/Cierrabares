@@ -269,7 +269,7 @@ export function popularNames(type: DrinkType, n = 8, history: Drink[] = []): str
   [...counts.values()]
     .filter((e) => e.n >= 2)
     .sort((a, b) => b.n - a.n)
-    .slice(0, 4)
+    .slice(0, 6)
     .forEach((e) => add(e.name));
   for (const s of pool(type)) {
     add(type === 'coctel' ? s.title : s.fill.brand ?? s.title);

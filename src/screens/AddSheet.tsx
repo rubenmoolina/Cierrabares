@@ -5,6 +5,7 @@ import { Scanner, canScan } from '../components/Scanner';
 import { Sheet } from '../components/Sheet';
 import { Button, ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { MIXERS, popularNames, searchCatalog } from '../catalog';
+import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
 import { useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets';
@@ -13,7 +14,7 @@ import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
-import { TINTS, useTheme } from '../theme';
+import { MAX_WIDTH, TINTS, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
@@ -245,14 +246,18 @@ function FormBody({
     const r = await searchOnline(q, type);
     setOnline((cur) => (cur && cur.q === q ? (r.status === 'ok' ? { q, state: 'ok', hits: r.hits } : { q, state: 'error', hits: [] }) : cur));
   }
-  const popular = useMemo(() => popularNames(type, 16, history), [type, history]);
+  const popular = useMemo(() => popularNames(type, 40, history), [type, history]);
+  // El menú rápido siempre ocupa el mismo número de filas: 3 de marcas (4 en vino y cóctel) y 2 de mezclas.
+  const sheetW = Math.min(useWindowDimensions().width, MAX_WIDTH);
+  const brandRows = type === 'vino' || type === 'coctel' ? 4 : 3;
+  const quickBrands = useMemo(() => fitChips(popular, { width: sheetW - 62, rows: brandRows }), [popular, sheetW, brandRows]);
   // Mezclas ordenadas por las que más pides tú; si no hay historial, las clásicas primero.
   const mixersQuick = useMemo(() => {
     const n = new Map<string, number>();
     for (const d of history) if (d.type === 'cubata' && d.mixer) n.set(d.mixer, (n.get(d.mixer) ?? 0) + 1);
     const mine = [...n.entries()].sort((a, b) => b[1] - a[1]).map((e) => e[0]).filter((m) => MIXERS.includes(m));
-    return [...new Set([...mine, ...MIXERS])].slice(0, 6);
-  }, [history]);
+    return fitChips([...new Set([...mine, ...MIXERS])], { width: sheetW - 70, rows: 2 });
+  }, [history, sheetW]);
 
   function applyFill(fill: Fill) {
     setF((p) => ({
@@ -407,7 +412,7 @@ function FormBody({
     const brandGroup = (
       <Group header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 12 }}>
-          {popular.slice(0, 10).map((p) => {
+          {quickBrands.map((p) => {
             const active = isCoctel ? !!f.variety.trim() && normalize(f.variety) === normalize(p) : [f.brand, f.product].some((x) => x.trim() && normalize(x) === normalize(p));
             return (
               <Chip
@@ -523,7 +528,7 @@ function FormBody({
             </Group>
           ) : (
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-              {popular.map((p) => (
+              {popular.slice(0, 16).map((p) => (
                 <Chip key={p} grow label={p} color={color} onPress={() => setSearch(p)} />
               ))}
             </View>

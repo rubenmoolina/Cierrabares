@@ -48,6 +48,9 @@ const heroTint = (d: ShareData) => (d.byType[0] ? { main: NEUTRAL_TINT.main, alt
  * Lo importante arriba (total y reparto); abajo solo lo imprescindible, con holgura por si el texto ocupa más al exportar.
  * `flat`: sin esquinas redondeadas, para la imagen exportada (así el fondo oscuro cubre todo el lienzo).
  */
+/** Reduce un número gigante según sus cifras para que quepa en el ancho de la diapositiva. */
+const big = (base: number, n: number | string) => { const d = String(n).length; return base * (d <= 2 ? 1 : d === 3 ? 0.8 : d === 4 ? 0.62 : 0.5); };
+
 export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?: number; flat?: boolean }) {
   const s = width / 270;
   const hero = col(data.byType[0]?.type);
@@ -55,44 +58,78 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
   const GOLD = '#F5B83D';
   const a = data.asco;
   const label = (t: string) => ({ cerveza: 'Cerveza', vino: 'Vino', chupito: 'Chupito', cubata: 'Cubata', coctel: 'Cóctel', licor: 'Licor', carajillo: 'Carajillo', sidra: 'Sidra', otros: 'Otros' } as Record<string, string>)[t] ?? t;
+
+  // Ajuste automático: la tarjeta mide sus tres bloques y, si no caben en la altura, pasa al siguiente nivel de compactación
+  // (como mucho 5). Así nada se corta con ninguna combinación de textos ni con otra tipografía del móvil.
+  //  0 normal · 1 nombres a una línea · 2 número y textos más pequeños · 3 sin leyenda ni frase del pie · 4 solo 3 bebidas · 5 sin la equivalencia
+  const sig = useMemo(() => `${width}|${JSON.stringify(data)}`, [data, width]);
+  const [st, setSt] = useState<{ sig: string; lvl: number }>({ sig: '', lvl: 0 });
+  const lvl = st.sig === sig ? st.lvl : 0;
+  const H = (width * 16) / 9;
+  const inner = H - 36 * s; // alto sin los márgenes de arriba y abajo
+  const refA = useRef<any>(null);
+  const refB = useRef<any>(null);
+  const refC = useRef<any>(null);
+  // Tras cada nivel se vuelve a medir de forma explícita (un nivel que no cambia el tamaño no lanzaría ningún evento de layout).
+  useEffect(() => {
+    if (lvl >= 5) return;
+    let dead = false;
+    const t = setTimeout(() => {
+      const hs: number[] = [];
+      const grab = (r: React.RefObject<any>) => new Promise<void>((ok) => (r.current ? r.current.measure((_x: number, _y: number, _w: number, h: number) => { hs.push(h); ok(); }) : ok()));
+      Promise.all([grab(refA), grab(refB), grab(refC)]).then(() => {
+        if (dead || hs.length < 3) return;
+        if (hs[0] + hs[1] + hs[2] + 22 * s > inner) setSt({ sig, lvl: lvl + 1 });
+      });
+    }, 40);
+    return () => { dead = true; clearTimeout(t); };
+  }, [lvl, sig, inner, s]);
+
   // Con más de 3 bebidas en la lista, todo se compacta para que quepa sin cortar nada.
-  const rows = data.top.slice(0, 5);
-  const compact = rows.length > 3;
+  const rows = data.top.slice(0, lvl >= 4 ? 3 : 5);
+  const compact = rows.length > 3 || lvl >= 1;
+  const small = lvl >= 2;
+  const eqText = data.ml && lvl < 5 ? equivalence(data.ml) : null;
+  // Totales largos (4-5 cifras): el número se encoge para que «bebidas» no se salga de la tarjeta.
+  const nd = String(data.total).length;
+  const dig = nd <= 2 ? 1 : nd === 3 ? 0.88 : nd === 4 ? 0.7 : 0.58;
   const rankName = data.rank ? data.rank.title.split(',')[0] : '';
   return (
-    <View style={{ width, height: (width * 16) / 9, borderRadius: flat ? 0 : 26 * s, overflow: 'hidden', backgroundColor: '#080A14', paddingHorizontal: 20 * s, paddingTop: 20 * s, paddingBottom: 16 * s, justifyContent: 'space-between' }}>
+    <View style={{ width, height: H, borderRadius: flat ? 0 : 26 * s, overflow: 'hidden', backgroundColor: '#080A14', paddingHorizontal: 20 * s, paddingTop: 20 * s, paddingBottom: 16 * s, justifyContent: 'space-between' }}>
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <GradientLayer tint={heroTint(data)} id="card" dark />
       </View>
 
       {/* Cabecera y total: el protagonista */}
-      <View>
+      <View ref={refA} collapsable={false}>
         <Text style={{ color: hero, fontSize: 12.5 * s, fontWeight: '800', letterSpacing: 1.4 * s }}>CIERRABARES</Text>
         <Text style={{ color: '#fff', fontSize: 25 * s, fontWeight: '800', letterSpacing: -0.5 * s, lineHeight: 29 * s, marginTop: 3 * s }}>Informe de daños</Text>
-        <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14 * s, fontWeight: '600', marginTop: 2 * s }}>{data.period}</Text>
+        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.7)', fontSize: 14 * s, fontWeight: '600', marginTop: 2 * s }}>{data.period}</Text>
 
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * s, marginTop: 10 * s }}>
-          <Text style={{ color: '#fff', fontSize: (compact ? 54 : 68) * s, fontWeight: '800', letterSpacing: -3 * s, fontFamily: roundedFont, lineHeight: (compact ? 58 : 72) * s }}>{data.total}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 * s, marginTop: (small ? 6 : 10) * s }}>
+          <Text style={{ color: '#fff', fontSize: (small ? 44 : compact ? 54 : 68) * s * dig, fontWeight: '800', letterSpacing: -3 * s * dig, fontFamily: roundedFont, lineHeight: (small ? 48 : compact ? 58 : 72) * s * dig }}>{data.total}</Text>
           <Text style={{ color: hero, fontSize: 21 * s, fontWeight: '800' }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text>
         </View>
-        <Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 * s, fontWeight: '700', marginTop: 2 * s }}>{`${data.ml ? `${litresLabel(data.ml)} · ` : ''}${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
-        {data.ml && equivalence(data.ml) ? <Text numberOfLines={2} style={{ color: hero, fontSize: 13.5 * s, fontWeight: '800', lineHeight: 17 * s, marginTop: 5 * s }}>{equivalence(data.ml)}</Text> : null}
-        <View style={{ flexDirection: 'row', height: 10 * s, borderRadius: 5 * s, overflow: 'hidden', gap: 2 * s, marginTop: 12 * s }}>
+        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.85)', fontSize: 14 * s, fontWeight: '700', marginTop: 2 * s }}>{`${data.ml ? `${litresLabel(data.ml)} · ` : ''}${fmt(data.ube)} UBE · ${Math.round(data.kcal)} kcal`}</Text>
+        {eqText ? <Text numberOfLines={2} style={{ color: hero, fontSize: (small ? 12 : 13.5) * s, fontWeight: '800', lineHeight: (small ? 15 : 17) * s, marginTop: (small ? 3 : 5) * s }}>{eqText}</Text> : null}
+        <View style={{ flexDirection: 'row', height: (small ? 8 : 10) * s, borderRadius: 5 * s, overflow: 'hidden', gap: 2 * s, marginTop: (small ? 8 : 12) * s }}>
           {data.byType.map((t) => (
             <View key={t.type} style={{ flex: t.count / sum, backgroundColor: col(t.type) }} />
           ))}
         </View>
-        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13 * s, fontWeight: '700', marginTop: 7 * s }}>
-          {data.byType.slice(0, 3).map((t) => `${label(t.type)} ${t.count}`).join('  ·  ')}
-        </Text>
+        {lvl < 3 ? (
+          <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.9)', fontSize: 13 * s, fontWeight: '700', marginTop: 7 * s }}>
+            {data.byType.slice(0, 3).map((t) => `${label(t.type)} ${t.count}`).join('  ·  ')}
+          </Text>
+        ) : null}
       </View>
 
       {/* Lo más pedido */}
-      <View style={{ gap: (compact ? 4 : 6) * s }}>
-        {rows.map((t) => {
+      <View ref={refB} collapsable={false} style={{ gap: (compact ? 4 : 6) * s }}>
+        {rows.map((t, k) => {
           const cc = col(t.type);
           return (
-            <View key={t.name} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: cc + '2E', borderRadius: 12 * s, overflow: 'hidden', borderWidth: 1, borderColor: cc + '55', paddingVertical: (compact ? 3 : 5) * s }}>
+            <View key={`${k}-${t.name}`} style={{ flexDirection: 'row', alignItems: 'center', backgroundColor: cc + '2E', borderRadius: 12 * s, overflow: 'hidden', borderWidth: 1, borderColor: cc + '55', paddingVertical: (compact ? 3 : 5) * s }}>
               <View style={{ width: 4 * s, alignSelf: 'stretch', backgroundColor: cc }} />
               <Text numberOfLines={compact ? 1 : 2} style={{ flex: 1, color: '#fff', fontSize: (compact ? 12.5 : 13.5) * s, fontWeight: '700', paddingHorizontal: 10 * s }}>{t.name}</Text>
               <Text style={{ color: '#fff', fontSize: (compact ? 13.5 : 15) * s, fontWeight: '800', fontFamily: roundedFont, paddingRight: 12 * s }}>{`×${t.count}`}</Text>
@@ -102,7 +139,7 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
       </View>
 
       {/* Ascómetro: una sola línea de rango y chapas */}
-      <View style={{ marginTop: 8 * s }}>
+      <View ref={refC} collapsable={false} style={{ marginTop: 8 * s }}>
         {a ? (
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 * s, backgroundColor: 'rgba(245,184,61,0.13)', borderColor: GOLD + '99', borderWidth: 1.2, borderRadius: 14 * s, paddingVertical: (compact ? 4 : 6) * s, paddingHorizontal: 8 * s }}>
             {data.rank ? <RankBadge icon={data.rank.icon} size={(compact ? 26 : 32) * s} /> : <Icon name="chapa" size={34 * s} color={GOLD} />}
@@ -111,12 +148,12 @@ export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?
               <Text numberOfLines={1} style={{ color: '#fff', fontSize: (compact ? 12.5 : 13.5) * s, fontWeight: '800', lineHeight: 15 * s }}>{rankName || 'Tus chapas'}</Text>
             </View>
             <View style={{ alignItems: 'flex-end' }}>
-              <Text style={{ color: '#fff', fontSize: (compact ? 14 : 16) * s, fontWeight: '800', fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
+              <Text numberOfLines={1} style={{ color: '#fff', fontSize: (compact ? 14 : 16) * s, fontWeight: '800', fontFamily: roundedFont }}>{a.points.toLocaleString('es-ES')}</Text>
               <Text style={{ color: 'rgba(255,255,255,0.7)', fontSize: (compact ? 10.5 : 12) * s, fontWeight: '700' }}>chapas</Text>
             </View>
           </View>
         ) : null}
-        <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11.5 * s, textAlign: 'center', marginTop: 7 * s }}>{a ? 'No bebas, porfi. Te lo dice tu abu 👵' : 'Cierrabares · tu diario de barra'}</Text>
+        {lvl < 3 ? <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.72)', fontSize: 11.5 * s, textAlign: 'center', marginTop: 7 * s }}>{a ? 'No bebas, porfi. Te lo dice tu abu 👵' : 'Cierrabares · tu diario de barra'}</Text> : null}
       </View>
     </View>
   );
@@ -245,7 +282,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
             <Rise index={1}><Text style={{ color: hero, fontSize: 22, fontWeight: '800', marginTop: 8 }}>{data.period}</Text></Rise>
           </View>
           <View>
-            <Rise index={2}><CountUp to={data.total} style={{ color: white, fontSize: 190, fontWeight: '800', letterSpacing: -9, fontFamily: roundedFont, lineHeight: 196 }} /></Rise>
+            <Rise index={2}><CountUp to={data.total} style={{ color: white, fontSize: big(190, data.total), fontWeight: '800', letterSpacing: -9, fontFamily: roundedFont, lineHeight: big(196, data.total) }} /></Rise>
             <Rise index={3}><Text style={{ color: hero, fontSize: 38, fontWeight: '800', marginTop: -4 }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
           </View>
           <Rise index={4}>
@@ -279,7 +316,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
               <Rise index={2}><Text style={{ color: white, fontSize: 60, fontWeight: '800', letterSpacing: -2, lineHeight: 66 }}>{data.star.name}</Text></Rise>
             </View>
             <View>
-              <Rise index={3}><Text style={{ color: c1, fontSize: 150, fontWeight: '800', letterSpacing: -6, fontFamily: roundedFont, lineHeight: 156 }}>{`×${data.star.count}`}</Text></Rise>
+              <Rise index={3}><Text style={{ color: c1, fontSize: big(150, data.star.count + 1), fontWeight: '800', letterSpacing: -6, fontFamily: roundedFont, lineHeight: big(156, data.star.count + 1) }}>{`×${data.star.count}`}</Text></Rise>
               <Rise index={4}><Text style={{ color: 'rgba(255,255,255,0.88)', fontSize: 24, fontWeight: '600' }}>Eres de costumbres.</Text></Rise>
             </View>
           </View>
@@ -295,7 +332,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
             <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu día más movido</Text></Rise>
             <Rise index={1}><Text style={{ color: white, fontSize: 76, fontWeight: '800', letterSpacing: -3, lineHeight: 80 }}>{data.busiest.label}</Text></Rise>
             <View>
-              <Rise index={2}><Text style={{ color: hero, fontSize: 190, fontWeight: '800', letterSpacing: -8, fontFamily: roundedFont, lineHeight: 196 }}>{data.busiest.count}</Text></Rise>
+              <Rise index={2}><Text style={{ color: hero, fontSize: big(190, data.busiest.count), fontWeight: '800', letterSpacing: -8, fontFamily: roundedFont, lineHeight: big(196, data.busiest.count) }}>{data.busiest.count}</Text></Rise>
               <Rise index={3}><Text style={{ color: white, fontSize: 36, fontWeight: '800' }}>{data.busiest.count === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
               <Rise index={4}><Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 22, marginTop: 6 }}>Se te vio el plumero.</Text></Rise>
             </View>
@@ -312,7 +349,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
             <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu Ascómetro</Text></Rise>
             <View>
               <Rise index={1}><Icon name="chapa" size={56} color="#4CC9F0" strokeWidth={1.6} /></Rise>
-              <Rise index={2}><CountUp to={a.points} style={{ color: white, fontSize: 96, fontWeight: '800', letterSpacing: -4, fontFamily: roundedFont, lineHeight: 102 }} /></Rise>
+              <Rise index={2}><CountUp to={a.points} style={{ color: white, fontSize: big(96, a.points), fontWeight: '800', letterSpacing: -4, fontFamily: roundedFont, lineHeight: big(102, a.points) }} /></Rise>
               {a.worst ? <Rise index={3}><Text style={{ color: '#F5B83D', fontSize: 24, fontWeight: '800' }}>{`Tu peor noche: ${a.worst}`}</Text></Rise> : null}
             </View>
             <View style={{ gap: 10 }}>
