@@ -21,7 +21,7 @@ export function Screen({
   const { pt, pb } = useInsets();
   return (
     <ScrollView
-      contentContainerStyle={{ paddingTop: pt(Platform.OS === 'web' ? 40 : 22) as any, paddingBottom: pb(130) as any, paddingHorizontal: 16 }}
+      contentContainerStyle={{ paddingTop: pt(28) as any, paddingBottom: pb(130) as any, paddingHorizontal: 16 }}
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >

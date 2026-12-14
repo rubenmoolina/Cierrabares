@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Los títulos de cada pantalla suben un poco (28 px de margen, igual en iPhone y Android) para ganar sitio, sobre todo en móviles pequeños.
+
 - Ajustes: el bloque de avisos y vibración ahora tiene su título, «Opciones».
 
 - Aviso «Añadida»: el icono queda centrado respecto a las dos primeras filas de texto y «Deshacer» va debajo. Limpieza interna del código (restos de la vibración al tocar y código sin usar).

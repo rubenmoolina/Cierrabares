@@ -324,7 +324,7 @@ function Main() {
         <>
           <View style={{ position: 'fixed' as any, top: 0, left: 0, right: 0, height: 'calc(env(safe-area-inset-top, 0px) + 14px)' as any, backgroundColor: c.bg, zIndex: 50 }} />
           {/* Salida suave: el contenido se funde con el color del fondo en vez de cortarse en seco. */}
-          <View pointerEvents="none" style={{ position: 'fixed' as any, top: 'calc(env(safe-area-inset-top, 0px) + 14px)' as any, left: 0, right: 0, height: 22, zIndex: 50, backgroundImage: `linear-gradient(${c.bg}, ${c.bg}00)` } as any} />
+          <View pointerEvents="none" style={{ position: 'fixed' as any, top: 'calc(env(safe-area-inset-top, 0px) + 14px)' as any, left: 0, right: 0, height: 12, zIndex: 50, backgroundImage: `linear-gradient(${c.bg}, ${c.bg}00)` } as any} />
         </>
       ) : null}
 
