@@ -51,12 +51,8 @@ function webVibrate(pattern: number | number[]) {
   }
 }
 
-/** Toque suave. */
-export function tap(): void {
-  if (!enabled) return;
-  if (Platform.OS === 'web') webVibrate(8);
-  else void Haptics.selectionAsync().catch(() => {});
-}
+/** Toque suave: ya no vibra (demasiada vibración y, con zumbadores mal calibrados, queda mal). Se mantiene para no tocar los sitios que lo llaman. */
+export function tap(): void {}
 
 /** Bebida guardada. */
 export function success(): void {

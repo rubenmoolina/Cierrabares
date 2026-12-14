@@ -87,7 +87,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         <Row
           icon="sparkle"
           title="Vibración"
-          subtitle="Al pulsar, guardar y sacar una chapa"
+          subtitle="Vibra al guardar y al ganar una chapa"
           right={<Switch value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} trackColor={{ true: c.ok }} />}
         />
       </Group>

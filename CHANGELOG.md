@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- La vibración ya no se activa al tocar: solo al guardar una bebida y al ganar una chapa.
+
 - Aviso «Añadida» más estrecho: la categoría a la derecha de «Añadida». iPhone: franja opaca fija bajo la barra de estado y fondo del documento del color de la app, para frenar el difuminado que Safari de iOS 26 mete en lo de arriba.
 
 - Aviso de «Añadida»: «Deshacer» abajo a la derecha y la frase siempre completa (probado con las 43 frases, 5 nombres y 4 anchos). Desenfoque del cristal en capa aparte (arregla el borroso de arriba del texto en iPhone). Easter egg: «👑 Ámbar: top 1 inamovible» junto a «Marca rápida» en cerveza.
@@ -19,7 +21,7 @@
 - **Informe de daños:** la tarjeta de compartir y el recap pasan a llamarse «Informe de daños» y añaden los litros totales, con una equivalencia graciosa («más o menos lo que bebe un perro en 7 días»). La lista admite hasta 5 bebidas y el Ascómetro es más pequeño para que no se solape.
 - **Recap animado:** litros, UBE y kcal van en tres barras, una debajo de otra.
 - **Legibilidad:** textos grises más grandes (12–14 px) y con más contraste, chips del Diario de 44 px, pestaña activa más gruesa.
-- **Vibración** (Ajustes la apaga): al pulsar, al guardar y al sacar una chapa. En iPhone la web no puede vibrar.
+- **Vibración** (Ajustes la apaga): al guardar y al ganar una chapa. En iPhone la web no puede vibrar.
 - **Aviso «Añadida»:** se quita deslizando hacia arriba y trae una frase rotatoria nueva (30 frases). El botón «Compartir» del Resumen es más vistoso.
 - **Logros tras borrar datos:** corregido. Si borrabas todo y volvías a apuntar, las tarjetas de esa noche no volvían a salir.
 - **Destacadas en los campos rápidos:** Pacharán, Whisky, Vermut, Aperol, Orujo y Anís en Licor; Pacharán, Orujo, Whisky y Tequila en Chupito; Whisky, Ginebra, Ron y Vodka en Cubata.

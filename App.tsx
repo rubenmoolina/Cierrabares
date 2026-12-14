@@ -316,8 +316,8 @@ function Main() {
     <View style={{ flex: 1 }}>
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <GlassBackground tint={sheetType} />
-      {/* iPhone (iOS 26): Safari difumina lo que queda bajo la barra de estado. Una franja opaca del color del fondo, fija arriba, evita que el texto quede ahí debajo. */}
-      {Platform.OS === 'web' ? <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 'env(safe-area-inset-top, 0px)' as any, backgroundColor: c.bg, zIndex: 50 }} /> : null}
+      {/* iPhone (iOS 26): Safari difumina lo que queda bajo la barra de estado. Una franja fija, opaca y a todo el ancho arriba (WebKit exige position:fixed, ≥90% de ancho y fondo opaco) hace que iOS no pinte ese difuminado. */}
+      {Platform.OS === 'web' ? <View style={{ position: 'fixed' as any, top: 0, left: 0, right: 0, height: 'calc(env(safe-area-inset-top, 0px) + 12px)' as any, backgroundColor: c.bg, zIndex: 50 }} /> : null}
 
       <View style={{ flex: 1, alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH }}>
