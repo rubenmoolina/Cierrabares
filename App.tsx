@@ -142,11 +142,14 @@ function Main() {
     goTo(2);
   }, [goTo]);
 
-  // Al abrir la app, un aviso por el resumen más importante que aún no has visto.
+  // Al abrir la app, un aviso (una sola vez) por el resumen más importante que aún no has visto.
   useEffect(() => {
-    if (!loaded || announced.current || pending.length === 0) return;
+    if (!loaded || announced.current) return;
+    // Cada resumen avisa una sola vez (clave «a:…»); la insignia de Resumen sigue hasta que lo abres.
+    const p = pending.find((x) => !seen.includes('a:' + x.key));
+    if (!p) return;
     announced.current = true;
-    const p = pending[0];
+    markSeen('a:' + p.key);
     showToast({ title: p.title, text: p.text, icon: p.kind === 'year' ? 'sparkle' : 'chart', color: c.accent, sticky: true, onPress: () => openSummary(p) });
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -317,7 +320,13 @@ function Main() {
       <StatusBar style={isDark ? 'light' : 'dark'} />
       <GlassBackground tint={sheetType} />
       {/* iPhone (iOS 26): Safari difumina lo que queda bajo la barra de estado. Una franja fija, opaca y a todo el ancho arriba (WebKit exige position:fixed, ≥90% de ancho y fondo opaco) hace que iOS no pinte ese difuminado. */}
-      {Platform.OS === 'web' ? <View style={{ position: 'fixed' as any, top: 0, left: 0, right: 0, height: 'calc(env(safe-area-inset-top, 0px) + 12px)' as any, backgroundColor: c.bg, zIndex: 50 }} /> : null}
+      {Platform.OS === 'web' ? (
+        <>
+          <View style={{ position: 'fixed' as any, top: 0, left: 0, right: 0, height: 'calc(env(safe-area-inset-top, 0px) + 14px)' as any, backgroundColor: c.bg, zIndex: 50 }} />
+          {/* Salida suave: el contenido se funde con el color del fondo en vez de cortarse en seco. */}
+          <View pointerEvents="none" style={{ position: 'fixed' as any, top: 'calc(env(safe-area-inset-top, 0px) + 14px)' as any, left: 0, right: 0, height: 22, zIndex: 50, backgroundImage: `linear-gradient(${c.bg}, ${c.bg}00)` } as any} />
+        </>
+      ) : null}
 
       <View style={{ flex: 1, alignItems: 'center' }}>
         <View style={{ flex: 1, width: '100%', maxWidth: MAX_WIDTH }}>

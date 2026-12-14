@@ -102,14 +102,19 @@ test('buckets: semana de 7 columnas, mes con todos sus días y año de 12 meses'
   assert.equal(year[9].value, 2); // octubre
 });
 
-test('pendingSummaries: semana y mes anteriores y recap en diciembre', () => {
+test('pendingSummaries: semana y mes anteriores y recap desde Nochebuena', () => {
   const list = [...sample, d({ date: '2026-11-25', brand: 'Mahou' })];
-  const now = new Date(2026, 11, 2); // miércoles 2 dic 2026
+  // A principios de diciembre aún no hay recap del año.
+  const early = new Date(2026, 11, 2); // miércoles 2 dic 2026
+  assert.deepEqual(pendingSummaries(list, early, []).map((x) => x.key), ['m:2026-11', 'w:2026-11-23']);
+  assert.ok(!pendingSummaries(list, new Date(2026, 11, 23), []).some((x) => x.kind === 'year'));
+  // En Nochebuena sale el recap.
+  const now = new Date(2026, 11, 24);
   const p = pendingSummaries(list, now, []);
-  assert.deepEqual(p.map((x) => x.key), ['y:2026', 'm:2026-11', 'w:2026-11-23']);
+  assert.equal(p[0].key, 'y:2026');
   assert.equal(p[0].title, 'Tu recap 2026 está listo');
   // Los ya vistos no vuelven a salir.
-  assert.deepEqual(pendingSummaries(list, now, ['y:2026', 'w:2026-11-23']).map((x) => x.key), ['m:2026-11']);
+  assert.ok(!pendingSummaries(list, now, ['y:2026']).some((x) => x.kind === 'year'));
   // Fuera de diciembre y enero no hay recap.
   assert.ok(!pendingSummaries(list, new Date(2026, 5, 10), []).some((x) => x.kind === 'year'));
   // El recap de un año sigue disponible en enero.

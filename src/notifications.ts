@@ -30,7 +30,7 @@ export async function enableSummaryNotifications(): Promise<'ok' | 'denied' | 'u
   });
   await Notifications.scheduleNotificationAsync({
     content: { title: 'Tu recap del año', body: 'Tu año en bebidas está listo.' },
-    trigger: { type: T.YEARLY, day: 31, month: 12, hour: 20, minute: 0, channelId: 'resumenes' },
+    trigger: { type: T.YEARLY, day: 24, month: 12, hour: 20, minute: 0, channelId: 'resumenes' },
   });
   return 'ok';
 }

@@ -2,6 +2,10 @@
 
 ## 2.0.5 (en curso)
 
+- iPhone (icono de inicio): contra el difuminado que iOS 26 pinta arriba, franja fija opaca con degradado de salida y los títulos más abajo (sin reinstalar el icono).
+
+- El aviso de resumen al abrir la app sale una sola vez por resumen (antes volvía cada vez). El recap del año llega en Nochebuena (24 de diciembre) y dura hasta el 31 de enero.
+
 - La vibración ya no se activa al tocar: solo al guardar una bebida y al ganar una chapa.
 
 - Aviso «Añadida» más estrecho: la categoría a la derecha de «Añadida». iPhone: franja opaca fija bajo la barra de estado y fondo del documento del color de la app, para frenar el difuminado que Safari de iOS 26 mete en lo de arriba.

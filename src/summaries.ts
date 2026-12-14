@@ -166,13 +166,14 @@ const plural = (n: number) => `${n} ${n === 1 ? 'bebida' : 'bebidas'}`;
 /**
  * Resúmenes que ya se pueden ver y el usuario aún no ha abierto:
  * la última semana y el último mes completos, y el recap del año
- * (disponible desde el 1 de diciembre hasta el 31 de enero).
+ * (disponible desde Nochebuena, 24 de diciembre, hasta el 31 de enero).
  */
 export function pendingSummaries(drinks: Drink[], now: Date, seen: string[]): PendingSummary[] {
   const out: PendingSummary[] = [];
   const count = (r: Range | null) => filterRange(drinks, r).length;
 
-  const recapYear = now.getMonth() === 11 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
+  // El recap del año llega en Nochebuena (24 de diciembre) y dura hasta el 31 de enero.
+  const recapYear = now.getMonth() === 11 && now.getDate() >= 24 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
   if (recapYear !== null) {
     const anchor = new Date(recapYear, 0, 1);
     const n = count(periodRange('year', anchor));
