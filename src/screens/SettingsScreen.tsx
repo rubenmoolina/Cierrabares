@@ -132,7 +132,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
             </Pressable>
           </View>
         </View>
-        <Row icon="upload" title="Importar copia" subtitle="Recupera una copia CSV" onPress={() => setImportOpen((o) => !o)} chevron />
+        <Row icon="upload" title="Importar copia" subtitle="Pega el texto de una copia exportada para recuperar tus bebidas" onPress={() => setImportOpen((o) => !o)} chevron />
         <Row icon="trash" title="Borrar todas las bebidas" destructive onPress={drinks.length ? doClear : undefined} />
       </Group>
 

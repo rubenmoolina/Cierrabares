@@ -146,10 +146,10 @@ export default function SummaryScreen({
             }}
             accessibilityRole="button"
             accessibilityLabel="Compartir resumen"
-            style={({ pressed }) => ({ height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent, borderWidth: 1, borderColor: 'rgba(255,255,255,0.35)', transform: [{ scale: pressed ? 0.94 : 1 }] })}
+            style={({ pressed }) => ({ height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent + '2B', borderWidth: 1, borderColor: c.accent + '66', transform: [{ scale: pressed ? 0.94 : 1 }] })}
           >
-            <Icon name="share" size={20} color="#fff" />
-            <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Compartir</Text>
+            <Icon name="share" size={20} color={c.accent} />
+            <Text style={{ color: c.accent, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
           </Pressable>
         ) : undefined
       }

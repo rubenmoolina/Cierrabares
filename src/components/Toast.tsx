@@ -81,27 +81,28 @@ export function Toast({ toast, onDismiss }: { toast: ToastData | null; onDismiss
               <Icon name={toast.icon ?? 'check'} size={22} color={color} />
             </View>
             <View style={{ flex: 1, minWidth: 0 }}>
-              <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }} numberOfLines={1}>
+              <Text style={{ color: c.text, fontSize: 15, fontWeight: '700' }} numberOfLines={2}>
                 {toast.title}
               </Text>
               {toast.text ? (
-                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={2}>
+                <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 1 }} numberOfLines={3}>
                   {toast.text}
                 </Text>
               ) : null}
+              {toast.actionLabel ? (
+                <Pressable
+                  onPress={() => {
+                    toast.onAction?.();
+                    dismiss();
+                  }}
+                  hitSlop={8}
+                  accessibilityRole="button"
+                  style={{ alignSelf: 'flex-start', marginTop: 8, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 14, backgroundColor: color + '24', borderWidth: 1, borderColor: color + '55' }}
+                >
+                  <Text style={{ color, fontSize: 14, fontWeight: '700' }}>{toast.actionLabel}</Text>
+                </Pressable>
+              ) : null}
             </View>
-            {toast.actionLabel ? (
-              <Pressable
-                onPress={() => {
-                  toast.onAction?.();
-                  dismiss();
-                }}
-                hitSlop={8}
-                accessibilityRole="button"
-              >
-                <Text style={{ color, fontSize: 15, fontWeight: '700' }}>{toast.actionLabel}</Text>
-              </Pressable>
-            ) : null}
             {toast.sticky ? (
               <Pressable onPress={dismiss} hitSlop={10} accessibilityLabel="Cerrar aviso">
                 <Icon name="x" size={18} color={c.textSecondary} />

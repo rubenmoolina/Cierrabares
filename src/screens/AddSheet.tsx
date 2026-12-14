@@ -391,7 +391,7 @@ function FormBody({
       ) : (
         <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
       )}
-      {showToggle && !keyboard ? (
+      {showToggle && !keyboard && !typing ? (
         <Pressable
           onPress={showToggle === 'more' ? onExpand : onCollapse}
           accessibilityRole="button"

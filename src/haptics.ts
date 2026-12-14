@@ -15,7 +15,8 @@ function iosPulse() {
   try {
     const label = document.createElement('label');
     label.setAttribute('aria-hidden', 'true');
-    label.style.display = 'none';
+    // Invisible pero dentro de la página (algunos Safari no dan golpecito si el control tiene display:none).
+    label.style.cssText = 'position:fixed;left:-100px;top:-100px;width:1px;height:1px;opacity:0;pointer-events:none;';
     const input = document.createElement('input');
     input.type = 'checkbox';
     input.setAttribute('switch', '');

@@ -520,5 +520,5 @@ const styles = StyleSheet.create({
   button: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 22 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 12 },
   segment: { flexDirection: 'row', borderRadius: 14, padding: 3 },
-  segmentItem: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
+  segmentItem: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
 });

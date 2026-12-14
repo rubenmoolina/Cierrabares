@@ -66,11 +66,11 @@ export function Glass({
  * Un velo de color hecho solo con degradados radiales enormes y suaves (sin círculos ni bordes).
  * Se dibuja con SVG, así que se ve igual en iPhone, Android y web y no necesita desenfoque.
  */
-export function GradientLayer({ tint, id, dark, topSoft = 1 }: { tint: Tint; id: string; dark: boolean; /** Multiplica la fuerza del velo de arriba (menos = menos color detrás de los títulos). */ topSoft?: number }) {
+export function GradientLayer({ tint, id, dark, topSoft = 1, topUp = 0 }: { tint: Tint; id: string; dark: boolean; /** Sube el velo de arriba (negativo = más fuera de la pantalla). */ topUp?: number; /** Multiplica la fuerza del velo de arriba (menos = menos color detrás de los títulos). */ topSoft?: number }) {
   const a = dark ? [0.8, 0.54, 0.34] : [0.3, 0.24, 0.16];
   // [cx, cy, rx, ry, color, alpha] en fracciones de la pantalla.
   const blobs: [number, number, number, number, string, number][] = [
-    [0.22, 0.04, 0.7, 0.4, tint.main, a[0] * topSoft],
+    [0.22, 0.04 + topUp, 0.7, 0.4, tint.main, a[0] * topSoft],
     [0.92, 0.52, 0.64, 0.48, tint.alt, a[1]],
     [0.08, 0.98, 0.7, 0.42, tint.main, a[2]],
   ];
@@ -120,11 +120,11 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: 'hidden' }]}>
       {layers.prev ? (
         <Animated.View style={movement}>
-          <GradientLayer tint={layers.prev} id={`p${layers.n}`} dark={isDark} topSoft={0.7} />
+          <GradientLayer tint={layers.prev} id={`p${layers.n}`} dark={isDark} topSoft={0.4} topUp={-0.12} />
         </Animated.View>
       ) : null}
       <Animated.View style={[movement, { opacity: layers.prev ? fade : 1 }]}>
-        <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} topSoft={0.7} />
+        <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} topSoft={0.4} topUp={-0.12} />
       </Animated.View>
       {isWeb ? <View style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.035 : 0.025, backgroundImage: GRAIN } as any]} /> : null}
     </View>
