@@ -114,7 +114,13 @@ export function useKeyboardBox(): KeyboardBox {
       const vv = (globalThis as any).visualViewport;
       if (!vv) return;
       const update = () => {
-        const raw = Math.round((globalThis as any).innerHeight - vv.height - vv.offsetTop);
+        const inner = (globalThis as any).innerHeight;
+        const rawPlain = Math.round(inner - vv.height - vv.offsetTop);
+        // En iPhone, al abrirse el teclado Safari desplaza la pantalla (offsetTop sube) y la cuenta de arriba da 0:
+        // si hay un campo de texto enfocado se mira solo cuánto se ha encogido la zona visible.
+        const ae = (globalThis as any).document?.activeElement as HTMLElement | null;
+        const typing = !!ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
+        const raw = typing ? Math.max(rawPlain, Math.round(inner - vv.height)) : rawPlain;
         if (raw > 120) {
           // En iPhone la altura visible ya descuenta la barra de autorrelleno (medido en un iPhone real).
           // La hoja no debe invadir la barra de estado: se empieza por debajo de ella.
@@ -123,11 +129,17 @@ export function useKeyboardBox(): KeyboardBox {
         } else setBox((b) => (b.kb === 0 ? b : { kb: 0, top: 0, height: 0 }));
       };
       update();
+      const doc = (globalThis as any).document;
+      const onFocus = () => setTimeout(update, 60);
+      doc?.addEventListener?.('focusin', onFocus);
+      doc?.addEventListener?.('focusout', onFocus);
       vv.addEventListener('resize', update);
       vv.addEventListener('scroll', update);
       return () => {
         vv.removeEventListener('resize', update);
         vv.removeEventListener('scroll', update);
+        doc?.removeEventListener?.('focusin', onFocus);
+        doc?.removeEventListener?.('focusout', onFocus);
       };
     }
     const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {

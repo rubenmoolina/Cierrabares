@@ -401,7 +401,8 @@ test('Catálogo compacto: lector, sin duplicados y marcas nuevas (tequilas de sa
   assert.ok(popularNames('chupito', 6).includes('Jägermeister'));
   assert.deepEqual(popularNames('licor', 3), ['Pacharán', 'Whisky', 'Vermut']);
   assert.ok(popularNames('cubata', 4).includes('Whisky'));
-  assert.deepEqual(popularNames('cerveza', 3), ['Ámbar', 'Mahou', 'Estrella Galicia']); // Ámbar (Zaragoza) siempre la primera
+  assert.deepEqual(popularNames('cerveza', 3), ['Ámbar', 'Mahou', 'Estrella Galicia']);
+  assert.ok(popularNames('cerveza', 10).includes('Steinburg') && !popularNames('cerveza', 10).includes('Moritz')); // Ámbar (Zaragoza) siempre la primera
 });
 
 test('importar CSV: no repite lo que ya está y respeta las repetidas de verdad', async () => {

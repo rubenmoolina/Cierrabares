@@ -70,18 +70,11 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         </View>
       </Group>
 
-      <Group
-        header="Avisos"
-        footer={
-          notificationsSupported
-            ? 'Te avisamos los lunes (semana), el día 1 (mes) y el 31 de diciembre (recap del año). Al abrir la app también verás un aviso cuando haya un resumen nuevo.'
-            : 'Los avisos del móvil están en la app de Android y de iPhone. En la versión web verás un aviso dentro de la app cuando haya un resumen nuevo.'
-        }
-      >
+      <Group footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y 31 de diciembre (recap). La vibración en iPhone necesita Safari 17.4 o más.' : 'Los avisos del móvil solo van en la app. La vibración en iPhone necesita Safari 17.4 o más.'}>
         <Row
           icon="bell"
           title="Avisos de resumen"
-          subtitle={notificationsSupported ? 'Semanal, mensual y recap anual' : 'No disponible en la web'}
+          subtitle={notificationsSupported ? 'Semanal, mensual y recap anual' : 'Solo en la app'}
           right={
             <Switch
               value={notificationsOn}
@@ -91,13 +84,10 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
             />
           }
         />
-      </Group>
-
-      <Group footer="Un golpecito al pulsar, al guardar una bebida y al sacar una chapa. En iPhone depende de la versión de Safari (17.4 o más); en Android funciona siempre.">
         <Row
           icon="sparkle"
           title="Vibración"
-          subtitle={settings.haptics ? 'Activada' : 'Apagada'}
+          subtitle="Al pulsar, guardar y sacar una chapa"
           right={<Switch value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} trackColor={{ true: c.ok }} />}
         />
       </Group>

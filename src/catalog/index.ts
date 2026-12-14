@@ -66,9 +66,15 @@ const FEATURED: Partial<Record<DrinkType, Suggestion[]>> = {
   cubata: [generic('Whisky', 'Whisky'), generic('Ginebra', 'Ginebra'), generic('Ron', 'Ron'), generic('Vodka', 'Vodka')],
 };
 
+/** Pone primero las marcas de la lista, en ese orden; el resto sigue como estaba. */
+function sortFirst<T extends { brand: string }>(items: T[], first: string[]): T[] {
+  const rank = (b: string) => { const i = first.indexOf(b); return i < 0 ? first.length : i; };
+  return items.map((it, i) => ({ it, i })).sort((a, b) => rank(a.it.brand) - rank(b.it.brand) || a.i - b.i).map((x) => x.it);
+}
+
 const POOLS: Record<Exclude<DrinkType, 'coctel'>, Suggestion[]> = {
-  // Ámbar (Zaragoza) siempre la primera.
-  cerveza: [...BEERS].sort((a, b) => Number(b.brand === 'Ámbar') - Number(a.brand === 'Ámbar')).map(fromItem),
+  // Primeras en el menú rápido: Ámbar (Zaragoza) la primera y Steinburg (la blanca de Mercadona).
+  cerveza: sortFirst(BEERS, ['Ámbar', 'Mahou', 'Estrella Galicia', 'Cruzcampo', 'San Miguel', 'Estrella Damm', 'Amstel', 'Heineken', 'Alhambra', 'Steinburg']).map(fromItem),
   vino: WINES.map(fromItem),
   sidra: CIDERS.map(fromItem),
   otros: [],

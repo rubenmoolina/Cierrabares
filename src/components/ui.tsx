@@ -136,7 +136,12 @@ export function Row({
 export function dismissKeyboard(): void {
   try {
     Keyboard.dismiss();
-    if (Platform.OS === 'web') (document.activeElement as HTMLElement | null)?.blur?.();
+    if (Platform.OS === 'web') {
+      (document.activeElement as HTMLElement | null)?.blur?.();
+      // En iPhone, al cerrar el teclado la pantalla puede quedarse desplazada enseñando una franja negra: se vuelve arriba.
+      setTimeout(() => window.scrollTo(0, 0), 60);
+      setTimeout(() => window.scrollTo(0, 0), 350);
+    }
   } catch {
     /* nada */
   }
