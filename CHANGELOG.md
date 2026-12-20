@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro), y el color se anima junto con la píldora.
+
 - Añadir: los avisos de error (graduación, cantidad, fecha) ahora se ven encima del botón «Añadir», en vez de quedar fuera de pantalla, y desaparecen al corregir el campo. El aviso de la cantidad indica el rango (1 a 5000 ml).
 - Añadir: un doble toque rápido en «Añadir» ya no guarda la bebida dos veces.
 

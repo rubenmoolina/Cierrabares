@@ -113,6 +113,10 @@ export function TabBar({
   stretchOut.pop();
   const scaleX = pos.interpolate({ inputRange: stretchIn, outputRange: stretchOut, extrapolate: 'clamp' });
 
+  // Colorea el icono y el texto de la pestaña activa a la vez que se desliza la píldora (fundido entre dos capas).
+  const off = (i: number) => pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [1, 0, 1], extrapolate: 'clamp' });
+  const on = (i: number) => pos.interpolate({ inputRange: [i - 1, i, i + 1], outputRange: [0, 1, 0], extrapolate: 'clamp' });
+
   const hide = useRef(new Animated.Value(hidden ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(hide, { toValue: hidden ? 1 : 0, duration: ms(220), useNativeDriver: Platform.OS !== 'web' }).start();
@@ -142,7 +146,6 @@ export function TabBar({
               }}
             />
             {TABS.map((t, i) => {
-              const active = i === live;
               return (
                 <Pressable
                   key={t.key}
@@ -150,16 +153,27 @@ export function TabBar({
                     onChange(i);
                   }}
                   accessibilityRole="tab"
+                  accessibilityLabel={t.label}
                   accessibilityState={{ selected: i === index }}
                   style={{ flex: 1, alignItems: 'center', paddingVertical: 5 }}
                 >
                   <View>
-                    <Icon name={t.icon} size={22} color={active ? accent : c.textSecondary} strokeWidth={active ? 2.1 : 1.8} />
+                    <View style={{ width: 22, height: 22 }}>
+                      <Animated.View style={{ opacity: off(i) }}>
+                        <Icon name={t.icon} size={22} color={c.textSecondary} strokeWidth={1.8} />
+                      </Animated.View>
+                      <Animated.View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ position: 'absolute', left: 0, top: 0, opacity: on(i) }}>
+                        <Icon name={t.icon} size={22} color={c.text} strokeWidth={2.1} />
+                      </Animated.View>
+                    </View>
                     {badge === t.key ? (
                       <View style={{ position: 'absolute', right: -4, top: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.glassStrong }} />
                     ) : null}
                   </View>
-                  <Text style={{ color: active ? accent : c.textSecondary, fontSize: 12, fontWeight: active ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
+                  <View style={{ marginTop: 2, alignItems: 'center' }}>
+                    <Animated.Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '500', opacity: off(i) }}>{t.label}</Animated.Text>
+                    <Animated.Text importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ position: 'absolute', color: c.text, fontSize: 12, fontWeight: '700', opacity: on(i), width: 80, textAlign: 'center' }}>{t.label}</Animated.Text>
+                  </View>
                 </Pressable>
               );
             })}
