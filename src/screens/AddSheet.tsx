@@ -157,7 +157,7 @@ export default function AddSheet({
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontSize: kb ? 18 : 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
-            {kb ? null : <Text style={{ color: c.textSecondary, fontSize: 14 }}>{expanded ? 'Todo es opcional. Rellena solo lo que quieras.' : 'Lo rápido primero. Desplaza para ver más o pulsa «Más detalles».'}</Text>}
+            {kb ? null : <Text style={{ color: c.textSecondary, fontSize: 14 }}>{expanded ? 'Todo es opcional' : 'Lo rápido primero'}</Text>}
           </View>
           <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="x" size={18} color={c.textSecondary} />
@@ -165,10 +165,22 @@ export default function AddSheet({
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, kb ? visibleH - 62 - 82 : visibleH - 118 - 128 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} typing={typing} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, kb ? visibleH - 62 - 82 : visibleH - 101 - 112 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} typing={typing} onSave={onSave} />
     </Sheet>
   );
 }
+
+// Fecha en formato español (DD/MM/AAAA). Por dentro se guarda siempre como AAAA-MM-DD.
+const dateShown = (iso: string) => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  return m && isValidDate(iso) ? `${m[3]}/${m[2]}/${m[1]}` : iso;
+};
+const dateFromText = (t: string) => {
+  const m = /^\s*(\d{1,2})[\/\-. ](\d{1,2})[\/\-. ](\d{4})\s*$/.exec(t);
+  if (!m) return t;
+  const iso = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  return isValidDate(iso) ? iso : t;
+};
 
 // Mezcla predilecta del cubata: aprende de lo que pides; si aún no hay historial, las tres de siempre.
 const DEFAULT_COMBOS: { base: string; mixer: string }[] = [
@@ -220,7 +232,10 @@ function FormBody({
   const hAnim = useRef(new Animated.Value(0)).current;
   const [ready, setReady] = useState(false);
   const [quickH, setQuickH] = useState(0);
-  const target = expanded ? maxHeight : quickH ? Math.min(quickH, maxHeight, 460) : 0;
+  // Alto del bloque de opciones sin la línea de UBE: si el menú rápido es más largo que 460, se corta justo debajo del último bloque (como en Vino), nunca a mitad de una fila.
+  const [blockH, setBlockH] = useState(0);
+  const quickTarget = quickH <= 460 || !blockH ? Math.min(quickH, 460) : Math.min(blockH, maxHeight);
+  const target = expanded ? maxHeight : quickH ? Math.min(quickTarget, maxHeight) : 0;
   useEffect(() => {
     if (!target) return;
     if (!ready) {
@@ -299,7 +314,7 @@ function FormBody({
   }
 
   const draft = (): Drink | string => {
-    if (!isValidDate(f.date)) return 'La fecha debe tener formato AAAA-MM-DD, por ejemplo 2026-11-22.';
+    if (!isValidDate(f.date)) return 'La fecha debe tener formato DD/MM/AAAA, por ejemplo 22/11/2026.';
     const abv = num(f.abv);
     if (abv !== undefined && (Number.isNaN(abv) || abv < 0 || abv > 100)) return 'La graduación debe ser un número entre 0 y 100.';
     const ml = num(f.ml);
@@ -383,19 +398,19 @@ function FormBody({
     ) : null;
 
   const footer = (showToggle: 'more' | 'less' | null) => (
-    <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(12)) as any, gap: 8 }}>
+    <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(-4)) as any, gap: 8 }}>
       {keyboard || typing ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable
             onPress={dismissKeyboard}
             accessibilityRole="button"
             accessibilityLabel="Esconder el teclado"
-            style={{ paddingHorizontal: 20, borderRadius: 26, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center' }}
+            style={{ paddingHorizontal: 20, height: 44, borderRadius: 22, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center' }}
           >
             <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>Listo</Text>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+            <Button height={44} label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
           </View>
         </View>
       ) : (
@@ -406,12 +421,11 @@ function FormBody({
           onPress={showToggle === 'more' ? onExpand : onCollapse}
           accessibilityRole="button"
           accessibilityLabel={showToggle === 'more' ? 'Más detalles' : 'Menos detalles'}
-          style={{ height: 46, borderRadius: 23, backgroundColor: color + '22', borderWidth: 1, borderColor: color + '55', alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
+          style={{ height: 46, borderRadius: 23, borderWidth: 1.5, borderColor: c.glassBorder, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8 }}
         >
           <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>{showToggle === 'more' ? 'Más detalles' : 'Menos detalles'}</Text>
           <Text style={{ color, fontSize: 18, fontWeight: '800' }}>{showToggle === 'more' ? '↑' : '↓'}</Text>
-        </Pressable>
-      ) : null}
+        </Pressable>      ) : null}
     </View>
   );
 
@@ -496,6 +510,7 @@ function FormBody({
           showsVerticalScrollIndicator={false}
         >
           <TapAway><FadeIn>
+            <View onLayout={(e) => setBlockH(Math.round(e.nativeEvent.layout.y + e.nativeEvent.layout.height) + 5)}>
             {pairRow}
             {last ? (
               <Group>
@@ -504,6 +519,7 @@ function FormBody({
                   iconColor={color}
                   title="Repetir último"
                   subtitle={[drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join(' · ')}
+                  subtitleLines={1}
                   onPress={() => onRepeatLast(last)}
                 />
               </Group>
@@ -537,6 +553,7 @@ function FormBody({
               </>
             )}
             {!isCoctel && type !== 'cubata' && brandGroup}
+            </View>
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
             {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
           </FadeIn></TapAway>
@@ -627,7 +644,7 @@ function FormBody({
         </Group>
 
         {PACKAGED.includes(type) && (
-          <Group header="Código de barras" footer="Sirve sobre todo para latas, tercios y botellas de supermercado. Consulta Open Food Facts por internet.">
+          <Group header="Código de barras" footer="Sirve sobre todo para latas, tercios y botellas de supermercado. Busca el producto por su código de barras.">
             <FieldRow label="Código" value={f.barcode} onChangeText={(v) => set('barcode', v.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="8410..." />
             <Row icon="search" iconColor={color} title={busy ? 'Buscando…' : 'Buscar este código'} onPress={() => (f.barcode.length >= 8 && !busy ? void doLookup(f.barcode) : setLookup({ ok: false, text: 'Escribe un código de al menos 8 cifras.' }))} />
             {canScan && <Row icon="scan" iconColor={color} title="Escanear con la cámara" onPress={() => setScanOpen(true)} />}
@@ -644,7 +661,7 @@ function FormBody({
             color={color}
             onChange={(v) => set('date', v === 'Ayer' ? yesterdayStr() : todayStr())}
           />
-          <FieldRow label="Fecha" value={f.date} onChangeText={(v) => set('date', v)} autoCapitalize="none" placeholder="AAAA-MM-DD" />
+          <FieldRow label="Fecha" value={dateShown(f.date)} onChangeText={(v) => set('date', dateFromText(v))} autoCapitalize="none" keyboardType="numbers-and-punctuation" placeholder="DD/MM/AAAA" />
           <FieldRow label="Lugar" value={f.place} onChangeText={(v) => set('place', v)} placeholder="Bar, casa de Marta…" />
         </Group>
 

@@ -14,7 +14,7 @@ import { ALL_CARDS, ASCO_WARNING, RANKS, SECRET_LINES, formatPts, lineFor, rankF
 import { AscoCardView, DIAMOND, RankBadge, diamondText } from '../components/Asco';
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
-import { kindTint, roundedFont, TINTS, useTheme } from '../theme';
+import { kindTint, roundedFont, titleFont, TINTS, useTheme } from '../theme';
 import { kindIcon, kindLabel } from '../types';
 import type { Drink } from '../types';
 
@@ -173,7 +173,7 @@ export default function SummaryScreen({
           <Glass radius={30} strong tintColor={color + '26'} contentStyle={{ padding: 22, gap: 6 }} style={{ marginBottom: 16 }}>
             <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>{kind === 'year' ? `Tu año en bebidas` : kind === 'all' ? 'En total' : kind === 'night' ? 'En esta noche' : 'En este periodo'}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-              <Text style={{ color: !isDark && color === '#F5A30B' ? '#B87200' : color, fontSize: 64, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -2 }}>{stats.total}</Text>
+              <Text style={{ color: !isDark && color === '#F5A30B' ? '#B87200' : color, fontSize: 64, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: -2 }}>{stats.total}</Text>
               <Text style={{ color: c.text, fontSize: 20, fontWeight: '700' }}>{stats.total === 1 ? 'bebida' : 'bebidas'}</Text>
             </View>
             <Text style={{ color: c.textSecondary, fontSize: 15, lineHeight: 21 }}>

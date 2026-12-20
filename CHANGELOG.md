@@ -2,6 +2,14 @@
 
 ## 2.0.5 (en curso)
 
+- Añadir: el menú rápido de Cerveza y Cubata enseña entero el último bloque (marca rápida y refrescos); la línea de UBE queda debajo. La cabecera de la hoja es más corta, «Repetir último» ocupa una sola línea y un botón con un nombre muy largo acaba en «…» en vez de cortarse.
+
+- Añadir: el botón «Más detalles» pasa a ser una pastilla con borde fino y, junto con «Añadir», baja hasta la altura de la barra inferior. Con el teclado abierto, «Listo» y «Añadir» miden 44 px de alto.
+
+- Añadir: la fecha se escribe y se ve como DD/MM/AAAA. El texto del código de barras es más claro. Los campos piden al sistema que no ofrezca autorrelleno de contactos.
+
+- Títulos y cifras grandes en Poppins (versión web).
+
 - Barra de pestañas de abajo: más opaca y oscura en modo oscuro (más blanca en claro), más estrecha, más baja de alto y más pegada al borde, con iconos de 22 px.
 
 - Colores y cristal: en modo oscuro las tarjetas y hojas son más opacas y el texto gris se lee mejor; el botón azul lleva texto azul marino en oscuro (contraste de 3,03 a 6,07); el azul y el rojo de peligro se ajustan para que se lean en claro y en oscuro.

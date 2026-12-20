@@ -52,6 +52,9 @@ function Main() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.documentElement.style.backgroundColor = c.bg;
     document.body.style.backgroundColor = c.bg;
+    let fs = document.getElementById('cc-font') as HTMLStyleElement | null;
+    if (!fs) { fs = document.createElement('style'); fs.id = 'cc-font'; document.head.appendChild(fs); }
+    fs.textContent = [700, 800].map((w) => `@font-face{font-family:'Poppins';font-weight:${w};font-display:swap;src:url(./fonts/poppins-latin-${w}-normal.woff2) format('woff2')}`).join('');
     let st = document.getElementById('cc-focus') as HTMLStyleElement | null;
     if (!st) { st = document.createElement('style'); st.id = 'cc-focus'; document.head.appendChild(st); }
     st.textContent = `input:not([aria-label]):focus-visible,textarea:focus-visible{outline:2px solid ${c.accent} !important;outline-offset:2px;border-radius:10px}`;

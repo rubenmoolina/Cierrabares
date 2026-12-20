@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Pla
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { roundedFont, useTheme } from '../theme';
+import { roundedFont, titleFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { Rise, flatten } from './Rise';
 
@@ -26,7 +26,7 @@ export function Screen({
       showsVerticalScrollIndicator={false}
     >
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-        <Text style={{ color: c.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.6 }} accessibilityRole="header">
+        <Text style={{ color: c.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.6, fontFamily: titleFont }} accessibilityRole="header">
           {title}
         </Text>
         {right}
@@ -90,6 +90,7 @@ export function Row({
   onPress,
   destructive,
   chevron,
+  subtitleLines,
 }: {
   icon?: string;
   iconColor?: string;
@@ -99,6 +100,8 @@ export function Row({
   onPress?: () => void;
   destructive?: boolean;
   chevron?: boolean;
+  /** Líneas máximas del subtítulo (por defecto 2). */
+  subtitleLines?: number;
 }) {
   const { c } = useTheme();
   const content = (pressed: boolean) => (
@@ -113,7 +116,7 @@ export function Row({
           {title}
         </Text>
         {subtitle ? (
-          <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={2}>
+          <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={subtitleLines ?? 2}>
             {subtitle}
           </Text>
         ) : null}
@@ -194,6 +197,7 @@ export function FieldRow({ label, ...props }: TextInputProps & { label: string }
       <TextInput
         placeholderTextColor={c.textTertiary}
         autoCorrect={false}
+        autoComplete="off"
         {...props}
         onFocus={(e) => {
           props.onFocus?.(e);
@@ -250,9 +254,9 @@ export function Chip({
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
-      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, small && { minHeight: 36, paddingHorizontal: 12 }, height ? { minHeight: height } : null, { backgroundColor: active ? bg : c.fill }]}
+      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, small && { minHeight: 36, paddingHorizontal: 12 }, height ? { minHeight: height } : null, { maxWidth: '100%', backgroundColor: active ? bg : c.fill }]}
     >
-      <Text style={{ color: active ? '#fff' : c.text, fontSize: small ? 13.5 : 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
+      <Text numberOfLines={1} style={{ color: active ? '#fff' : c.text, fontSize: small ? 13.5 : 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
     </Pressable>
   );
 }
@@ -293,6 +297,7 @@ export function Button({
   color,
   disabled,
   icon,
+  height,
 }: {
   label: string;
   onPress: () => void;
@@ -300,6 +305,8 @@ export function Button({
   color?: string;
   disabled?: boolean;
   icon?: string;
+  /** Alto en px (por defecto 54). */
+  height?: number;
 }) {
   const { c, isDark } = useTheme();
   const base = color ?? c.accent;
@@ -312,7 +319,7 @@ export function Button({
         onPress();
       }}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={({ pressed }) => [styles.button, height ? { height, borderRadius: height / 2 } : null, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
     >
       {icon ? <Icon name={icon} size={20} color={fg} /> : null}
       <Text style={{ color: fg, fontSize: 17, fontWeight: '700' }}>{label}</Text>
@@ -342,6 +349,7 @@ export function SearchBar({
           placeholder={placeholder}
           placeholderTextColor={c.textTertiary}
           autoCorrect={false}
+          autoComplete="off"
           accessibilityLabel={placeholder}
           style={{ flex: 1, color: c.text, fontSize: 16.5, paddingVertical: 11, outlineStyle: 'none' } as any}
         />
@@ -496,7 +504,7 @@ export function BigNumber({ value, label, color }: { value: string; label: strin
   const { c } = useTheme();
   return (
     <View style={{ flex: 1, minWidth: 0 }}>
-      <Text style={{ color: color ?? c.text, fontSize: 25, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -0.5 }} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={{ color: color ?? c.text, fontSize: 25, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: -0.5 }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
       <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={2}>

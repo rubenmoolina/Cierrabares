@@ -96,3 +96,6 @@ export const MAX_WIDTH = 560;
 /** Cifras grandes con aspecto redondeado de iOS (solo Safari/Chrome en web). */
 export const roundedFont: string | undefined =
   Platform.OS === 'web' ? 'ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif' : undefined;
+
+/** Poppins para títulos y cifras grandes (como el logo). Solo en web por ahora; en móvil sigue la del sistema. */
+export const titleFont: string | undefined = Platform.OS === 'web' ? "Poppins, ui-rounded, system-ui, -apple-system, sans-serif" : undefined;
