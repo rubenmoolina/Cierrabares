@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Resumen: el botón «Compartir» baja de 44 a 38 px de alto y de 141,8 a 137,8 px de ancho.
+
 - Añadir: el menú rápido de Cerveza y Cubata enseña entero el último bloque (marca rápida y refrescos); la línea de UBE queda debajo. La cabecera de la hoja es más corta, «Repetir último» ocupa una sola línea y un botón con un nombre muy largo acaba en «…» en vez de cortarse.
 
 - Añadir: el botón «Más detalles» pasa a ser una pastilla con borde fino y, junto con «Añadir», baja hasta la altura de la barra inferior. Con el teclado abierto, «Listo» y «Añadir» miden 44 px de alto.
