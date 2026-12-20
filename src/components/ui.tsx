@@ -1,11 +1,12 @@
-import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
+import React, { useContext, useEffect, useRef } from 'react';
+import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { Rise, flatten } from './Rise';
+import { EnterContext, Rise, flatten } from './Rise';
+import { ms } from '../motion';
 
 /** Pantalla con título grande al estilo iOS. */
 export function Screen({
@@ -465,6 +466,27 @@ export function StackBar({ segments }: { segments: { color: string; value: numbe
   );
 }
 
+/** Una columna que crece de abajo arriba cada vez que se entra en la pestaña o cambian los datos. */
+function GrowColumn({ h, color, radius, delay, replay }: { h: number; color: string; radius: number; delay: number; replay: string }) {
+  const v = useRef(new Animated.Value(1)).current;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      if (replay.startsWith('0|')) return; // pestaña que se monta sin ser la visible
+    }
+    v.setValue(0);
+    Animated.timing(v, { toValue: 1, duration: ms(900), delay, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <View style={{ width: '100%', maxWidth: 34, height: h, overflow: 'hidden', borderRadius: radius }}>
+      <Animated.View
+        style={{ width: '100%', height: h, borderRadius: radius, backgroundColor: color, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [h, 0] }) }] }}
+      />
+    </View>
+  );
+}
+
 export function ColumnChart({
   data,
   color,
@@ -475,27 +497,28 @@ export function ColumnChart({
   height?: number;
 }) {
   const { c } = useTheme();
+  const enter = useContext(EnterContext);
   const max = Math.max(1, ...data.map((d) => d.value));
   const dense = data.length > 14;
+  const sig = `${enter}|${data.map((d) => d.value).join(',')}`;
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: dense ? 2 : 6, height: height + 36 }}>
-      {data.map((d, i) => (
-        <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
-          {!dense && d.value > 0 ? <Text style={{ color: c.textSecondary, fontSize: 12, marginBottom: 3 }}>{d.value}</Text> : null}
-          <View
-            style={{
-              width: '100%',
-              maxWidth: 34,
-              height: Math.max(d.value > 0 ? 6 : 3, (d.value / max) * height),
-              borderRadius: dense ? 3 : 8,
-              backgroundColor: d.value > 0 ? color : c.fill,
-            }}
-          />
-          <Text style={{ color: c.textTertiary, fontSize: 12, marginTop: 6, height: 14 }} numberOfLines={1}>
-            {d.show === false ? '' : d.label}
-          </Text>
-        </View>
-      ))}
+      {data.map((d, i) => {
+        const h = Math.max(d.value > 0 ? 6 : 3, (d.value / max) * height);
+        return (
+          <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
+            {!dense && d.value > 0 ? <Text style={{ color: c.textSecondary, fontSize: 12, marginBottom: 3 }}>{d.value}</Text> : null}
+            {d.value > 0 ? (
+              <GrowColumn h={h} color={color} radius={dense ? 3 : 8} delay={Math.min(i, 12) * 45} replay={sig} />
+            ) : (
+              <View style={{ width: '100%', maxWidth: 34, height: h, borderRadius: dense ? 3 : 8, backgroundColor: c.fill }} />
+            )}
+            <Text style={{ color: c.textTertiary, fontSize: 12, marginTop: 6, height: 14 }} numberOfLines={1}>
+              {d.show === false ? '' : d.label}
+            </Text>
+          </View>
+        );
+      })}
     </View>
   );
 }

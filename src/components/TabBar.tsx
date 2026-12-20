@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, Easing, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { useTheme, MAX_WIDTH } from '../theme';
@@ -44,6 +44,9 @@ export function TabBar({
   const { c, isDark } = useTheme();
   const { pb } = useInsets();
   const [rowW, setRowW] = useState(300);
+  // Hasta medir la barra de verdad, las capas claras y la píldora van ocultas (si no, al arrancar salen mal colocadas).
+  const [laid, setLaid] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const tabW = rowW / TABS.length;
   const geo = useRef({ tabW, left: 0, ok: false });
   geo.current.tabW = tabW;
@@ -52,7 +55,26 @@ export function TabBar({
   const blockUntil = useRef(0);
   useSwallowClicks(rowRef, blockUntil);
   const posNow = useRef(0);
+  // Coloreo de punta a punta: la pestaña nueva se va tiñendo desde el lado por el que llega la píldora,
+  // y la anterior se destiñe hacia el lado al que se va.
+  const skipWipe = useRef(false);
+  const prevIndex = useRef(index);
+  const [wipe, setWipe] = useState<{ arriving: number; leaving: number; dir: 1 | -1 }>({ arriving: index, leaving: -1, dir: 1 });
+  const prog = useRef(new Animated.Value(1)).current;
   const [live, setLive] = useState(index);
+
+  useEffect(() => {
+    if (index === prevIndex.current) return;
+    const dir: 1 | -1 = index > prevIndex.current ? 1 : -1;
+    setWipe({ arriving: index, leaving: skipWipe.current ? -1 : prevIndex.current, dir });
+    prevIndex.current = index;
+    if (skipWipe.current) {
+      prog.setValue(1);
+      return;
+    }
+    prog.setValue(0);
+    Animated.timing(prog, { toValue: 1, duration: ms(550), easing: Easing.bezier(0.4, 0, 0.2, 1), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [index, prog]);
 
   useEffect(() => {
     const id = pos.addListener(({ value }) => {
@@ -71,6 +93,8 @@ export function TabBar({
         onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy),
         onPanResponderGrant: () => {
           scrubbing.current = true;
+          skipWipe.current = true;
+          setDragging(true);
           blockUntil.current = Infinity;
           geo.current.ok = false;
           onScrubStart();
@@ -86,6 +110,8 @@ export function TabBar({
         },
         onPanResponderRelease: (_, g) => {
           scrubbing.current = false;
+          setDragging(false);
+          setTimeout(() => (skipWipe.current = false), 700);
           blockUntil.current = Date.now() + 300;
           const v = (g.vx * 1000) / geo.current.tabW;
           const target = Math.round(Math.max(0, Math.min(TABS.length - 1, posNow.current + v * 0.08)));
@@ -93,6 +119,8 @@ export function TabBar({
         },
         onPanResponderTerminate: () => {
           scrubbing.current = false;
+          setDragging(false);
+          setTimeout(() => (skipWipe.current = false), 700);
           blockUntil.current = Date.now() + 300;
           onScrubEnd(Math.round(Math.max(0, Math.min(TABS.length - 1, posNow.current))), 0);
         },
@@ -127,7 +155,10 @@ export function TabBar({
     >
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 18 }}>
         <Glass radius={30} strong blur={34} tintColor={isDark ? 'rgba(24,24,38,0.4)' : 'rgba(255,255,255,0.4)'} contentStyle={{ padding: 4 }}>
-          <View ref={rowRef} style={{ flexDirection: 'row' }} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}
+          <View ref={rowRef} style={{ flexDirection: 'row' }} onLayout={(e) => {
+            setRowW(e.nativeEvent.layout.width);
+            setLaid(true);
+          }}
             {...pan.panHandlers}
           >
             <Animated.View
@@ -140,6 +171,7 @@ export function TabBar({
                 width: tabW,
                 borderRadius: 26,
                 backgroundColor: accent + '2A',
+                opacity: laid ? 1 : 0,
                 transform: [{ translateX }, { scaleX }],
               }}
             />
@@ -163,12 +195,12 @@ export function TabBar({
                 <Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '500', marginTop: 2 }}>{t.label}</Text>
               </Pressable>
             ))}
-            {/* Capa clara: una ventana del ancho de una pestaña que viaja con la píldora; lo que la píldora va cubriendo se colorea. */}
+            {/* Coloreo al arrastrar: una ventana del ancho de una pestaña que viaja con la píldora. */}
             <Animated.View
               pointerEvents="none"
               importantForAccessibility="no-hide-descendants"
               accessibilityElementsHidden
-              style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: tabW, overflow: 'hidden', transform: [{ translateX }] }}
+              style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: tabW, overflow: 'hidden', opacity: laid && dragging ? 1 : 0, transform: [{ translateX }] }}
             >
               <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: rowW, flexDirection: 'row', transform: [{ translateX: untranslate }] }}>
                 {TABS.map((t) => (
@@ -179,6 +211,33 @@ export function TabBar({
                 ))}
               </Animated.View>
             </Animated.View>
+            {/* Coloreo al tocar: de punta a punta, entrando por el lado de donde llega la píldora. */}
+            {laid && !dragging
+              ? TABS.map((t, i) => {
+                  const arriving = i === wipe.arriving;
+                  const leaving = i === wipe.leaving && !arriving;
+                  if (!arriving && !leaving) return null;
+                  const d = wipe.dir;
+                  // El borde del color cruza solo la zona donde hay icono y texto, a velocidad constante, para que se vea avanzar.
+                  const edge = (from: number, to: number, quick = false) => prog.interpolate(quick ? { inputRange: [0, 0.64, 1], outputRange: [from, to, to] } : { inputRange: [0, 1], outputRange: [from, to] });
+                  const outer = arriving ? edge(-d * (tabW - 12), 0) : edge(d * 12, d * tabW, true);
+                  const inner = arriving ? edge(d * (tabW - 12), 0) : edge(-d * 12, -d * tabW, true);
+                  return (
+                    <Animated.View
+                      key={t.key}
+                      pointerEvents="none"
+                      importantForAccessibility="no-hide-descendants"
+                      accessibilityElementsHidden
+                      style={{ position: 'absolute', top: 0, bottom: 0, left: i * tabW, width: tabW, overflow: 'hidden', transform: [{ translateX: outer }] }}
+                    >
+                      <Animated.View style={{ width: tabW, flex: 1, alignItems: 'center', paddingVertical: 5, transform: [{ translateX: inner }] }}>
+                        <Icon name={t.icon} size={22} color={c.text} strokeWidth={2.1} />
+                        <Text style={{ color: c.text, fontSize: 12, fontWeight: '700', marginTop: 2 }}>{t.label}</Text>
+                      </Animated.View>
+                    </Animated.View>
+                  );
+                })
+              : null}
           </View>
         </Glass>
       </View>
