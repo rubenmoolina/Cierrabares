@@ -121,9 +121,9 @@ export function TabBar({
   return (
     <Animated.View
       pointerEvents={hidden ? 'none' : 'box-none'}
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(2) as any, zIndex: 20, opacity: hide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: hide.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) }] }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(-4) as any, zIndex: 20, opacity: hide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: hide.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) }] }}
     >
-      <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 30 }}>
+      <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 18 }}>
         <Glass radius={30} strong blur={34} tintColor={isDark ? 'rgba(24,24,38,0.4)' : 'rgba(255,255,255,0.4)'} contentStyle={{ padding: 4 }}>
           <View ref={rowRef} style={{ flexDirection: 'row' }} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}
             {...pan.panHandlers}
