@@ -203,8 +203,15 @@ function Main() {
     [showToast],
   );
 
+  const lastSheetAdd = useRef(0);
   const saveFromSheet = useCallback(
     (d: Drink) => {
+      if (!editing) {
+        // Un doble toque rápido en «Añadir» no debe guardar la bebida dos veces.
+        const now = Date.now();
+        if (now - lastSheetAdd.current < 1500) return;
+        lastSheetAdd.current = now;
+      }
       if (editing) {
         setDrinks((prev) => prev.map((x) => (x.id === d.id ? d : x)));
         showToast({ title: 'Guardado', text: drinkTitle(d), icon: d.type, color: TINTS[d.type].main });

@@ -258,7 +258,10 @@ function FormBody({
   const [lookup, setLookup] = useState<{ text: string; ok: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const set = <K extends keyof Form>(k: K, v: Form[K]) => setF((p) => ({ ...p, [k]: v }));
+  const set = <K extends keyof Form>(k: K, v: Form[K]) => {
+    setError(null);
+    setF((p) => ({ ...p, [k]: v }));
+  };
   const formats = FORMATS[type];
   const suggestions = useMemo(() => searchCatalog(type, search, 6, history), [type, search, history]);
   // Búsqueda por nombre en internet (Open Food Facts): solo cuando la persona la pide.
@@ -318,7 +321,7 @@ function FormBody({
     const abv = num(f.abv);
     if (abv !== undefined && (Number.isNaN(abv) || abv < 0 || abv > 100)) return 'La graduación debe ser un número entre 0 y 100.';
     const ml = num(f.ml);
-    if (ml !== undefined && (Number.isNaN(ml) || ml <= 0 || ml > 5000)) return 'La cantidad debe ser un número de mililitros mayor que 0.';
+    if (ml !== undefined && (Number.isNaN(ml) || ml <= 0 || ml > 5000)) return 'La cantidad debe ser un número de mililitros entre 1 y 5000.';
     return {
       id: editing?.id ?? makeId(),
       createdAt: editing?.createdAt ?? Date.now(),
@@ -339,12 +342,17 @@ function FormBody({
     };
   };
 
+  const lastSave = useRef(0);
   function submit() {
     const d = draft();
     if (typeof d === 'string') {
       setError(d);
       return;
     }
+    // Un doble toque rápido no debe guardar la bebida dos veces.
+    const now = Date.now();
+    if (now - lastSave.current < 1500) return;
+    lastSave.current = now;
     success();
     onSave(d);
   }
@@ -399,6 +407,7 @@ function FormBody({
 
   const footer = (showToggle: 'more' | 'less' | null) => (
     <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(-4)) as any, gap: 8 }}>
+      {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: c.danger, fontSize: 14, lineHeight: 19, fontWeight: '600', marginHorizontal: 6 }}>{error}</Text> : null}
       {keyboard || typing ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <Pressable
@@ -555,7 +564,6 @@ function FormBody({
             {!isCoctel && type !== 'cubata' && brandGroup}
             </View>
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
-            {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
           </FadeIn></TapAway>
         </Animated.ScrollView>
         {footer('more')}
@@ -673,7 +681,6 @@ function FormBody({
         </Group>
 
         {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
-        {error ? <Text style={{ color: c.danger, fontSize: 14, marginHorizontal: 6, marginTop: 4 }}>{error}</Text> : null}
         </FadeIn></TapAway>
       </Animated.ScrollView>
       {footer(!editing && !prefill ? 'less' : null)}

@@ -2,6 +2,9 @@
 
 ## 2.0.5 (en curso)
 
+- Añadir: los avisos de error (graduación, cantidad, fecha) ahora se ven encima del botón «Añadir», en vez de quedar fuera de pantalla, y desaparecen al corregir el campo. El aviso de la cantidad indica el rango (1 a 5000 ml).
+- Añadir: un doble toque rápido en «Añadir» ya no guarda la bebida dos veces.
+
 - La tarjeta de compartir y el recap usan ahora la misma tipografía de títulos y cifras grandes que el resto de la app (versión web).
 
 - Resumen: el botón «Compartir» baja de 44 a 38 px de alto y de 141,8 a 137,8 px de ancho.
