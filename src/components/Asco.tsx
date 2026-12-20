@@ -20,6 +20,9 @@ const CAT_COLOR: Record<string, string> = {
   Horario: '#3FB6A8', Calendario: '#4C9AFF', Lugar: '#4CAF7A', Volumen: '#E5542D', Constancia: '#E5542D', Marca: '#46A0C8',
 };
 export const catColor = (cat: string) => CAT_COLOR[cat] ?? '#8A93A8';
+/** Color del texto de la etiqueta de categoría: más oscuro en claro y más claro en oscuro donde hacía falta. */
+const CAT_TEXT: Record<string, [string, string]> = { Volumen: ['#9B3A1E', '#FF8A6B'], Constancia: ['#9B3A1E', '#FF8A6B'], Mezcla: ['#6A2FB5', '#C58AF5'] };
+export const catText = (cat: string, isDark: boolean) => (CAT_TEXT[cat] ? CAT_TEXT[cat][isDark ? 1 : 0] : catColor(cat));
 
 /** Insignia redonda del rango: icono de un objeto sobre fondo dorado. */
 export function RankBadge({ icon, size = 46 }: { icon: string; size?: number }) {
@@ -54,7 +57,7 @@ export function AscoCardView({ earned, card, times, locked, compact }: { earned?
           {times && times > 1 ? <Text style={{ color: diamondText(isDark), fontSize: 13, fontWeight: '800' }}>{`×${times}`}</Text> : null}
         </View>
         <View style={{ alignSelf: 'flex-start', backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 9, paddingVertical: 2 }}>
-          <Text style={{ color: cc, fontSize: 11.5, fontWeight: '700' }}>{card.category}</Text>
+          <Text style={{ color: catText(card.category, isDark), fontSize: 11.5, fontWeight: '700' }}>{card.category}</Text>
         </View>
         <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{locked ? `Cómo se consigue: ${card.hint}.` : earned ? lineFor(earned) : ''}</Text>
       </View>

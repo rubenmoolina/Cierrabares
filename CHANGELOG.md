@@ -2,6 +2,16 @@
 
 ## 2.0.5 (en curso)
 
+- Barra de pestañas de abajo: más opaca y oscura en modo oscuro (más blanca en claro), más estrecha, más baja de alto y más pegada al borde, con iconos de 22 px.
+
+- Colores y cristal: en modo oscuro las tarjetas y hojas son más opacas y el texto gris se lee mejor; el botón azul lleva texto azul marino en oscuro (contraste de 3,03 a 6,07); el azul y el rojo de peligro se ajustan para que se lean en claro y en oscuro.
+
+- Modo claro: «Compartir», el número grande ámbar y las etiquetas «Volumen», «Constancia» y «Mezcla» del Ascómetro se leen mejor. Los campos de texto muestran un aro de foco al usar el teclado, y el buscador del Diario tiene nombre propio para lectores de pantalla.
+
+- Diario: las burbujas de filtro bajan de 44 a 38 px de alto.
+
+- Ajustes: «Vibración» lleva un icono de móvil vibrando, «Exporta y pregunta a tu IA» el de compartir e «Importar copia» una flecha hacia abajo, para que no se confundan.
+
 - Quitada la franja negra de arriba que intentaba tapar el difuminado del iPhone (no funcionaba y quedaba peor). Los títulos siguen con el margen nuevo de 28 px.
 
 - Compartir la tarjeta (WhatsApp, etc.): ahora va solo la imagen, sin el texto «Cierrabares» añadido.

@@ -199,7 +199,7 @@ export function FieldRow({ label, ...props }: TextInputProps & { label: string }
           props.onFocus?.(e);
           revealField(e);
         }}
-        style={[{ flex: 1, minWidth: 0, color: c.text, fontSize: 16, textAlign: 'right', paddingVertical: 8, outlineStyle: 'none' } as any, props.style]}
+        style={[{ flex: 1, minWidth: 0, color: c.text, fontSize: 16, textAlign: 'right', paddingVertical: 8, } as any, props.style]}
       />
     </View>
   );
@@ -216,7 +216,7 @@ export function TextArea({ ...props }: TextInputProps) {
         props.onFocus?.(e);
         revealField(e);
       }}
-      style={[{ color: c.text, fontSize: 16, minHeight: 88, padding: 16, textAlignVertical: 'top', outlineStyle: 'none' } as any, props.style]}
+      style={[{ color: c.text, fontSize: 16, minHeight: 88, padding: 16, textAlignVertical: 'top', } as any, props.style]}
     />
   );
 }
@@ -228,6 +228,7 @@ export function Chip({
   color,
   grow,
   small,
+  height,
 }: {
   label: string;
   active?: boolean;
@@ -237,6 +238,8 @@ export function Chip({
   grow?: boolean;
   /** Un poco más pequeño, para ver muchos a la vez. */
   small?: boolean;
+  /** Alto fijo en px (por defecto 44). */
+  height?: number;
 }) {
   const { c } = useTheme();
   const bg = color ?? c.accent;
@@ -247,7 +250,7 @@ export function Chip({
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
-      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, small && { minHeight: 36, paddingHorizontal: 12 }, { backgroundColor: active ? bg : c.fill }]}
+      style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, small && { minHeight: 36, paddingHorizontal: 12 }, height ? { minHeight: height } : null, { backgroundColor: active ? bg : c.fill }]}
     >
       <Text style={{ color: active ? '#fff' : c.text, fontSize: small ? 13.5 : 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
     </Pressable>
@@ -298,10 +301,10 @@ export function Button({
   disabled?: boolean;
   icon?: string;
 }) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const base = color ?? c.accent;
   const bg = kind === 'primary' ? base : kind === 'danger' ? c.danger + '24' : base + '26';
-  const fg = kind === 'primary' ? '#fff' : kind === 'danger' ? c.danger : base;
+  const fg = kind === 'primary' ? (isDark && !color ? '#06122B' : '#fff') : kind === 'danger' ? c.danger : color ? base : c.accentText;
   return (
     <Pressable
       disabled={disabled}
@@ -339,6 +342,7 @@ export function SearchBar({
           placeholder={placeholder}
           placeholderTextColor={c.textTertiary}
           autoCorrect={false}
+          accessibilityLabel={placeholder}
           style={{ flex: 1, color: c.text, fontSize: 16.5, paddingVertical: 11, outlineStyle: 'none' } as any}
         />
         {value ? (

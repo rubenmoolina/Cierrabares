@@ -72,9 +72,9 @@ export default function HistoryScreen({ drinks, onEdit, onRepeat, onDelete, onSh
           <>
             <SearchBar value={query} onChangeText={setQuery} placeholder="Marca, variedad, lugar…" />
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingVertical: 12 }} {...pagerLock}>
-              <Chip label="Todo" active={typeFilter === null} onPress={() => setTypeFilter(null)} />
+              <Chip height={38} label="Todo" active={typeFilter === null} onPress={() => setTypeFilter(null)} />
               {FILTERS.map((k) => (
-                <Chip key={k} label={kindLabel(k)} active={typeFilter === k} color={kindTint(k).main} onPress={() => setTypeFilter(typeFilter === k ? null : k)} />
+                <Chip height={38} key={k} label={kindLabel(k)} active={typeFilter === k} color={kindTint(k).main} onPress={() => setTypeFilter(typeFilter === k ? null : k)} />
               ))}
             </ScrollView>
             <Text style={{ color: c.textSecondary, fontSize: 14, marginBottom: 14, marginLeft: 4 }}>

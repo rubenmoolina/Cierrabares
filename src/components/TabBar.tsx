@@ -41,7 +41,7 @@ export function TabBar({
   /** Se esconde (con fundido) mientras hay una hoja abierta encima, para que no tape su contenido. */
   hidden?: boolean;
 }) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const { pb } = useInsets();
   const [rowW, setRowW] = useState(300);
   const tabW = rowW / TABS.length;
@@ -121,10 +121,10 @@ export function TabBar({
   return (
     <Animated.View
       pointerEvents={hidden ? 'none' : 'box-none'}
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(10) as any, zIndex: 20, opacity: hide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: hide.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) }] }}
+      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center', paddingBottom: pb(2) as any, zIndex: 20, opacity: hide.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }), transform: [{ translateY: hide.interpolate({ inputRange: [0, 1], outputRange: [0, 60] }) }] }}
     >
-      <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 16 }}>
-        <Glass radius={32} strong blur={34} tintColor={c.glass} contentStyle={{ padding: 6 }}>
+      <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 30 }}>
+        <Glass radius={30} strong blur={34} tintColor={isDark ? 'rgba(24,24,38,0.4)' : 'rgba(255,255,255,0.4)'} contentStyle={{ padding: 4 }}>
           <View ref={rowRef} style={{ flexDirection: 'row' }} onLayout={(e) => setRowW(e.nativeEvent.layout.width)}
             {...pan.panHandlers}
           >
@@ -151,15 +151,15 @@ export function TabBar({
                   }}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: i === index }}
-                  style={{ flex: 1, alignItems: 'center', paddingVertical: 8 }}
+                  style={{ flex: 1, alignItems: 'center', paddingVertical: 5 }}
                 >
                   <View>
-                    <Icon name={t.icon} size={24} color={active ? accent : c.textSecondary} strokeWidth={active ? 2.1 : 1.8} />
+                    <Icon name={t.icon} size={22} color={active ? accent : c.textSecondary} strokeWidth={active ? 2.1 : 1.8} />
                     {badge === t.key ? (
                       <View style={{ position: 'absolute', right: -4, top: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.glassStrong }} />
                     ) : null}
                   </View>
-                  <Text style={{ color: active ? accent : c.textSecondary, fontSize: 12, fontWeight: active ? '700' : '500', marginTop: 3 }}>{t.label}</Text>
+                  <Text style={{ color: active ? accent : c.textSecondary, fontSize: 12, fontWeight: active ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
                 </Pressable>
               );
             })}

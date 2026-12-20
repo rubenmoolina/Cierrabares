@@ -145,8 +145,8 @@ export default function SummaryScreen({
             accessibilityLabel="Compartir resumen"
             style={({ pressed }) => ({ height: 44, borderRadius: 22, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent + '2B', borderWidth: 1, borderColor: c.accent + '66', transform: [{ scale: pressed ? 0.94 : 1 }] })}
           >
-            <Icon name="share" size={20} color={c.accent} />
-            <Text style={{ color: c.accent, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
+            <Icon name="share" size={20} color={c.accentText} />
+            <Text style={{ color: c.accentText, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
           </Pressable>
         ) : undefined
       }
@@ -173,7 +173,7 @@ export default function SummaryScreen({
           <Glass radius={30} strong tintColor={color + '26'} contentStyle={{ padding: 22, gap: 6 }} style={{ marginBottom: 16 }}>
             <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '600' }}>{kind === 'year' ? `Tu año en bebidas` : kind === 'all' ? 'En total' : kind === 'night' ? 'En esta noche' : 'En este periodo'}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-              <Text style={{ color, fontSize: 64, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -2 }}>{stats.total}</Text>
+              <Text style={{ color: !isDark && color === '#F5A30B' ? '#B87200' : color, fontSize: 64, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -2 }}>{stats.total}</Text>
               <Text style={{ color: c.text, fontSize: 20, fontWeight: '700' }}>{stats.total === 1 ? 'bebida' : 'bebidas'}</Text>
             </View>
             <Text style={{ color: c.textSecondary, fontSize: 15, lineHeight: 21 }}>

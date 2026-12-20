@@ -18,6 +18,8 @@ export interface Palette {
   shadow: string;
   scrim: string;
   accent: string;
+  /** Azul para texto pequeño sobre un tinte azul (se lee mejor que el acento puro). */
+  accentText: string;
   danger: string;
   ok: string;
 }
@@ -35,26 +37,28 @@ const light: Palette = {
   fill: 'rgba(120,120,140,0.14)',
   shadow: 'rgba(30,30,70,0.14)',
   scrim: 'rgba(10,10,20,0.28)',
-  accent: '#0A7AFF',
-  danger: '#E5372D',
+  accent: '#0A6CF0',
+  accentText: '#004FB0',
+  danger: '#C42B22',
   ok: '#22A354',
 };
 
 const dark: Palette = {
   bg: '#08080D',
   text: '#F5F5FA',
-  textSecondary: 'rgba(235,235,250,0.66)',
-  textTertiary: 'rgba(235,235,250,0.56)',
-  glass: 'rgba(38,38,52,0.46)',
-  glassStrong: 'rgba(48,48,64,0.7)',
-  glassBorder: 'rgba(255,255,255,0.14)',
+  textSecondary: 'rgba(235,235,250,0.72)',
+  textTertiary: 'rgba(235,235,250,0.66)',
+  glass: 'rgba(38,38,52,0.55)',
+  glassStrong: 'rgba(44,44,62,0.84)',
+  glassBorder: 'rgba(255,255,255,0.12)',
   glassHi: 'rgba(255,255,255,0.22)',
   separator: 'rgba(255,255,255,0.12)',
   fill: 'rgba(150,150,180,0.22)',
   shadow: 'rgba(0,0,0,0.5)',
   scrim: 'rgba(0,0,0,0.5)',
   accent: '#3D95FF',
-  danger: '#FF6259',
+  accentText: '#8FC2FF',
+  danger: '#FF6B62',
   ok: '#4CD07D',
 };
 

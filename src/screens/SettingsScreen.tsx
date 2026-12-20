@@ -85,7 +85,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           }
         />
         <Row
-          icon="sparkle"
+          icon="vibrate"
           title="Vibración"
           subtitle="Vibra al guardar y al ganar una chapa"
           right={<Switch value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} trackColor={{ true: c.ok }} />}
@@ -116,7 +116,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
       <Group flush header="Tus datos" footer="Todo se guarda solo en este dispositivo. Exporta de vez en cuando para no perderlo si cambias de móvil o borras los datos del navegador.">
         <View style={{ flexDirection: 'row', gap: 12, padding: 14, backgroundColor: c.accent + '18' }}>
           <View style={{ width: 40, height: 40, borderRadius: 13, backgroundColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="sparkle" size={22} color="#fff" strokeWidth={1.9} />
+            <Icon name="share" size={22} color="#fff" strokeWidth={1.9} />
           </View>
           <View style={{ flex: 1 }}>
             <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>Exporta y pregunta a tu IA</Text>
@@ -132,7 +132,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
             </Pressable>
           </View>
         </View>
-        <Row icon="upload" title="Importar copia" subtitle="Pega el texto de una copia exportada para recuperar tus bebidas" onPress={() => setImportOpen((o) => !o)} chevron />
+        <Row icon="download" title="Importar copia" subtitle="Pega el texto de una copia exportada para recuperar tus bebidas" onPress={() => setImportOpen((o) => !o)} chevron />
         <Row icon="trash" title="Borrar todas las bebidas" destructive onPress={drinks.length ? doClear : undefined} />
       </Group>
 

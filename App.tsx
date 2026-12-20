@@ -52,7 +52,10 @@ function Main() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     document.documentElement.style.backgroundColor = c.bg;
     document.body.style.backgroundColor = c.bg;
-  }, [c.bg]);
+    let st = document.getElementById('cc-focus') as HTMLStyleElement | null;
+    if (!st) { st = document.createElement('style'); st.id = 'cc-focus'; document.head.appendChild(st); }
+    st.textContent = `input:not([aria-label]):focus-visible,textarea:focus-visible{outline:2px solid ${c.accent} !important;outline-offset:2px;border-radius:10px}`;
+  }, [c.bg, c.accent]);
   const [drinks, setDrinks] = useState<Drink[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [tabIndex, setTabIndex] = useState(0);

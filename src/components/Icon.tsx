@@ -53,6 +53,7 @@ const ICONS: Record<string, Part[]> = {
   download: ['M12 4v11', 'M7.5 11L12 15.5 16.5 11', 'M5 20h14'],
   upload: ['M12 16V5', 'M7.5 9L12 4.5 16.5 9', 'M5 20h14'],
   share: ['M12 15V4', 'M8 8l4-4 4 4', 'M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5'],
+  vibrate: ['M8 4h8a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M3.5 9v6', 'M20.5 9v6'],
   sparkle: ['M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z', 'M19 16v4', 'M17 18h4'],
   info: [{ c: [12, 12, 9] }, 'M12 11v5', 'M12 8h.01'],
   // Insignias de los rangos del Ascómetro: objetos sencillos, no los personajes.
