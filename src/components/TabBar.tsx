@@ -112,6 +112,12 @@ export function TabBar({
     [pos, onScrubStart, onScrubEnd],
   );
 
+  const pick = (i: number) => {
+    if (i === active) return; // teclado y lector de pantalla llegan solo por onPress; el dedo, por onTouchStart (onPressIn trae una espera de serie)
+    setActive(i);
+    onChange(i);
+  };
+
   const inputs = TABS.map((_, i) => i);
   const translateX = pos.interpolate({ inputRange: inputs, outputRange: inputs.map((i) => i * tabW), extrapolate: 'clamp' });
   const stretchIn: number[] = [];
@@ -159,10 +165,9 @@ export function TabBar({
             {TABS.map((t, i) => (
               <Pressable
                 key={t.key}
-                onPress={() => {
-                  setActive(i);
-                  onChange(i);
-                }}
+                // Arranca al apoyar el dedo, no al levantarlo. Si luego arrastras, el arrastre toma el control.
+                onTouchStart={() => pick(i)}
+                onPress={() => pick(i)}
                 accessibilityRole="tab"
                 accessibilityLabel={t.label}
                 accessibilityState={{ selected: i === active }}

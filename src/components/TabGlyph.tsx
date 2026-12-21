@@ -8,8 +8,8 @@ import { ms } from '../motion';
  * aunque la página nueva esté cargando a la vez.
  */
 /** Espera hasta que la píldora está casi encima del icono, según las pestañas que tenga que recorrer. */
-export const waitFor = (tabs: number) => (tabs < 0.5 ? 60 : tabs < 1.5 ? 130 : tabs < 2.5 ? 175 : 205);
-const TOTAL = 480; // lo que dura el coloreo
+export const waitFor = (tabs: number) => (tabs < 0.5 ? 20 : tabs < 1.5 ? 90 : tabs < 2.5 ? 140 : 170);
+const TOTAL = 600; // lo que dura el coloreo
 const FADE = 160; // apagado de la pestaña que se deja
 const CURVE = [0.25, 0.4, 0.3, 1] as const;
 const BOUNCE = [0.34, 2.6, 0.5, 1] as const; // se pasa un poco y vuelve
