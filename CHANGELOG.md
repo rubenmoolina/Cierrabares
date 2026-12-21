@@ -3,7 +3,7 @@
 ## 2.0.5 (en curso)
 
 - Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro), y ese color va llegando a medida que la píldora pasa por encima.
-- Barra inferior: al cambiar de pestaña el color del resalte entra de lado a lado (de izquierda a derecha o al revés, según hacia dónde vayas) y la pestaña que dejas se apaga más rápido. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
+- Barra inferior: al cambiar de pestaña el color del resalte avanza despacio de lado a lado (1,5 s) (de izquierda a derecha o al revés, según hacia dónde vayas) y la pestaña que dejas se apaga al mismo ritmo. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
 - Resumen: las columnas de las gráficas crecen de abajo arriba, una tras otra y con calma, cada vez que entras en la pestaña o cambias de periodo.
 
 - Añadir: los avisos de error (graduación, cantidad, fecha) ahora se ven encima del botón «Añadir», en vez de quedar fuera de pantalla, y desaparecen al corregir el campo. El aviso de la cantidad indica el rango (1 a 5000 ml).

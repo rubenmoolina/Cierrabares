@@ -73,7 +73,7 @@ export function TabBar({
       return;
     }
     prog.setValue(0);
-    Animated.timing(prog, { toValue: 1, duration: ms(550), easing: Easing.bezier(0.4, 0, 0.2, 1), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(prog, { toValue: 1, duration: ms(1500), easing: Easing.bezier(0.3, 0, 0.7, 1), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [index, prog]);
 
   useEffect(() => {
@@ -219,7 +219,7 @@ export function TabBar({
                   if (!arriving && !leaving) return null;
                   const d = wipe.dir;
                   // El borde del color cruza solo la zona donde hay icono y texto, a velocidad constante, para que se vea avanzar.
-                  const edge = (from: number, to: number, quick = false) => prog.interpolate(quick ? { inputRange: [0, 0.64, 1], outputRange: [from, to, to] } : { inputRange: [0, 1], outputRange: [from, to] });
+                  const edge = (from: number, to: number, quick = false) => prog.interpolate(quick ? { inputRange: [0, 0.85, 1], outputRange: [from, to, to] } : { inputRange: [0, 1], outputRange: [from, to] });
                   const outer = arriving ? edge(-d * (tabW - 12), 0) : edge(d * 12, d * tabW, true);
                   const inner = arriving ? edge(d * (tabW - 12), 0) : edge(-d * 12, -d * tabW, true);
                   return (
