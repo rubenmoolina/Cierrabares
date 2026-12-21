@@ -17,6 +17,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import SummaryScreen from './src/screens/SummaryScreen';
 import type { SummaryFocus } from './src/screens/SummaryScreen';
 import { lookupBarcode } from './src/barcode';
+import { servingMl } from './src/limits';
 import { loadExtraCatalog } from './src/catalog/remote';
 import { todayStr } from './src/dates';
 import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
@@ -300,7 +301,8 @@ function Main() {
       const r = await lookupBarcode(code);
       setEditing(null);
       if (r.status === 'found') {
-        setSheet({ type: r.type, prefill: { brand: r.brand, product: r.product, variety: r.variety, abv: r.abv, ml: r.ml, barcode: code, note: 'Detectado por el código de barras. Revisa los datos antes de añadir.' } });
+        const serving = servingMl(r.type, r.ml);
+        setSheet({ type: r.type, prefill: { brand: r.brand, product: r.product, variety: r.variety, abv: r.abv, ml: serving.ml, can: r.can, barcode: code, note: `Detectado por el código de barras. Revisa los datos antes de añadir.${serving.note}` } });
       } else {
         setSheet({
           type: 'otros',

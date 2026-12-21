@@ -12,7 +12,7 @@ import { useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
-import { checkDrink, matchingFormat, parseMl, parseNumber } from '../limits';
+import { checkDrink, matchingFormat, packagedFormat, parseMl, parseNumber, servingMl } from '../limits';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
 import { MAX_WIDTH, TINTS, useTheme } from '../theme';
@@ -72,6 +72,8 @@ export interface Prefill {
   variety?: string;
   abv?: number;
   ml?: number;
+  /** Envase: lata (true) o botella (false), si se sabe. */
+  can?: boolean;
   barcode: string;
   note: string;
 }
@@ -246,7 +248,7 @@ function FormBody({
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
   }, [expanded]);
   const scrollSize = ready ? { height: hAnim } : { maxHeight: Math.min(maxHeight, 460) };
-  const [f, setF] = useState<Form>(() => formFrom(editing, prefill, prefill?.ml !== undefined ? FORMATS[type].find((x) => x.ml === prefill.ml)?.label : undefined));
+  const [f, setF] = useState<Form>(() => formFrom(editing, prefill, prefill?.ml !== undefined ? packagedFormat(type, prefill.ml, prefill.can) : undefined));
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [scanOpen, setScanOpen] = useState(false);
@@ -281,7 +283,7 @@ function FormBody({
     return fitChips([...new Set([...mine, ...MIXERS])], { width: sheetW - 70, rows: 2, charW: 7.4 });
   }, [history, sheetW]);
 
-  function applyFill(fill: Fill) {
+  function applyFill(fill: Fill, can?: boolean) {
     setF((p) => ({
       ...p,
       brand: fill.brand ?? p.brand,
@@ -290,7 +292,7 @@ function FormBody({
       region: fill.region ?? p.region,
       abv: fill.abv !== undefined ? String(fill.abv).replace('.', ',') : p.abv,
       ml: fill.ml !== undefined ? String(fill.ml) : p.ml,
-      format: fill.ml !== undefined ? (formats.find((x) => x.ml === fill.ml)?.label ?? '') : p.format,
+      format: fill.ml !== undefined ? (packagedFormat(type, fill.ml, can) ?? '') : p.format,
     }));
     setSearch('');
   }
@@ -301,9 +303,10 @@ function FormBody({
     const r = await lookupBarcode(raw);
     setBusy(false);
     if (r.status === 'found') {
-      applyFill({ brand: r.brand, product: r.product, abv: r.abv, ml: r.ml });
+      const serving = servingMl(type, r.ml);
+      applyFill({ brand: r.brand, product: r.product, abv: r.abv, ml: serving.ml }, r.can);
       set('barcode', raw);
-      setLookup({ ok: true, text: `Encontrado: ${[r.brand, r.product].filter(Boolean).join(' ')}. Revisa los datos antes de añadir.` });
+      setLookup({ ok: true, text: `Encontrado: ${[r.brand, r.product].filter(Boolean).join(' ')}. Revisa los datos antes de añadir.${serving.note}` });
     } else if (r.status === 'not-found') {
       setLookup({ ok: false, text: 'No tengo ese código. Rellena la ficha a mano; el código se guarda igualmente.' });
     } else {
@@ -590,7 +593,10 @@ function FormBody({
               onChange={(label) => {
                 const next = DRINK_TYPES.find((x) => x.label === label);
                 if (next && next.key !== type) {
-                  setF((p) => ({ ...p, format: '' }));
+                  setF((p) => {
+                    const ml = servingMl(next.key, parseMl(p.ml)).ml;
+                    return { ...p, ml: ml === undefined || Number.isNaN(ml) ? p.ml : String(ml), format: packagedFormat(next.key, ml, prefill.can) ?? '' };
+                  });
                   onChangeType(next.key);
                 }
               }}

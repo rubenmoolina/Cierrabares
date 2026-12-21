@@ -5,7 +5,7 @@ import { normalize } from './text';
 import type { DrinkType } from './types';
 
 export type BarcodeResult =
-  | { status: 'found'; brand: string; product: string; abv?: number; ml?: number; type: DrinkType; variety?: string }
+  | { status: 'found'; brand: string; product: string; abv?: number; ml?: number; type: DrinkType; variety?: string; can?: boolean }
   | { status: 'not-found' }
   | { status: 'error' };
 
@@ -96,6 +96,15 @@ export function classifyProduct(categoryTags: string[], name: string, abv?: numb
   return { type: 'otros' };
 }
 
+/** ¿Lata o botella? Según el envase que dice la ficha del producto (o su nombre). Sin datos, undefined. */
+export function isCan(packaging: string): boolean | undefined {
+  const t = normalize(packaging);
+  if (has(t, 'latas?', 'cans?', 'canned', 'canettes?', 'dosen?', 'lattinas?', 'drink-can', 'alumini?um-can', 'metal-can')) return true;
+  if (has(t, 'botellas?', 'botellin(es)?', 'tercios?', 'bottles?', 'bouteilles?', 'flasche', 'glass', 'vidrio', 'verre', 'cristal')) return false;
+  if (has(t, 'metal', 'alumini?um', 'aluminio')) return true;
+  return undefined;
+}
+
 export async function lookupBarcode(raw: string): Promise<BarcodeResult> {
   const code = cleanBarcode(raw);
   if (code.length < 8) return { status: 'not-found' };
@@ -103,7 +112,7 @@ export async function lookupBarcode(raw: string): Promise<BarcodeResult> {
   const timer = setTimeout(() => ctrl.abort(), 8000);
   try {
     const res = await fetch(
-      `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,generic_name,brands,quantity,nutriments,categories_tags`,
+      `https://world.openfoodfacts.org/api/v2/product/${code}.json?fields=product_name,generic_name,brands,quantity,nutriments,categories_tags,packaging,packaging_tags`,
       { signal: ctrl.signal },
     );
     if (!res.ok) return { status: res.status === 404 ? 'not-found' : 'error' };
@@ -118,7 +127,7 @@ export async function lookupBarcode(raw: string): Promise<BarcodeResult> {
     if (!brand && !product) return { status: 'not-found' };
     const tags = Array.isArray(p.categories_tags) ? p.categories_tags.map(String) : [];
     const cls = classifyProduct(tags, `${product} ${String(p.generic_name ?? '')}`, abv);
-    return { status: 'found', brand, product, abv, ml: parseQuantity(p.quantity), type: cls.type, variety: cls.variety };
+    return { status: 'found', brand, product, abv, ml: parseQuantity(p.quantity), type: cls.type, variety: cls.variety, can: isCan(`${p.packaging ?? ''} ${Array.isArray(p.packaging_tags) ? p.packaging_tags.join(' ') : ''} ${product} ${p.quantity ?? ''}`) };
   } catch {
     return { status: 'error' };
   } finally {

@@ -2,14 +2,14 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
-import { checkDrink, matchingFormat, parseMl, parseNumber } from '../src/limits';
+import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
 import { summarize } from '../src/asco';
 import { nightOf } from '../src/nights';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, countsAsSeen, dropEarlySeen, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
 import { defaultAbv, drinkMetrics, totalsOf } from '../src/nutrition';
 import { cocktailDefaults, popularNames, searchCatalog, brandsOfBase } from '../src/catalog';
-import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
+import { classifyProduct, cleanBarcode, isCan, parseQuantity } from '../src/barcode';
 import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
 import { kindIcon, kindLabel, statKind } from '../src/types';
@@ -600,4 +600,28 @@ test('mirar un periodo a medias no quita su aviso', () => {
   assert.equal(countsAsSeen('week', new Date(2026, 11, 15), tue), true);
   assert.equal(countsAsSeen('year', tue, new Date(2026, 11, 24)), true);
   assert.deepEqual(dropEarlySeen(['w:2026-12-21', 'w:2026-12-14', 'm:2026-12'], tue), ['w:2026-12-14']);
+});
+
+test('al escanear una botella de vino o licor se propone una copa', () => {
+  assert.equal(servingMl('licor', 700).ml, 50);
+  assert.equal(servingMl('vino', 750).ml, 150);
+  assert.equal(servingMl('chupito', 700).ml, 40);
+  assert.equal(servingMl('vino', 187).ml, 187); // benjamín
+  assert.equal(servingMl('licor', 50).ml, 50); // miniatura
+  assert.equal(servingMl('cerveza', 1000).ml, 1000);
+  assert.equal(servingMl('licor', undefined).ml, undefined);
+});
+
+test('una cerveza escaneada es de botella o lata, no de grifo', () => {
+  assert.equal(packagedFormat('cerveza', 330), 'Tercio');
+  assert.equal(packagedFormat('cerveza', 330, true), 'Lata 33');
+  assert.equal(packagedFormat('cerveza', 330, false), 'Tercio');
+  assert.equal(packagedFormat('cerveza', 500), 'Yonkilata 50');
+  assert.equal(isCan('en:metal, en:drink-can'), true);
+  assert.equal(isCan('Botella, Vidrio en:glass-bottle'), false);
+  assert.equal(isCan('en:glass en:metal-cap'), false);
+  assert.equal(isCan('Lata de aluminio'), true);
+  assert.equal(isCan(''), undefined);
+  assert.equal(packagedFormat('vino', 150), 'Copa');
+  assert.equal(packagedFormat('cerveza', 355), undefined);
 });

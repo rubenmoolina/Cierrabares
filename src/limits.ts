@@ -1,5 +1,5 @@
 // Lectura de números y límites razonables de una bebida. Sin dependencias de React Native.
-import { formatMl } from './types';
+import { FORMATS, formatMl } from './types';
 import type { Drink, DrinkType } from './types';
 import { normalize } from './text';
 
@@ -48,6 +48,25 @@ export function checkDrink(d: Checked, today: string, before?: Checked | null): 
     if (!(same && before!.ml === d.ml) && (d.ml < 1 || d.ml > max)) return `La cantidad de ${NAME[d.type]} debe estar entre 1 y ${max} ml.`;
   }
   return null;
+}
+
+/**
+ * Cantidad que se propone al escanear. En vino y licores el código es el de la botella entera, pero lo que uno
+ * se bebe es una copa: se propone esa y se avisa. Los benjamines y miniaturas se dejan tal cual.
+ */
+export function servingMl(type: DrinkType, ml: number | undefined): { ml: number | undefined; note: string } {
+  if (type === 'vino' && ml !== undefined && ml > 250) return { ml: 150, note: ' Es una botella: te propongo una copa. Si te la bebiste entera, elige «Botella».' };
+  if (type === 'licor' && ml !== undefined && ml > 100) return { ml: 50, note: ' Es una botella: te propongo una copa. Si cayó entera, elige la botella en «Formato».' };
+  if (type === 'chupito' && ml !== undefined && ml > 100) return { ml: 40, note: ' Es una botella: te propongo un chupito.' };
+  return { ml, note: '' };
+}
+
+/** Formato que corresponde a un envase: 330 ml de cerveza con código de barras son una lata o un tercio, no una copa de grifo. */
+export function packagedFormat(type: DrinkType, ml: number | undefined, can?: boolean): string | undefined {
+  const same = FORMATS[type].filter((x) => x.ml === ml);
+  const packed = same.filter((x) => x.group === 'botella');
+  const isLata = (label: string) => /lata/i.test(label);
+  return (packed.find((x) => isLata(x.label) === !!can) ?? packed[0] ?? same[0])?.label;
 }
 
 /** El formato solo se guarda si cuadra con la cantidad: una caña de 250 ml vale; un «Tercio» de un litro, no. */
