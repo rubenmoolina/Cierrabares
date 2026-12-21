@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Platform, Pressable, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
-import { DrawnIcon, Icon } from './Icon';
+import { Icon } from './Icon';
+import { GlyphFill, Pop } from './TabGlyph';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
 import { useSwallowClicks } from './Rise';
@@ -15,22 +16,6 @@ export const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'summary', label: 'Resumen', icon: 'chart' },
   { key: 'settings', label: 'Ajustes', icon: 'sliders' },
 ];
-
-
-/** Dibuja un icono trazo a trazo siguiendo el progreso `prog` (se repinta en cada fotograma; son pocos trazos). */
-function DrawOverlay({ prog, name, color, mode, left }: { prog: Animated.Value; name: string; color: string; mode: 'in' | 'out'; left: number }) {
-  const [p, setP] = useState(0);
-  useEffect(() => {
-    setP((prog as unknown as { _value: number })._value ?? 0);
-    const id = prog.addListener(({ value }) => setP(value));
-    return () => prog.removeListener(id);
-  }, [prog]);
-  return (
-    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ position: 'absolute', top: 5, left, width: 22, height: 22 }}>
-      <DrawnIcon name={name} size={22} color={color} p={p} mode={mode} />
-    </View>
-  );
-}
 
 /**
  * Barra de pestañas flotante de cristal (iOS 26). La píldora sigue al dedo de forma continua:
@@ -70,34 +55,9 @@ export function TabBar({
   const blockUntil = useRef(0);
   useSwallowClicks(rowRef, blockUntil);
   const posNow = useRef(0);
-  // Coloreo de punta a punta: la pestaña nueva se va tiñendo desde el lado por el que llega la píldora,
-  // y la anterior se destiñe hacia el lado al que se va.
-  const skipWipe = useRef(false);
-  const prevIndex = useRef(index);
-  const [wipe, setWipe] = useState<{ arriving: number; leaving: number; dir: 1 | -1 }>({ arriving: index, leaving: -1, dir: 1 });
-  const prog = useRef(new Animated.Value(1)).current;
-  const [live, setLive] = useState(index);
-
-  useEffect(() => {
-    if (index === prevIndex.current) return;
-    const dir: 1 | -1 = index > prevIndex.current ? 1 : -1;
-    setWipe({ arriving: index, leaving: skipWipe.current ? -1 : prevIndex.current, dir });
-    prevIndex.current = index;
-    if (skipWipe.current) {
-      prog.setValue(1);
-      return;
-    }
-    prog.setValue(0);
-    Animated.timing(prog, { toValue: 1, duration: ms(1800), easing: Easing.linear, useNativeDriver: false }).start();
-  }, [index, prog]);
-
   useEffect(() => {
     const id = pos.addListener(({ value }) => {
       posNow.current = value;
-      const r = Math.max(0, Math.min(TABS.length - 1, Math.round(value)));
-      setLive((prev) => {
-                return r;
-      });
     });
     return () => pos.removeListener(id);
   }, [pos]);
@@ -108,7 +68,6 @@ export function TabBar({
         onMoveShouldSetPanResponderCapture: (_, g) => Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy),
         onPanResponderGrant: () => {
           scrubbing.current = true;
-          skipWipe.current = true;
           setDragging(true);
           blockUntil.current = Infinity;
           geo.current.ok = false;
@@ -126,7 +85,6 @@ export function TabBar({
         onPanResponderRelease: (_, g) => {
           scrubbing.current = false;
           setDragging(false);
-          setTimeout(() => (skipWipe.current = false), 700);
           blockUntil.current = Date.now() + 300;
           const v = (g.vx * 1000) / geo.current.tabW;
           const target = Math.round(Math.max(0, Math.min(TABS.length - 1, posNow.current + v * 0.08)));
@@ -135,7 +93,6 @@ export function TabBar({
         onPanResponderTerminate: () => {
           scrubbing.current = false;
           setDragging(false);
-          setTimeout(() => (skipWipe.current = false), 700);
           blockUntil.current = Date.now() + 300;
           onScrubEnd(Math.round(Math.max(0, Math.min(TABS.length - 1, posNow.current))), 0);
         },
@@ -155,8 +112,6 @@ export function TabBar({
   stretchIn.pop();
   stretchOut.pop();
   const scaleX = pos.interpolate({ inputRange: stretchIn, outputRange: stretchOut, extrapolate: 'clamp' });
-
-  const untranslate = pos.interpolate({ inputRange: inputs, outputRange: inputs.map((i) => -i * tabW), extrapolate: 'clamp' });
 
   const hide = useRef(new Animated.Value(hidden ? 1 : 0)).current;
   useEffect(() => {
@@ -201,60 +156,16 @@ export function TabBar({
                 accessibilityState={{ selected: i === index }}
                 style={{ flex: 1, alignItems: 'center', paddingVertical: 5 }}
               >
-                <View>
+                <Pop on={!dragging && i === index}>
                   <Icon name={t.icon} size={22} color={c.textSecondary} strokeWidth={1.8} />
+                  <GlyphFill name={t.icon} on={!dragging && i === index} color={c.text} />
                   {badge === t.key ? (
                     <View style={{ position: 'absolute', right: -4, top: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.glassStrong }} />
                   ) : null}
-                </View>
-                <Text style={{ color: c.textSecondary, fontSize: 12, fontWeight: '500', marginTop: 2 }}>{t.label}</Text>
+                </Pop>
+                <Text style={{ color: !dragging && i === index ? c.text : c.textSecondary, fontSize: 12, fontWeight: !dragging && i === index ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
               </Pressable>
             ))}
-            {/* Coloreo al arrastrar: una ventana del ancho de una pestaña que viaja con la píldora. */}
-            <Animated.View
-              pointerEvents="none"
-              importantForAccessibility="no-hide-descendants"
-              accessibilityElementsHidden
-              style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: tabW, overflow: 'hidden', opacity: laid && dragging ? 1 : 0, transform: [{ translateX }] }}
-            >
-              <Animated.View style={{ position: 'absolute', top: 0, bottom: 0, left: 0, width: rowW, flexDirection: 'row', transform: [{ translateX: untranslate }] }}>
-                {TABS.map((t) => (
-                  <View key={t.key} style={{ flex: 1, alignItems: 'center', paddingVertical: 5 }}>
-                    <Icon name={t.icon} size={22} color={c.text} strokeWidth={2.1} />
-                    <Text style={{ color: c.text, fontSize: 12, fontWeight: '700', marginTop: 2 }}>{t.label}</Text>
-                  </View>
-                ))}
-              </Animated.View>
-            </Animated.View>
-            {/* Coloreo al tocar: de punta a punta, entrando por el lado de donde llega la píldora. */}
-            {laid && !dragging
-              ? TABS.map((t, i) => {
-                  const arriving = i === wipe.arriving;
-                  const leaving = i === wipe.leaving && !arriving;
-                  if (!arriving && !leaving) return null;
-                  const d = wipe.dir;
-                  // El borde del color cruza solo la zona donde hay icono y texto, a velocidad constante, para que se vea avanzar.
-                  const edge = (from: number, to: number, quick = false) => prog.interpolate(quick ? { inputRange: [0, 0.85, 1], outputRange: [from, to, to] } : { inputRange: [0, 1], outputRange: [from, to] });
-                  const outer = arriving ? edge(-d * (tabW - 12), 0) : edge(d * 12, d * tabW, true);
-                  const inner = arriving ? edge(d * (tabW - 12), 0) : edge(-d * 12, -d * tabW, true);
-                  return (
-                    <React.Fragment key={t.key}>
-                    <DrawOverlay prog={prog} name={t.icon} color={c.text} mode={arriving ? 'in' : 'out'} left={i * tabW + (tabW - 22) / 2} />
-                    <Animated.View
-                      pointerEvents="none"
-                      importantForAccessibility="no-hide-descendants"
-                      accessibilityElementsHidden
-                      style={{ position: 'absolute', top: 0, bottom: 0, left: i * tabW, width: tabW, overflow: 'hidden', transform: [{ translateX: outer }] }}
-                    >
-                      <Animated.View style={{ width: tabW, flex: 1, alignItems: 'center', paddingVertical: 5, transform: [{ translateX: inner }] }}>
-                        <View style={{ width: 22, height: 22 }} />
-                        <Text style={{ color: c.text, fontSize: 12, fontWeight: '700', marginTop: 2 }}>{t.label}</Text>
-                      </Animated.View>
-                    </Animated.View>
-                    </React.Fragment>
-                  );
-                })
-              : null}
           </View>
         </Glass>
       </View>
