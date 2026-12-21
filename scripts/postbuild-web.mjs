@@ -87,6 +87,15 @@ const splash = `
       #cc-zoom{position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;margin:0;translate:-50% -50%;transform-origin:50% 53.5%;will-change:transform,opacity}
       #cc-zoom svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
       #cc-art{position:absolute;inset:0}
+      /* De día: el fondo claro de la app y las líneas blancas del vaso en violeta, que en blanco no se verían. */
+      @media (prefers-color-scheme:light){
+        #cc-splash{background:radial-gradient(71.7% 53.8% at 97% 52.2%,rgba(124,74,224,.24),rgba(124,74,224,0)),radial-gradient(78.4% 47% at 3% 103.8%,rgba(47,111,208,.16),rgba(47,111,208,0)),#EEF0F6}
+        #cc-art [stroke="#F5F5FA"]{stroke:#4B3AA8}
+        #cc-hielos [stroke]{stroke:#8E84D6}
+        #cc-art ellipse[mask]{opacity:.45}
+        #cc-art [fill="#C9D2FF"]{fill:#fff;opacity:.6}
+        #cc-vaso path[fill-opacity=".26"]{fill:#4B3AA8;fill-opacity:.16}
+      }
       @media (prefers-reduced-motion:no-preference){#cc-art{animation:cc-in .2s ease-out both}}
       @keyframes cc-in{from{opacity:0}}
     </style>
@@ -101,17 +110,17 @@ const splash = `
           if(!zoom.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ end(); return; }
           box.style.pointerEvents = 'none';
           // Primero se va el logo y luego aparece la app: si coinciden, las letras se ven a través del vaso.
-          zoom.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }], { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-          zoom.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 170, easing: 'ease-in', fill: 'forwards' });
-          box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, delay: 340, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' }).onfinish = end;
+          zoom.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }], { duration: 340, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+          zoom.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 190, delay: 120, easing: 'ease-in', fill: 'forwards' });
+          box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 270, delay: 250, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' }).onfinish = end;
           setTimeout(end, 2500); // por si el navegador se deja la animación a medias
         }
-        // Se deja ver el logo al menos medio segundo, aunque la app cargue antes.
+        // Se deja ver el logo al menos unas décimas, aunque la app cargue antes.
         // Y se espera a que la letra de los títulos esté lista y el móvil haya acabado de cargar, para que no dé tirones.
         window.__ccReady = function(){
-          var start = function(){ if(start.used) return; start.used = true; setTimeout(go, Math.max(120, 600 - (performance.now() - t0))); };
+          var start = function(){ if(start.used) return; start.used = true; setTimeout(go, Math.max(60, 430 - (performance.now() - t0))); };
           if(document.fonts && document.fonts.ready) document.fonts.ready.then(start);
-          setTimeout(start, 500);
+          setTimeout(start, 350);
         };
         setTimeout(go, 6000); // nunca se queda tapando la app
       })();
