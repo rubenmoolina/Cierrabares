@@ -3,7 +3,7 @@
 ## 2.0.5 (en curso)
 
 - Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro).
-- Barra inferior: al tocar una pestaña, primero se desliza la píldora y, al llegar, el icono se colorea línea a línea con un pequeño salto (unos 0,7 s en total); el nombre cambia de color sin animación. La pestaña que dejas se apaga enseguida. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
+- Barra inferior: al tocar una pestaña, primero se desliza la píldora y, al llegar, el icono se colorea línea a línea con un pequeño salto (algo más de medio segundo en total); el nombre cambia de color sin animación. La pestaña que dejas se apaga enseguida. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
 - Resumen: las columnas de las gráficas crecen de abajo arriba, una tras otra y con calma, cada vez que entras en la pestaña o cambias de periodo.
 
 - Añadir: los avisos de error (graduación, cantidad, fecha) ahora se ven encima del botón «Añadir», en vez de quedar fuera de pantalla, y desaparecen al corregir el campo. El aviso de la cantidad indica el rango (1 a 5000 ml).

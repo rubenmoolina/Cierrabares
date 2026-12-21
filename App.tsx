@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GlassBackground } from './src/components/Glass';
@@ -74,8 +74,9 @@ function Main() {
   const native = Platform.OS !== 'web';
   const goTo = useCallback(
     (i: number, velocity = 0) => {
-      setTabIndex(i);
+      // Primero arranca el movimiento; la página nueva se prepara en segundo plano para no retrasarlo.
       Animated.spring(pos, { toValue: i, velocity, stiffness: 190, damping: 23, mass: 1, useNativeDriver: native }).start();
+      startTransition(() => setTabIndex(i));
     },
     [pos, native],
   );

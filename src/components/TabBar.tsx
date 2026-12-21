@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { GlyphFill, Pop } from './TabGlyph';
+import { GlyphFill, Pop, waitFor } from './TabGlyph';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
 import { useSwallowClicks } from './Rise';
@@ -42,6 +42,9 @@ export function TabBar({
   hidden?: boolean;
 }) {
   const { c, isDark } = useTheme();
+  // Pestaña marcada: cambia en el mismo toque, sin esperar a que cargue la página.
+  const [active, setActive] = useState(index);
+  useEffect(() => setActive(index), [index]);
   const { pb } = useInsets();
   const [rowW, setRowW] = useState(300);
   // Hasta medir la barra de verdad, las capas claras y la píldora van ocultas (si no, al arrancar salen mal colocadas).
@@ -55,6 +58,13 @@ export function TabBar({
   const blockUntil = useRef(0);
   useSwallowClicks(rowRef, blockUntil);
   const posNow = useRef(0);
+  // Lo lejos que está la píldora de la pestaña recién marcada decide cuándo empieza el color.
+  const wait = useRef(130);
+  const marked = useRef(active);
+  if (marked.current !== active || dragging) {
+    marked.current = dragging ? -1 : active;
+    wait.current = waitFor(Math.abs(posNow.current - active));
+  }
   useEffect(() => {
     const id = pos.addListener(({ value }) => {
       posNow.current = value;
@@ -88,6 +98,7 @@ export function TabBar({
           blockUntil.current = Date.now() + 300;
           const v = (g.vx * 1000) / geo.current.tabW;
           const target = Math.round(Math.max(0, Math.min(TABS.length - 1, posNow.current + v * 0.08)));
+          setActive(target);
           onScrubEnd(target, v);
         },
         onPanResponderTerminate: () => {
@@ -149,21 +160,22 @@ export function TabBar({
               <Pressable
                 key={t.key}
                 onPress={() => {
+                  setActive(i);
                   onChange(i);
                 }}
                 accessibilityRole="tab"
                 accessibilityLabel={t.label}
-                accessibilityState={{ selected: i === index }}
+                accessibilityState={{ selected: i === active }}
                 style={{ flex: 1, alignItems: 'center', paddingVertical: 5 }}
               >
-                <Pop on={!dragging && i === index}>
+                <Pop on={!dragging && i === active} wait={wait.current}>
                   <Icon name={t.icon} size={22} color={c.textSecondary} strokeWidth={1.8} />
-                  <GlyphFill name={t.icon} on={!dragging && i === index} color={c.text} />
+                  <GlyphFill name={t.icon} on={!dragging && i === active} wait={wait.current} color={c.text} />
                   {badge === t.key ? (
                     <View style={{ position: 'absolute', right: -4, top: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.glassStrong }} />
                   ) : null}
                 </Pop>
-                <Text style={{ color: !dragging && i === index ? c.text : c.textSecondary, fontSize: 12, fontWeight: !dragging && i === index ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
+                <Text style={{ color: !dragging && i === active ? c.text : c.textSecondary, fontSize: 12, fontWeight: !dragging && i === active ? '700' : '500', marginTop: 2 }}>{t.label}</Text>
               </Pressable>
             ))}
           </View>

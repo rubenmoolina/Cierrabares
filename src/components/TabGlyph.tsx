@@ -7,10 +7,11 @@ import { ms } from '../motion';
  * línea a línea. Solo se mueven transform y opacity, y en la web lo hace el navegador con CSS: así no da tirones
  * aunque la página nueva esté cargando a la vez.
  */
-const WAIT = 260; // lo que tarda la píldora en llegar
+/** Espera hasta que la píldora está casi encima del icono, según las pestañas que tenga que recorrer. */
+export const waitFor = (tabs: number) => (tabs < 0.5 ? 60 : tabs < 1.5 ? 130 : tabs < 2.5 ? 175 : 205);
 const TOTAL = 480; // lo que dura el coloreo
 const FADE = 160; // apagado de la pestaña que se deja
-const CURVE = [0.4, 0, 0.2, 1] as const;
+const CURVE = [0.25, 0.4, 0.3, 1] as const;
 const BOUNCE = [0.34, 2.6, 0.5, 1] as const; // se pasa un poco y vuelve
 const WEB = Platform.OS === 'web';
 
@@ -86,7 +87,7 @@ function Lit({ on, style, children }: { on: boolean; style: any; children: React
 }
 
 /** Icono activo: va encima del gris y cada línea se rellena por separado, una tras otra. */
-export function GlyphFill({ name, on, color }: { name: string; on: boolean; color: string }) {
+export function GlyphFill({ name, on, wait, color }: { name: string; on: boolean; wait: number; color: string }) {
   const pieces = GLYPHS[name] ?? [];
   const turns = Math.max(1, ...pieces.map((p) => p.at + 1));
   // Cada línea empieza cuando la anterior va por el 65 %.
@@ -94,7 +95,7 @@ export function GlyphFill({ name, on, color }: { name: string; on: boolean; colo
   return (
     <Lit on={on} style={{ position: 'absolute', left: 0, top: 0, width: 22, height: 22 }}>
       {pieces.map((p, i) => {
-        const t = { on, dur, delay: WAIT + p.at * dur * 0.65, offDelay: FADE };
+        const t = { on, dur, delay: wait + p.at * dur * 0.65, offDelay: FADE };
         if ('line' in p) {
           const [x1, y1, x2, y2] = p.line;
           const w = (x2 - x1 + W) * K;
@@ -122,9 +123,9 @@ export function GlyphFill({ name, on, color }: { name: string; on: boolean; colo
 }
 
 /** Pequeño salto del icono al recibir el color; se queda un pelín más grande mientras la pestaña está activa. */
-export function Pop({ on, children }: { on: boolean; children: React.ReactNode }) {
+export function Pop({ on, wait, children }: { on: boolean; wait: number; children: React.ReactNode }) {
   return (
-    <Move on={!on} from={{ scale: 1.12 }} delay={0} dur={FADE} offMs={380} offDelay={WAIT} offCurve={BOUNCE}>
+    <Move on={!on} from={{ scale: 1.12 }} delay={0} dur={FADE} offMs={380} offDelay={wait} offCurve={BOUNCE}>
       {children}
     </Move>
   );
