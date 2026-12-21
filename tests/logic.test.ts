@@ -624,4 +624,15 @@ test('una cerveza escaneada es de botella o lata, no de grifo', () => {
   assert.equal(isCan(''), undefined);
   assert.equal(packagedFormat('vino', 150), 'Copa');
   assert.equal(packagedFormat('cerveza', 355), undefined);
+  // Tamaño raro con envase conocido: se guardan las dos cosas.
+  assert.equal(packagedFormat('cerveza', 440, true), 'Lata 44 cl');
+  assert.equal(packagedFormat('cerveza', 440), 'Lata 44 cl');
+  assert.equal(packagedFormat('cerveza', 440, false), 'Botella 44 cl');
+  assert.equal(isCan(JSON.stringify([{ shape: 'en:can', material: 'en:heavy-aluminium' }])), true);
+  assert.equal(isCan(JSON.stringify([{ shape: 'en:bottle', material: 'en:glass' }, { shape: 'en:bottle-cap', material: 'en:metal' }])), false);
+  assert.equal(packagedFormat('cerveza', 355, false), 'Botella 35,5 cl');
+  assert.equal(beerServe({ format: 'Lata 44 cl' }), 'botella');
+  assert.equal(drinkMetrics(d({ format: 'Lata 44 cl' })).ml, 440);
+  assert.equal(matchingFormat('cerveza', 'Lata 44 cl', 473), 'Lata 47,3 cl');
+  assert.equal(matchingFormat('licor', 'Botella 70 cl', 700), 'Botella 70 cl');
 });

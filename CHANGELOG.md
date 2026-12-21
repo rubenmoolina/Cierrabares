@@ -6,7 +6,7 @@
 - Los avisos de resumen semanal, mensual y anual ya no se pierden por haber mirado el Resumen antes de que acabe el periodo.
 - Ficha: topes de graduación y cantidad según la bebida, sin fechas futuras ni anteriores a 2000, «1.000» ml son mil y no uno, y no deja guardar «Sin alcohol» con graduación. Un formato que no cuadra con la cantidad no se guarda.
 - Cálculos: los refrescos de limón cuentan su azúcar, la copa sola no suma refresco, la sidra sin alcohol cuenta 0 % y las bebidas sin alcohol no dan chapas. Al cambiar «Carajillo» por otro formato deja de contar como carajillo.
-- Escáner: al leer una botella de vino o de licor propone una copa, no la botella entera, y lo avisa. Las cervezas se apuntan como lata o como botella según su envase, y ya no como copa de grifo.
+- Escáner: al leer una botella de vino o de licor propone una copa, no la botella entera, y lo avisa. Las cervezas se apuntan como lata o como botella según su envase, y ya no como copa de grifo; si el tamaño es raro se guardan envase y cantidad («Lata 44 cl»).
 - Importar avisa de las líneas ignoradas y de los datos imposibles que deja en blanco.
 - Logo nuevo: vaso con luna, palotes y barras en ámbar, violeta y blanco. El icono lleva el logo entero sobre el fondo oscuro de la app, con sus halos violeta y azul.
 - Arranque (web): el logo aparece desde el primer instante sobre el fondo de la app (claro u oscuro, según el móvil), encoge un poco y se funde con la pantalla. Si el móvil tiene «Reducir movimiento», entra directo.

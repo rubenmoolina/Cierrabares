@@ -107,10 +107,18 @@ export const LEGACY_FORMATS: Partial<Record<DrinkType, Record<string, number>>> 
   licor: { Chupito: 40, Copa: 60, Botella: 700 },
 };
 
+/** Envases de cerveza de tamaño poco habitual: «Lata 44 cl», «Botella 35,5 cl». Guardan a la vez el envase y la cantidad. */
+export type Pack = 'Lata' | 'Botella';
+export const packLabel = (pack: Pack, ml: number) => `${pack} ${String(Math.round(ml) / 10).replace('.', ',')} cl`;
+export function parsePack(label?: string): { pack: Pack; ml: number } | null {
+  const m = /^(Lata|Botella) (\d+(?:,\d)?) cl$/.exec(label ?? '');
+  return m ? { pack: m[1] as Pack, ml: Math.round(Number(m[2].replace(',', '.')) * 10) } : null;
+}
+
 /** Mililitros de un formato (vigente o antiguo), o undefined si no existe. */
 export function formatMl(type: DrinkType, label?: string): number | undefined {
   if (!label) return undefined;
-  return FORMATS[type].find((f) => f.label === label)?.ml ?? LEGACY_FORMATS[type]?.[label];
+  return FORMATS[type].find((f) => f.label === label)?.ml ?? LEGACY_FORMATS[type]?.[label] ?? (type === 'cerveza' ? parsePack(label)?.ml : undefined);
 }
 
 /** Formatos habituales en España. En un cubata, los ml son de licor. */
@@ -209,7 +217,7 @@ const BEER_BOTTLE = ['Tercio', 'Botellín 25', 'Botellín 22', 'Biberón 20', 'L
 /** Cómo se sirvió una cerveza, deducido del formato (o del código de barras, que implica envase). */
 export function beerServe(d: Pick<Drink, 'format' | 'barcode'>): 'grifo' | 'botella' | 'sin' {
   if (d.format && BEER_DRAUGHT.includes(d.format)) return 'grifo';
-  if (d.format && BEER_BOTTLE.includes(d.format)) return 'botella';
+  if (d.format && (BEER_BOTTLE.includes(d.format) || parsePack(d.format))) return 'botella';
   if (d.barcode) return 'botella';
   return 'sin';
 }

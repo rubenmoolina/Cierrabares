@@ -1,5 +1,5 @@
 // Lectura de números y límites razonables de una bebida. Sin dependencias de React Native.
-import { FORMATS, formatMl } from './types';
+import { FORMATS, formatMl, packLabel, parsePack } from './types';
 import type { Drink, DrinkType } from './types';
 import { normalize } from './text';
 
@@ -66,6 +66,10 @@ export function packagedFormat(type: DrinkType, ml: number | undefined, can?: bo
   const same = FORMATS[type].filter((x) => x.ml === ml);
   const packed = same.filter((x) => x.group === 'botella');
   const isLata = (label: string) => /lata/i.test(label);
+  // Tamaño poco habitual con envase conocido: se guardan las dos cosas, «Lata 44 cl».
+  // 440 y 473 ml son tamaños de lata (artesanas y americanas): si la ficha no dice el envase, se da por hecho.
+  const pack = can ?? (ml === 440 || ml === 473 ? true : undefined);
+  if (type === 'cerveza' && ml !== undefined && pack !== undefined && !packed.length) return packLabel(pack ? 'Lata' : 'Botella', ml);
   return (packed.find((x) => isLata(x.label) === !!can) ?? packed[0] ?? same[0])?.label;
 }
 
@@ -73,5 +77,7 @@ export function packagedFormat(type: DrinkType, ml: number | undefined, can?: bo
 export function matchingFormat(type: DrinkType, format: string | undefined, ml: number | undefined): string | undefined {
   const std = formatMl(type, format);
   if (!format || ml === undefined || std === undefined) return format || undefined;
+  const pack = type === 'cerveza' ? parsePack(format) : null;
+  if (pack) return packLabel(pack.pack, ml); // «Lata 44 cl» sigue a la cantidad si la corriges
   return ml >= std * 0.5 && ml <= std * 1.5 ? format : undefined;
 }

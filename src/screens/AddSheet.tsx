@@ -17,7 +17,7 @@ import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
 import { MAX_WIDTH, TINTS, useTheme } from '../theme';
 import { useInsets } from '../insets';
-import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, typeInfo } from '../types';
+import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, parsePack, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
 import { ms } from '../motion';
@@ -374,7 +374,7 @@ function FormBody({
     type === 'cerveza' ? (
       <>
         <ChipsRow small label="Formato · grifo" options={formats.filter((x) => x.group === 'grifo').map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
-        <ChipsRow small label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella' && (expanded || x.label !== 'Litrona')).map((x) => x.label)} value={f.format} color={color} onChange={pickFormat} />
+        <ChipsRow small label="Formato · botella o lata" options={formats.filter((x) => x.group === 'botella' && (expanded || x.label !== 'Litrona')).map((x) => x.label).concat(parsePack(f.format) ? [f.format] : [])} value={f.format} color={color} onChange={pickFormat} />
       </>
     ) : (
       <ChipsRow
