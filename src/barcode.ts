@@ -1,5 +1,6 @@
 // Consulta un código de barras en Open Food Facts (base de datos abierta y gratuita) y
 // clasifica el producto en una de las categorías de la app.
+import { parseMl, parseNumber } from './limits';
 import { normalize } from './text';
 import type { DrinkType } from './types';
 
@@ -13,9 +14,9 @@ export function parseQuantity(q: string | undefined): number | undefined {
   if (!q) return undefined;
   const m = /([\d.,]+)\s*(ml|cl|l|litros?)\b/i.exec(q);
   if (!m) return undefined;
-  const n = parseFloat(m[1].replace(',', '.'));
-  if (!Number.isFinite(n)) return undefined;
   const unit = m[2].toLowerCase();
+  const n = unit === 'ml' ? parseMl(m[1]) : parseNumber(m[1]);
+  if (n === undefined || !Number.isFinite(n) || n <= 0) return undefined;
   const ml = unit === 'ml' ? n : unit === 'cl' ? n * 10 : n * 1000;
   return Math.round(ml);
 }

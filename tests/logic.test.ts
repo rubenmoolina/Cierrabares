@@ -1,10 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from '../src/stats';
-import { parseCsv, toCsv } from '../src/csv';
+import { mergeImported, parseCsv, toCsv } from '../src/csv';
+import { checkDrink, matchingFormat, parseMl, parseNumber } from '../src/limits';
+import { summarize } from '../src/asco';
+import { nightOf } from '../src/nights';
 import { isValidDate } from '../src/dates';
-import { buckets, filterRange, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
-import { defaultAbv, drinkMetrics } from '../src/nutrition';
+import { buckets, filterRange, countsAsSeen, dropEarlySeen, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
+import { defaultAbv, drinkMetrics, totalsOf } from '../src/nutrition';
 import { cocktailDefaults, popularNames, searchCatalog, brandsOfBase } from '../src/catalog';
 import { classifyProduct, cleanBarcode, parseQuantity } from '../src/barcode';
 import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
@@ -111,14 +114,14 @@ test('pendingSummaries: semana y mes anteriores y recap desde Nochebuena', () =>
   // En Nochebuena sale el recap.
   const now = new Date(2026, 11, 24);
   const p = pendingSummaries(list, now, []);
-  assert.equal(p[0].key, 'y:2026');
+  assert.equal(p[0].key, 'recap:2026');
   assert.equal(p[0].title, 'Tu recap 2026 está listo');
   // Los ya vistos no vuelven a salir.
-  assert.ok(!pendingSummaries(list, now, ['y:2026']).some((x) => x.kind === 'year'));
+  assert.ok(!pendingSummaries(list, now, ['recap:2026']).some((x) => x.kind === 'year'));
   // Fuera de diciembre y enero no hay recap.
   assert.ok(!pendingSummaries(list, new Date(2026, 5, 10), []).some((x) => x.kind === 'year'));
   // El recap de un año sigue disponible en enero.
-  assert.ok(pendingSummaries(list, new Date(2027, 0, 12), []).some((x) => x.key === 'y:2026'));
+  assert.ok(pendingSummaries(list, new Date(2027, 0, 12), []).some((x) => x.key === 'recap:2026'));
   assert.equal(summaryKey('week', new Date(2026, 10, 25)), 'w:2026-11-23');
 });
 
@@ -537,4 +540,64 @@ test('tarjeta de compartir: mismo nombre que el Diario (cubata con refresco, sin
   assert.ok(names.includes('Pacharán'));
   assert.ok(names.includes('Barceló Añejo'));
   assert.ok(!names.some((n) => n.includes('·')));
+});
+
+test('la copia conserva la hora: la madrugada sigue en su noche y las chapas no cambian', () => {
+  const at = (day: number, h: number, i: number) => new Date(2026, 11, day, h, i).getTime();
+  const list = [...Array(6)].flatMap((_, i) => [d({ date: '2026-12-19', createdAt: at(19, 22, i) }), d({ date: '2026-12-20', createdAt: at(20, 2, i) })]);
+  const back = parseCsv(toCsv(list)).drinks;
+  assert.deepEqual(back.map(nightOf), list.map(nightOf));
+  assert.equal(summarize(back).points, summarize(list).points);
+  assert.equal(mergeImported(list, back).fresh.length, 0);
+});
+
+test('importar: copias antiguas sin hora, datos imposibles y fechas fuera de rango', () => {
+  const at = new Date(2026, 11, 22, 3, 0);
+  const r = parseCsv('fecha,tipo,ml,graduacion,valoracion\r\n2026-12-22,cerveza,"330 ml",5%,4\r\n2026-12-01,vino,9999,150,9\r\n2030-01-01,vino,,,\r\n1900-01-01,vino,,,\r\n2026-12-02,cerveza,1.000,,', at);
+  assert.deepEqual(r.drinks.map((x) => [x.ml, x.abv, x.rating]), [[330, 5, 4], [undefined, undefined, undefined], [1000, undefined, undefined]]);
+  assert.equal(r.blanked, 3);
+  assert.equal(r.errors.length, 2);
+  assert.equal(nightOf(r.drinks[0]), '2026-12-22'); // no hereda las 3:00 de la importación
+});
+
+test('números y límites de la ficha', () => {
+  assert.equal(parseNumber('12,5'), 12.5);
+  assert.equal(parseNumber(' '), undefined);
+  for (const s of ['5abc', '5-6', '12,5,3', '-3']) assert.ok(Number.isNaN(parseNumber(s)), s);
+  assert.equal(parseMl('1.000'), 1000);
+  assert.equal(parseMl('330'), 330);
+  assert.equal(parseQuantity('1.000 ml'), 1000);
+  const c = (o: object, before?: any) => checkDrink({ type: 'cerveza', variety: '', date: '2026-12-22', abv: undefined, ml: undefined, ...o }, '2026-12-22', before);
+  assert.equal(c({ abv: 6.5, ml: 330 }), null);
+  assert.match(c({ abv: 99 })!, /entre 0 y 20/);
+  assert.match(c({ type: 'vino', abv: 95 })!, /entre 0 y 25/);
+  assert.match(c({ variety: 'Sin alcohol', abv: 8 })!, /Sin alcohol/);
+  assert.match(c({ type: 'chupito', ml: 5000 })!, /250/);
+  assert.match(c({ date: '2026-12-23' })!, /no ha llegado/);
+  assert.match(c({ date: '1900-01-01' })!, /antigua/);
+  // Lo que ya estaba guardado se puede seguir editando.
+  const old = { type: 'cerveza', variety: '', date: '2030-01-01', abv: 99, ml: 330 };
+  assert.equal(c(old, old), null);
+  assert.equal(matchingFormat('cerveza', 'Caña', 250), 'Caña');
+  assert.equal(matchingFormat('cerveza', 'Tercio', 1000), undefined);
+});
+
+test('refresco de limón con azúcar, copa sola sin refresco y sidra sin alcohol', () => {
+  const cub = (mixer: string) => d({ type: 'cubata', mixer, abv: 40, ml: 50 });
+  assert.equal(drinkMetrics(cub('Fanta Limón')).kcal, drinkMetrics(cub('Coca-Cola')).kcal);
+  assert.ok(drinkMetrics(cub('Limón')).kcal < drinkMetrics(cub('Kas Limón')).kcal);
+  assert.equal(totalsOf([cub('Sin mezcla (solo)')]).ml, 50);
+  assert.equal(totalsOf([cub('Tónica')]).ml, 200);
+  assert.equal(defaultAbv({ type: 'sidra', variety: 'Sin alcohol' }), 0);
+  assert.equal(summarize([...Array(10)].map(() => d({ variety: 'Sin alcohol' }))).points, 0);
+});
+
+test('mirar un periodo a medias no quita su aviso', () => {
+  const tue = new Date(2026, 11, 22);
+  assert.equal(countsAsSeen('week', tue, tue), false);
+  assert.equal(countsAsSeen('month', tue, tue), false);
+  assert.equal(countsAsSeen('year', tue, tue), false);
+  assert.equal(countsAsSeen('week', new Date(2026, 11, 15), tue), true);
+  assert.equal(countsAsSeen('year', tue, new Date(2026, 11, 24)), true);
+  assert.deepEqual(dropEarlySeen(['w:2026-12-21', 'w:2026-12-14', 'm:2026-12'], tue), ['w:2026-12-14']);
 });

@@ -1,12 +1,27 @@
 // Exportar e importar el historial como CSV (sirve de copia de seguridad).
 import { makeId, migrateType, upgradeType } from './types';
 import type { Drink } from './types';
-import { isValidDate } from './dates';
+import { dateToStr, isValidDate } from './dates';
+import { MIN_DATE, parseMl, parseNumber } from './limits';
 
 export const CSV_HEADER = [
   'fecha', 'tipo', 'marca', 'referencia', 'variedad', 'formato', 'ml', 'graduacion',
-  'mezcla', 'region', 'codigo_barras', 'valoracion', 'lugar', 'notas',
+  'mezcla', 'region', 'codigo_barras', 'valoracion', 'lugar', 'notas', 'apuntada',
 ];
+
+const two = (n: number) => String(n).padStart(2, '0');
+/** Momento en que se apuntó, en hora local: «2026-12-20 02:05:33». Sin él, la madrugada cambiaría de noche al importar. */
+function stamp(ms: number): string {
+  const d = new Date(ms);
+  if (!ms || Number.isNaN(d.getTime())) return '';
+  return `${dateToStr(d)} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`;
+}
+function parseStamp(s: string): number | undefined {
+  const m = /^(\d{4}-\d{2}-\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);
+  if (!m || !isValidDate(m[1]) || +m[2] > 23 || +m[3] > 59) return undefined;
+  const [y, mo, d] = m[1].split('-').map(Number);
+  return new Date(y, mo - 1, d, +m[2], +m[3], +(m[4] ?? 0)).getTime();
+}
 
 function escapeCell(value: string): string {
   return /[",;\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value;
@@ -20,7 +35,7 @@ export function toCsv(drinks: Drink[]): string {
       d.abv === undefined ? '' : String(d.abv),
       d.mixer ?? '', d.region ?? '', d.barcode ?? '',
       d.rating === undefined ? '' : String(d.rating),
-      d.place ?? '', d.notes ?? '',
+      d.place ?? '', d.notes ?? '', stamp(d.createdAt),
     ]
       .map(escapeCell)
       .join(','),
@@ -93,28 +108,31 @@ export function parseRows(text: string, delimiter: string): string[][] {
   return rows.filter((r) => r.some((c) => c.trim() !== ''));
 }
 
-const num = (s: string) => {
-  const n = parseFloat(s.replace(',', '.'));
-  return Number.isFinite(n) ? n : undefined;
-};
+/** Quita la unidad («330 ml», «5 %») antes de leer el número. */
+const bare = (s: string) => s.replace(/\s*(ml|%)\s*$/i, '');
 
 /** Lee CSV exportados por esta versión y por la anterior (sin referencia, formato ni mezcla). */
-export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
+export function parseCsv(input: string, at = new Date()): { drinks: Drink[]; errors: string[]; blanked: number } {
   const text = input.replace(/^﻿/, '');
   const firstLine = text.split(/\r?\n/, 1)[0] ?? '';
   const delimiter = firstLine.includes(',') ? ',' : firstLine.includes(';') ? ';' : ',';
   const rows = parseRows(text, delimiter);
   const errors: string[] = [];
-  if (rows.length === 0) return { drinks: [], errors: ['El texto está vacío.'] };
+  if (rows.length === 0) return { drinks: [], errors: ['El texto está vacío.'], blanked: 0 };
 
   const header = rows[0].map((h) => h.trim().toLowerCase());
   const col = (name: string) => header.indexOf(name);
   if (col('fecha') < 0 || col('tipo') < 0) {
-    return { drinks: [], errors: ['No encuentro las columnas "fecha" y "tipo". Pega el CSV exportado desde la app.'] };
+    return { drinks: [], errors: ['No encuentro las columnas "fecha" y "tipo". Pega el CSV exportado desde la app.'], blanked: 0 };
   }
 
   const drinks: Drink[] = [];
-  const now = Date.now();
+  const now = at.getTime();
+  // Copias antiguas, sin hora: a las bebidas de hoy no se les inventa la hora de la importación.
+  const noHour = new Date(at.getFullYear(), at.getMonth(), at.getDate() - 1).getTime();
+  const today = dateToStr(at);
+  const tomorrow = dateToStr(new Date(at.getFullYear(), at.getMonth(), at.getDate() + 1));
+  let blanked = 0;
   rows.slice(1).forEach((r, i) => {
     const get = (name: string) => (col(name) >= 0 ? (r[col(name)] ?? '').trim() : '');
     const line = i + 2;
@@ -128,9 +146,19 @@ export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
       errors.push(`Línea ${line}: tipo no válido (${get('tipo') || 'vacío'}).`);
       return;
     }
-    const abv = num(get('graduacion'));
-    const ml = num(get('ml'));
-    const rating = parseInt(get('valoracion'), 10);
+    if (date > tomorrow || date < MIN_DATE) {
+      errors.push(`Línea ${line}: fecha imposible (${date}).`);
+      return;
+    }
+    // Un dato imposible se deja en blanco (la bebida entra igual), pero se cuenta para avisar.
+    const pick = (n: number | undefined, ok: (n: number) => boolean) => {
+      if (n === undefined || ok(n)) return n;
+      blanked++;
+      return undefined;
+    };
+    const abv = pick(parseNumber(bare(get('graduacion'))), (n) => n >= 0 && n <= 100);
+    const ml = pick(parseMl(bare(get('ml'))), (n) => n > 0 && n <= 5000);
+    const rating = pick(parseNumber(get('valoracion')), (n) => n >= 1 && n <= 5);
     const up = upgradeType(type, get('variedad'));
     drinks.push({
       id: makeId(),
@@ -139,17 +167,17 @@ export function parseCsv(input: string): { drinks: Drink[]; errors: string[] } {
       variety: up.variety,
       product: get('referencia') || undefined,
       format: get('formato') || undefined,
-      ml: ml !== undefined && ml > 0 && ml <= 5000 ? ml : undefined,
-      abv: abv !== undefined && abv >= 0 && abv <= 100 ? abv : undefined,
+      ml,
+      abv,
       mixer: get('mezcla') || undefined,
       region: get('region') || undefined,
       barcode: get('codigo_barras') || undefined,
-      rating: Number.isFinite(rating) && rating >= 1 && rating <= 5 ? rating : undefined,
+      rating: rating === undefined ? undefined : Math.round(rating),
       place: get('lugar') || undefined,
       notes: get('notas') || undefined,
       date,
-      createdAt: now + i,
+      createdAt: parseStamp(get('apuntada')) ?? (date === today ? noHour + i : now + i),
     });
   });
-  return { drinks, errors };
+  return { drinks, errors, blanked };
 }

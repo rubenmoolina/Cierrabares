@@ -8,7 +8,7 @@ import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
 import type { Count } from '../stats';
-import { buckets, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
+import { buckets, countsAsSeen, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
 import { ALL_CARDS, ASCO_WARNING, RANKS, SECRET_LINES, formatPts, lineFor, rankFor, summarize } from '../asco';
 import { AscoCardView, DIAMOND, RankBadge, diamondText } from '../components/Asco';
@@ -91,7 +91,7 @@ export default function SummaryScreen({
   // Abrir un periodo cerrado cuenta como haber visto su resumen.
   useEffect(() => {
     const k = summaryKey(kind, anchor);
-    if (k && list.length > 0) onViewed(k);
+    if (k && list.length > 0 && countsAsSeen(kind, anchor, new Date())) onViewed(k);
   }, [kind, anchor, list.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const topType = stats.byType[0]?.type;

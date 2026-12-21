@@ -173,11 +173,11 @@ export function pendingSummaries(drinks: Drink[], now: Date, seen: string[]): Pe
   const count = (r: Range | null) => filterRange(drinks, r).length;
 
   // El recap del año llega en Nochebuena (24 de diciembre) y dura hasta el 31 de enero.
-  const recapYear = now.getMonth() === 11 && now.getDate() >= 24 ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
+  const recapYear = recapOpen(now, now.getFullYear()) ? now.getFullYear() : now.getMonth() === 0 ? now.getFullYear() - 1 : null;
   if (recapYear !== null) {
     const anchor = new Date(recapYear, 0, 1);
     const n = count(periodRange('year', anchor));
-    const key = `y:${recapYear}`;
+    const key = `recap:${recapYear}`;
     if (n > 0 && !seen.includes(key)) out.push({ key, kind: 'year', anchor, title: `Tu recap ${recapYear} está listo`, text: `${plural(n)} este año. Ábrelo para ver tu año en bebidas.` });
   }
 
@@ -201,5 +201,25 @@ export function summaryKey(kind: PeriodKind, anchor: Date): string | null {
   if (!r) return null;
   if (kind === 'week') return `w:${r.start}`;
   if (kind === 'month') return `m:${r.start.slice(0, 7)}`;
-  return `y:${r.start.slice(0, 4)}`;
+  return `recap:${r.start.slice(0, 4)}`;
+}
+
+/** El recap de un año se abre en Nochebuena, sin esperar a que acabe. */
+const recapOpen = (now: Date, year: number) => now.getFullYear() > year || (now.getFullYear() === year && now.getMonth() === 11 && now.getDate() >= 24);
+
+/**
+ * ¿Cuenta como «visto» abrir este periodo ahora? Solo si ya ha terminado: mirar la semana a medias no debe
+ * quitarte el aviso de su resumen cuando acabe.
+ */
+export function countsAsSeen(kind: PeriodKind, anchor: Date, now: Date): boolean {
+  const r = periodRange(kind, anchor);
+  if (!r) return false;
+  return kind === 'year' ? recapOpen(now, anchor.getFullYear()) : r.end < dateToStr(now);
+}
+
+/** Quita de lo ya visto los periodos sin terminar que versiones anteriores marcaban antes de tiempo. */
+export function dropEarlySeen(seen: string[], now: Date): string[] {
+  const week = `w:${dateToStr(mondayOf(now))}`;
+  const month = `m:${dateToStr(now).slice(0, 7)}`;
+  return seen.filter((k) => k !== week && k !== month);
 }

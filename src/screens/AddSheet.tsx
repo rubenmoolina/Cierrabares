@@ -12,6 +12,7 @@ import { useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
+import { checkDrink, matchingFormat, parseMl, parseNumber } from '../limits';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
 import { MAX_WIDTH, TINTS, useTheme } from '../theme';
@@ -61,12 +62,6 @@ function formFrom(d: Drink | null, p?: Prefill, formatLabel?: string): Form {
     rating: d?.rating,
   };
 }
-
-const num = (s: string): number | undefined => {
-  if (!s.trim()) return undefined;
-  const n = parseFloat(s.replace(',', '.'));
-  return Number.isFinite(n) ? n : NaN;
-};
 
 const PACKAGED: DrinkType[] = ['cerveza', 'vino', 'chupito', 'licor', 'sidra', 'otros'];
 
@@ -318,10 +313,10 @@ function FormBody({
 
   const draft = (): Drink | string => {
     if (!isValidDate(f.date)) return 'La fecha debe tener formato DD/MM/AAAA, por ejemplo 22/11/2026.';
-    const abv = num(f.abv);
-    if (abv !== undefined && (Number.isNaN(abv) || abv < 0 || abv > 100)) return 'La graduación debe ser un número entre 0 y 100.';
-    const ml = num(f.ml);
-    if (ml !== undefined && (Number.isNaN(ml) || ml <= 0 || ml > 5000)) return 'La cantidad debe ser un número de mililitros entre 1 y 5000.';
+    const abv = parseNumber(f.abv);
+    const ml = parseMl(f.ml);
+    const wrong = checkDrink({ type, variety: f.variety, abv, ml, date: f.date }, todayStr(), editing);
+    if (wrong) return wrong;
     return {
       id: editing?.id ?? makeId(),
       createdAt: editing?.createdAt ?? Date.now(),
@@ -331,7 +326,7 @@ function FormBody({
       product: f.product.trim() || undefined,
       region: f.region.trim() || undefined,
       mixer: type === 'cubata' ? f.mixer.trim() || undefined : undefined,
-      format: f.format || undefined,
+      format: matchingFormat(type, f.format, ml),
       ml,
       abv,
       barcode: f.barcode.trim() || undefined,
@@ -366,7 +361,11 @@ function FormBody({
 
   const pickFormat = (label: string) => {
     const opt = formats.find((x) => x.label === label);
-    setF((p) => ({ ...p, format: label, ml: opt ? String(opt.ml) : p.ml, variety: label === 'Carajillo' && type === 'licor' && !p.variety ? 'Carajillo' : p.variety }));
+    setF((p) => ({ ...p, format: label, ml: opt ? String(opt.ml) : p.ml, variety:
+      type !== 'licor' ? p.variety
+      : label === 'Carajillo' ? p.variety || 'Carajillo'
+      : p.format === 'Carajillo' && p.variety === 'Carajillo' ? '' // deja de ser un carajillo
+      : p.variety }));
   };
   const fmtChips =
     type === 'cerveza' ? (
@@ -391,7 +390,11 @@ function FormBody({
       options={VARIETY_CHIPS[type]}
       value={f.variety}
       color={color}
-      onChange={(v) => set('variety', v)}
+      onChange={(v) => {
+        set('variety', v);
+        // «Sin alcohol» no puede arrastrar la graduación de la marca con alcohol.
+        if (v === 'Sin alcohol') setF((p) => ((parseNumber(p.abv) ?? 0) > 1 ? { ...p, abv: '' } : p));
+      }}
     />
   ) : null;
   const abvRow = <FieldRow label="Graduación %" value={f.abv} onChangeText={(v) => set('abv', v)} keyboardType="decimal-pad" placeholder="Típica si lo dejas vacío" />;

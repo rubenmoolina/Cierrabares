@@ -2,7 +2,7 @@
 // No premia beber más: cada tarjeta es una pulla. Sin dependencias de React Native.
 import { isCarajillo } from './types';
 import type { Drink, DrinkType } from './types';
-import { drinkMetrics } from './nutrition';
+import { drinkMetrics, hasAlcohol } from './nutrition';
 import { normalize } from './text';
 import { groupNights, nightOf, timedHour } from './nights';
 import { weekdayIndex } from './stats';
@@ -263,7 +263,8 @@ export interface AscoSummary {
   top: EarnedCard | null;
 }
 
-export function summarize(drinks: Drink[]): AscoSummary {
+export function summarize(all_: Drink[]): AscoSummary {
+  const drinks = all_.filter(hasAlcohol); // las bebidas sin alcohol no dan chapas
   const nights = [...groupNights(drinks).entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([key, ds]) => {
@@ -294,7 +295,7 @@ export function summarize(drinks: Drink[]): AscoSummary {
 
 /** Tarjetas de la noche que aún no se habían avisado. `seen` guarda «noche:id». */
 export function freshCards(drinks: Drink[], night: string, seen: string[]): EarnedCard[] {
-  const ds = drinks.filter((d) => nightOf(d) === night);
+  const ds = drinks.filter((d) => hasAlcohol(d) && nightOf(d) === night);
   if (ds.length === 0) return [];
   return cardsForNight(nightFacts(night, ds))
     .filter((e) => !seen.includes(`${night}:${e.card.id}`))
@@ -307,7 +308,7 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
  */
 export function pruneSeen(drinks: Drink[], seen: string[]): string[] {
   const earned = new Map<string, Set<string>>();
-  for (const [key, ds] of groupNights(drinks)) earned.set(key, new Set(cardsForNight(nightFacts(key, ds)).map((e) => e.card.id)));
+  for (const [key, ds] of groupNights(drinks.filter(hasAlcohol))) earned.set(key, new Set(cardsForNight(nightFacts(key, ds)).map((e) => e.card.id)));
   return seen.filter((k) => {
     const i = k.indexOf(':');
     return i > 0 && !!earned.get(k.slice(0, i))?.has(k.slice(i + 1));

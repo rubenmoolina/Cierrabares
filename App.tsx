@@ -28,7 +28,7 @@ import { freshCards, pruneSeen, rankFor, summarize } from './src/asco';
 import type { Rank } from './src/asco';
 import type { EarnedCard } from './src/asco';
 import { currentNight } from './src/nights';
-import { pendingSummaries } from './src/summaries';
+import { dropEarlySeen, pendingSummaries } from './src/summaries';
 import type { PendingSummary } from './src/summaries';
 import { TINTS, MAX_WIDTH, useTheme } from './src/theme';
 import { drinkTitle, makeId } from './src/types';
@@ -98,7 +98,7 @@ function Main() {
     (async () => {
       const [d, s, st, as] = await Promise.all([loadDrinks(), loadSeen(), loadSettings(), loadAscoSeen()]);
       setDrinks(d);
-      setSeen(s);
+      setSeen(dropEarlySeen(s, new Date()));
       setNotificationsOn(st.notifications);
       setSettings(st);
       ascoSeen.current = as;

@@ -40,21 +40,23 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
   }
 
   function doImport() {
-    const { drinks: parsed, errors } = parseCsv(text);
+    const { drinks: parsed, errors, blanked } = parseCsv(text);
     if (parsed.length === 0) {
       setResult({ text: errors[0] ?? 'No he encontrado bebidas en el texto.', ok: false });
       return;
     }
     const { fresh, skipped } = mergeImported(drinks, parsed);
     setText('');
-    const ignored = errors.length ? ` (${errors.length} líneas ignoradas)` : '';
+    const ignored =
+      (errors.length ? ` ${errors.length === 1 ? 'He ignorado 1 línea' : `He ignorado ${errors.length} líneas`}: ${errors[0]}` : '') +
+      (blanked ? ` ${blanked === 1 ? 'He dejado en blanco 1 dato imposible' : `He dejado en blanco ${blanked} datos imposibles`}.` : '');
     if (fresh.length === 0) {
-      setResult({ text: `No hay nada nuevo: las ${skipped} bebidas ya estaban en la app.${ignored}`, ok: true });
+      setResult({ text: `No hay nada nuevo: ${skipped === 1 ? 'esa bebida ya estaba' : `las ${skipped} bebidas ya estaban`} en la app.${ignored}`, ok: true });
       return;
     }
     onImport(fresh);
-    const had = skipped > 0 ? ` ${skipped} ya estaban y no se han repetido.` : '';
-    setResult({ text: `Importadas ${fresh.length} bebidas nuevas.${had}${ignored}`, ok: true });
+    const had = skipped > 0 ? ` ${skipped === 1 ? '1 ya estaba y no se ha repetido' : `${skipped} ya estaban y no se han repetido`}.` : '';
+    setResult({ text: `${fresh.length === 1 ? 'Importada 1 bebida nueva' : `Importadas ${fresh.length} bebidas nuevas`}.${had}${ignored}`, ok: true });
   }
 
   async function doClear() {

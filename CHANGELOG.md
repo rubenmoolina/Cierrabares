@@ -2,6 +2,11 @@
 
 ## 2.0.5 (en curso)
 
+- La copia (CSV) guarda también la hora en que apuntaste cada bebida: al importarla, la madrugada sigue en su noche y no se pierden chapas. Las copias antiguas se importan igual.
+- Los avisos de resumen semanal, mensual y anual ya no se pierden por haber mirado el Resumen antes de que acabe el periodo.
+- Ficha: topes de graduación y cantidad según la bebida, sin fechas futuras ni anteriores a 2000, «1.000» ml son mil y no uno, y no deja guardar «Sin alcohol» con graduación. Un formato que no cuadra con la cantidad no se guarda.
+- Cálculos: los refrescos de limón cuentan su azúcar, la copa sola no suma refresco, la sidra sin alcohol cuenta 0 % y las bebidas sin alcohol no dan chapas. Al cambiar «Carajillo» por otro formato deja de contar como carajillo.
+- Importar avisa de las líneas ignoradas y de los datos imposibles que deja en blanco.
 - Logo nuevo: vaso con luna, palotes y barras en ámbar, violeta y blanco. El icono lleva el logo entero sobre el fondo oscuro de la app, con sus halos violeta y azul.
 - Arranque (web): el logo aparece desde el primer instante sobre el fondo de la app (claro u oscuro, según el móvil), encoge un poco y se funde con la pantalla. Si el móvil tiene «Reducir movimiento», entra directo.
 - Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro).

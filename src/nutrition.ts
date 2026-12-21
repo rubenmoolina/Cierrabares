@@ -29,7 +29,11 @@ const TYPICAL_ABV: Record<string, number> = {
 };
 
 /** Mezclas sin azúcar apreciable. El resto se considera azucarado. */
-const SUGAR_FREE = ['zero', 'soda', 'sin mezcla', 'limon', 'agua'];
+const SUGAR_FREE = ['zero', 'light', 'sin azucar', 'soda', 'sin mezcla', 'agua'];
+/** «Limón» a secas es fruta exprimida; «Fanta Limón» o «Kas Limón» son refrescos con azúcar. */
+const isSugarFree = (mixer: string) => mixer.trim() === 'limon' || SUGAR_FREE.some((s) => mixer.includes(s));
+/** «Sin mezcla (solo)»: no lleva refresco, así que no suma volumen. */
+const isNeat = (d: Pick<Drink, 'mixer'>) => !!d.mixer && normalize(d.mixer).startsWith('sin mezcla');
 
 export interface Metrics {
   ml: number;
@@ -49,7 +53,7 @@ export function defaultAbv(d: Pick<Drink, 'type' | 'variety'> & Partial<Pick<Dri
   if (d.type === 'licor' && isCarajillo({ type: d.type, variety: d.variety, format: d.format, product: d.product, brand: d.brand ?? '' })) return TYPICAL_ABV.carajillo;
   if (d.type === 'cerveza') return v.includes('sin alcohol') ? 0.0 : 5;
   if (d.type === 'coctel') return 12;
-  if (d.type === 'sidra') return 5.5;
+  if (d.type === 'sidra') return v.includes('sin alcohol') ? 0 : 5.5;
   if (d.type === 'otros') return 10;
   return TYPICAL_ABV[v] ?? (d.type === 'vino' ? 12.5 : 35);
 }
@@ -82,7 +86,7 @@ export function drinkMetrics(d: Drink): Metrics {
   if (d.type === 'cerveza') kcal += (ml / 100) * 3.3 * 4;
   if (d.type === 'cubata' && d.mixer) {
     const m = normalize(d.mixer);
-    if (!SUGAR_FREE.some((s) => m.includes(s))) kcal += 150 * 0.1 * 4; // ~150 ml de mezcla con ~10 g de azúcar cada 100 ml
+    if (!isSugarFree(m)) kcal += 150 * 0.1 * 4; // ~150 ml de mezcla con ~10 g de azúcar cada 100 ml
   }
   if (d.type === 'coctel') kcal += 50;
   if (d.type === 'vino' && normalize(d.variety) === 'dulce') kcal += (ml / 100) * 8 * 4;
@@ -97,6 +101,9 @@ export function drinkMetrics(d: Drink): Metrics {
   };
 }
 
+/** Menos de 1 % vol.: no cuenta para el Ascómetro. */
+export const hasAlcohol = (d: Drink) => (d.abv ?? defaultAbv(d)) >= 1;
+
 export function totalsOf(drinks: Drink[]) {
   let grams = 0;
   let kcal = 0;
@@ -106,7 +113,7 @@ export function totalsOf(drinks: Drink[]) {
     grams += m.grams;
     kcal += m.kcal;
     // Los ml de un cubata son de licor; añadimos la mezcla (150 ml) para el volumen total.
-    ml += d.type === 'cubata' ? m.ml + 150 : m.ml;
+    ml += d.type === 'cubata' && !isNeat(d) ? m.ml + 150 : m.ml;
   }
   return { grams, ube: grams / 10, kcal, ml };
 }
