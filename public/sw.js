@@ -3,7 +3,7 @@
 // · Todo lo demás (la página, el manifiesto, el catálogo extra): se pide a la red, pero si tarda más de 1,5 s
 //   se abre la copia guardada y la red sigue en segundo plano para dejar lista la versión nueva.
 // · Sin conexión: siempre la copia guardada.
-const CACHE = 'cierrabares-v7';
+const CACHE = 'cierrabares-v8';
 const NET_WAIT_MS = 1500;
 
 // Al instalarse deja guardados la página y su código, para que la segunda visita ya abra al instante.
