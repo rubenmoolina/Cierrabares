@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Logo nuevo: vaso con luna, palotes y barras en ámbar, violeta y blanco. El icono de la app lleva una versión sencilla (vaso, luna y estrellas) que se lee mejor en pequeño.
+- Arranque (web): el logo aparece desde el primer instante, encoge un poco y se amplía hasta que la app asoma por la silueta del vaso. Si el móvil tiene «Reducir movimiento», entra directo.
 - Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro).
 - Barra inferior: al tocar una pestaña, primero se desliza la píldora y, al llegar, el icono se colorea línea a línea con un pequeño salto (unos 0,7 s en total); el nombre cambia de color sin animación. La pestaña que dejas se apaga enseguida. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
 - Resumen: las columnas de las gráficas crecen de abajo arriba, una tras otra y con calma, cada vez que entras en la pestaña o cambias de periodo.

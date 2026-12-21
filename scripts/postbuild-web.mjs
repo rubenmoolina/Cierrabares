@@ -77,5 +77,52 @@ html = html.replace(/<title>[^<]*<\/title>/, '<title>Cierrabares</title>');
 const sw = `<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){});});}</script>`;
 if (!html.includes('serviceWorker')) html = html.replace('</body>', `${sw}</body>`);
 
+// Pantalla de arranque: el logo se ve desde el primer instante (va dentro de la página, no espera al código).
+// Cuando la app avisa de que está lista (window.__ccReady), el logo encoge un poco y se amplía de golpe:
+// la silueta del vaso es un agujero por el que aparece la app.
+const logo = readFileSync('assets/design/splash.svg', 'utf8');
+const GLASS = 'M290,292 L336,770 Q342,806 378,806 L646,806 Q682,806 688,770 L734,292 A222,27 0 0 0 290,292Z';
+const splash = `
+    <style>
+      #cc-splash{position:fixed;left:0;top:0;width:100%;height:100vh;height:max(100vh,var(--app-h,0px));z-index:99999;background:#08080D;overflow:hidden;touch-action:none}
+      #cc-zoom{position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;margin:0;translate:-50% -50%;transform-origin:50% 53.5%;will-change:transform}
+      #cc-zoom svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+      #cc-art{position:absolute;inset:0}
+      #cc-hole{visibility:hidden}
+      @media (prefers-reduced-motion:no-preference){#cc-art{animation:cc-in .32s cubic-bezier(.2,.7,.2,1) both}}
+      @keyframes cc-in{from{opacity:0;transform:scale(.94)}}
+    </style>
+    <div id="cc-splash" aria-hidden="true"><div id="cc-zoom"><svg id="cc-hole" viewBox="0 0 1024 1024"><path fill="#08080D" fill-rule="evenodd"/></svg><div id="cc-art">${logo}</div></div></div>
+    <script>
+      (function(){
+        var t0 = performance.now(), done = false, box = document.getElementById('cc-splash');
+        function end(){ if(box){ box.remove(); box = null; } }
+        function go(){
+          if(done) return; done = true;
+          var zoom = document.getElementById('cc-zoom'), art = document.getElementById('cc-art'), hole = document.getElementById('cc-hole');
+          if(!zoom.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ end(); return; }
+          var W = box.offsetWidth, H = box.offsetHeight, u = zoom.offsetWidth / 1024, small = 0.88;
+          // Marco oscuro con el vaso recortado, lo justo para tapar la pantalla con el logo encogido.
+          var hw = W / u / small / 2 + 20, hh = H / u / small / 2 + 80;
+          hole.firstChild.setAttribute('d', 'M' + (512-hw) + ',' + (512-hh) + 'H' + (512+hw) + 'V' + (512+hh) + 'H' + (512-hw) + 'Z ${GLASS}');
+          // Cuánto hay que ampliar para que el vaso se salga de la pantalla por los cuatro lados.
+          var big = 1.25 * Math.max(W / 2 / (150 * u), H / 2 / (205 * u));
+          var shrink = zoom.animate([{ transform: 'scale(1)' }, { transform: 'scale(' + small + ')' }], { duration: 260, easing: 'cubic-bezier(.35,0,.25,1)', fill: 'forwards' });
+          shrink.onfinish = function(){
+            if(!box) return;
+            hole.style.visibility = 'visible'; box.style.background = 'transparent'; box.style.pointerEvents = 'none';
+            art.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: 'ease-in', fill: 'forwards' });
+            zoom.animate([{ transform: 'scale(' + small + ')' }, { transform: 'scale(' + big + ')' }], { duration: 620, easing: 'cubic-bezier(.6,.02,.85,.25)', fill: 'forwards' }).onfinish = end;
+          };
+          setTimeout(end, 2500); // por si el navegador se deja la animación a medias
+        }
+        // Se deja ver el logo al menos medio segundo, aunque la app cargue antes.
+        window.__ccReady = function(){ setTimeout(go, Math.max(0, 550 - (performance.now() - t0))); };
+        setTimeout(go, 6000); // nunca se queda tapando la app
+      })();
+    </script>`;
+if (!html.includes('cc-splash')) html = html.replace('<div id="root"></div>', () => `<div id="root"></div>${splash}`);
+if (!html.includes('cc-splash')) throw new Error('No se ha podido poner la pantalla de arranque.');
+
 writeFileSync(file, html);
 console.log('dist/index.html listo como PWA.');

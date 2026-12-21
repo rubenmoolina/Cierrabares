@@ -108,6 +108,12 @@ function Main() {
     loadExtraCatalog();
   }, []);
 
+  // Con los datos cargados y la primera pantalla pintada, el logo de arranque (solo en la web) se abre y deja ver la app.
+  useEffect(() => {
+    if (!loaded || Platform.OS !== 'web') return;
+    requestAnimationFrame(() => requestAnimationFrame(() => (window as unknown as { __ccReady?: () => void }).__ccReady?.()));
+  }, [loaded]);
+
   // Guardamos tras cada cambio, pero nunca antes de haber cargado (evita pisar los datos con una lista vacía).
   useEffect(() => {
     if (loaded) void saveDrinks(drinks);
