@@ -20,8 +20,8 @@ const head = `
     <meta name="description" content="Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil." />
     <meta property="og:title" content="Cierrabares" />
     <meta property="og:description" content="Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil." />
-    <link rel="manifest" href="./manifest.json?v=5" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./cierrabares-completo-180.png" />
+    <link rel="manifest" href="./manifest.json?v=6" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./cierrabares-cristal-180.png" />
     <style>
       html,body{background:#EEF0F6;overscroll-behavior:none;height:100%;margin:0}
       @media (prefers-color-scheme:dark){html,body{background:#08080D}}
