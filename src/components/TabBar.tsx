@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
-import { Icon } from './Icon';
+import { DrawnIcon, Icon } from './Icon';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
 import { useSwallowClicks } from './Rise';
@@ -16,6 +16,21 @@ export const TABS: { key: Tab; label: string; icon: string }[] = [
   { key: 'settings', label: 'Ajustes', icon: 'sliders' },
 ];
 
+
+/** Dibuja un icono trazo a trazo siguiendo el progreso `prog` (se repinta en cada fotograma; son pocos trazos). */
+function DrawOverlay({ prog, name, color, mode, left }: { prog: Animated.Value; name: string; color: string; mode: 'in' | 'out'; left: number }) {
+  const [p, setP] = useState(0);
+  useEffect(() => {
+    setP((prog as unknown as { _value: number })._value ?? 0);
+    const id = prog.addListener(({ value }) => setP(value));
+    return () => prog.removeListener(id);
+  }, [prog]);
+  return (
+    <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ position: 'absolute', top: 5, left, width: 22, height: 22 }}>
+      <DrawnIcon name={name} size={22} color={color} p={p} mode={mode} />
+    </View>
+  );
+}
 
 /**
  * Barra de pestañas flotante de cristal (iOS 26). La píldora sigue al dedo de forma continua:
@@ -73,7 +88,7 @@ export function TabBar({
       return;
     }
     prog.setValue(0);
-    Animated.timing(prog, { toValue: 1, duration: ms(1500), easing: Easing.bezier(0.3, 0, 0.7, 1), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(prog, { toValue: 1, duration: ms(1800), easing: Easing.linear, useNativeDriver: false }).start();
   }, [index, prog]);
 
   useEffect(() => {
@@ -223,18 +238,20 @@ export function TabBar({
                   const outer = arriving ? edge(-d * (tabW - 12), 0) : edge(d * 12, d * tabW, true);
                   const inner = arriving ? edge(d * (tabW - 12), 0) : edge(-d * 12, -d * tabW, true);
                   return (
+                    <React.Fragment key={t.key}>
+                    <DrawOverlay prog={prog} name={t.icon} color={c.text} mode={arriving ? 'in' : 'out'} left={i * tabW + (tabW - 22) / 2} />
                     <Animated.View
-                      key={t.key}
                       pointerEvents="none"
                       importantForAccessibility="no-hide-descendants"
                       accessibilityElementsHidden
                       style={{ position: 'absolute', top: 0, bottom: 0, left: i * tabW, width: tabW, overflow: 'hidden', transform: [{ translateX: outer }] }}
                     >
                       <Animated.View style={{ width: tabW, flex: 1, alignItems: 'center', paddingVertical: 5, transform: [{ translateX: inner }] }}>
-                        <Icon name={t.icon} size={22} color={c.text} strokeWidth={2.1} />
+                        <View style={{ width: 22, height: 22 }} />
                         <Text style={{ color: c.text, fontSize: 12, fontWeight: '700', marginTop: 2 }}>{t.label}</Text>
                       </Animated.View>
                     </Animated.View>
+                    </React.Fragment>
                   );
                 })
               : null}

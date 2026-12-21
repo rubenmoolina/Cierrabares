@@ -117,3 +117,44 @@ export function Icon({
     </Svg>
   );
 }
+
+// Longitud de cada trazo (0 = punto) y orden en que se dibujan los iconos de la barra inferior.
+const DRAW: Record<string, { len: number[]; slots: number[][] }> = {
+  plus: { len: [14, 14], slots: [[0], [1]] },
+  list: { len: [11, 11, 11, 0, 0, 0], slots: [[3, 0], [4, 1], [5, 2]] },
+  chart: { len: [7, 15, 10], slots: [[0], [1], [2]] },
+  sliders: { len: [9, 3, 3, 9, 12.6, 12.6], slots: [[0], [4], [1], [2], [5], [3]] },
+};
+
+/**
+ * Icono que se dibuja trazo a trazo, uno detrás de otro. `p` va de 0 a 1.
+ * mode 'in': se va trazando. mode 'out': se va borrando en el mismo orden.
+ */
+export function DrawnIcon({ name, size = 22, color, strokeWidth = 2.1, p, mode }: { name: string; size?: number; color: string; strokeWidth?: number; p: number; mode: 'in' | 'out' }) {
+  const parts = ICONS[name] ?? [];
+  const spec = DRAW[name];
+  if (!spec) return null;
+  const N = spec.slots.length;
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      {parts.map((part, i) => {
+        const k = spec.slots.findIndex((s) => s.includes(i));
+        const s = Math.max(0, Math.min(1, (p - k / N) * N));
+        const L = spec.len[i];
+        const hidden = L < 1 ? (mode === 'in' ? s <= 0 : s > 0) : mode === 'in' ? s <= 0 : s >= 1;
+        const common = {
+          stroke: color,
+          strokeWidth,
+          fill: 'none' as const,
+          opacity: hidden ? 0 : 1,
+          ...(L >= 1 ? { strokeDasharray: [L, L + 2], strokeDashoffset: mode === 'in' ? L * (1 - s) : -L * s } : {}),
+        };
+        return typeof part === 'string' ? (
+          <Path key={i} d={part} strokeLinecap="round" strokeLinejoin="round" {...common} />
+        ) : (
+          <Circle key={i} cx={part.c[0]} cy={part.c[1]} r={part.c[2]} {...common} />
+        );
+      })}
+    </Svg>
+  );
+}
