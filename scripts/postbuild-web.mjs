@@ -20,8 +20,8 @@ const head = `
     <meta name="description" content="Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil." />
     <meta property="og:title" content="Cierrabares" />
     <meta property="og:description" content="Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil." />
-    <link rel="manifest" href="./manifest.json" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=3" />
+    <link rel="manifest" href="./manifest.json?v=5" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./cierrabares-completo-180.png" />
     <style>
       html,body{background:#EEF0F6;overscroll-behavior:none;height:100%;margin:0}
       @media (prefers-color-scheme:dark){html,body{background:#08080D}}
@@ -78,17 +78,17 @@ const sw = `<script>if('serviceWorker' in navigator){window.addEventListener('lo
 if (!html.includes('serviceWorker')) html = html.replace('</body>', `${sw}</body>`);
 
 // Pantalla de arranque: el logo se ve desde el primer instante (va dentro de la página, no espera al código).
-// Cuando la app avisa de que está lista (window.__ccReady), el logo encoge un poco mientras se funde con la app.
+// Cuando la app avisa de que está lista (window.__ccReady), el logo encoge un poco mientras deja paso a la app.
 // Solo cambian la escala y la opacidad, que el móvil mueve sin esfuerzo (el zoom gigante de antes iba a tirones).
 const logo = readFileSync('assets/design/splash.svg', 'utf8');
 const splash = `
     <style>
       #cc-splash{position:fixed;left:0;top:0;width:100%;height:100vh;height:max(100vh,var(--app-h,0px));z-index:99999;background:radial-gradient(71.7% 53.8% at 97% 52.2%,rgba(124,74,224,.54),rgba(124,74,224,0)),radial-gradient(78.4% 47% at 3% 103.8%,rgba(47,111,208,.34),rgba(47,111,208,0)),#08080D;overflow:hidden;touch-action:none;will-change:opacity}
-      #cc-zoom{position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;margin:0;translate:-50% -50%;transform-origin:50% 53.5%;will-change:transform}
+      #cc-zoom{position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;margin:0;translate:-50% -50%;transform-origin:50% 53.5%;will-change:transform,opacity}
       #cc-zoom svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
       #cc-art{position:absolute;inset:0}
-      @media (prefers-reduced-motion:no-preference){#cc-art{animation:cc-in .32s cubic-bezier(.2,.7,.2,1) both}}
-      @keyframes cc-in{from{opacity:0;transform:scale(.94)}}
+      @media (prefers-reduced-motion:no-preference){#cc-art{animation:cc-in .2s ease-out both}}
+      @keyframes cc-in{from{opacity:0}}
     </style>
     <div id="cc-splash" aria-hidden="true"><div id="cc-zoom"><div id="cc-art">${logo}</div></div></div>
     <script>
@@ -100,12 +100,19 @@ const splash = `
           var zoom = document.getElementById('cc-zoom');
           if(!zoom.animate || matchMedia('(prefers-reduced-motion: reduce)').matches){ end(); return; }
           box.style.pointerEvents = 'none';
-          zoom.animate([{ transform: 'scale(1)' }, { transform: 'scale(.8)' }], { duration: 520, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
-          box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, delay: 200, easing: 'ease-in-out', fill: 'forwards' }).onfinish = end;
+          // Primero se va el logo y luego aparece la app: si coinciden, las letras se ven a través del vaso.
+          zoom.animate([{ transform: 'scale(1)' }, { transform: 'scale(.82)' }], { duration: 440, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' });
+          zoom.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 170, easing: 'ease-in', fill: 'forwards' });
+          box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, delay: 340, easing: 'cubic-bezier(.3,0,.4,1)', fill: 'forwards' }).onfinish = end;
           setTimeout(end, 2500); // por si el navegador se deja la animación a medias
         }
         // Se deja ver el logo al menos medio segundo, aunque la app cargue antes.
-        window.__ccReady = function(){ setTimeout(go, Math.max(0, 550 - (performance.now() - t0))); };
+        // Y se espera a que la letra de los títulos esté lista y el móvil haya acabado de cargar, para que no dé tirones.
+        window.__ccReady = function(){
+          var start = function(){ if(start.used) return; start.used = true; setTimeout(go, Math.max(120, 600 - (performance.now() - t0))); };
+          if(document.fonts && document.fonts.ready) document.fonts.ready.then(start);
+          setTimeout(start, 500);
+        };
         setTimeout(go, 6000); // nunca se queda tapando la app
       })();
     </script>`;
