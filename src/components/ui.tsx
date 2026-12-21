@@ -476,7 +476,7 @@ function GrowColumn({ h, color, radius, delay, replay }: { h: number; color: str
       if (replay.startsWith('0|')) return; // pestaña que se monta sin ser la visible
     }
     v.setValue(0);
-    Animated.timing(v, { toValue: 1, duration: ms(900), delay, easing: Easing.out(Easing.cubic), useNativeDriver: Platform.OS !== 'web' }).start();
+    Animated.timing(v, { toValue: 1, duration: ms(1500), delay, easing: Easing.bezier(0.16, 0.84, 0.24, 1), useNativeDriver: Platform.OS !== 'web' }).start();
   }, [replay]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <View style={{ width: '100%', maxWidth: 34, height: h, overflow: 'hidden', borderRadius: radius }}>
@@ -509,7 +509,7 @@ export function ColumnChart({
           <View key={i} style={{ flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: '100%' }}>
             {!dense && d.value > 0 ? <Text style={{ color: c.textSecondary, fontSize: 12, marginBottom: 3 }}>{d.value}</Text> : null}
             {d.value > 0 ? (
-              <GrowColumn h={h} color={color} radius={dense ? 3 : 8} delay={Math.min(i, 12) * 45} replay={sig} />
+              <GrowColumn h={h} color={color} radius={dense ? 3 : 8} delay={Math.min(i, 12) * 110} replay={sig} />
             ) : (
               <View style={{ width: '100%', maxWidth: 34, height: h, borderRadius: dense ? 3 : 8, backgroundColor: c.fill }} />
             )}
