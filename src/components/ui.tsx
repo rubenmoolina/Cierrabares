@@ -73,7 +73,7 @@ export function Group({
         {items.map((ch, i) => (
           <View key={i}>
             {ch}
-            {i < items.length - 1 ? <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: flush ? 0 : 16 }} /> : null}
+            {i < items.length - 1 ? <View {...({ dataSet: { linea: '' } } as any)} style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.separator, marginLeft: flush ? 0 : 16 }} /> : null}
           </View>
         ))}
       </Glass>
