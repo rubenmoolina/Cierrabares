@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
 import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
+import { backupLine, shouldAskBackup, unsavedDrinks } from '../src/backup';
 import { summarize } from '../src/asco';
 import { nightOf } from '../src/nights';
 import { isValidDate } from '../src/dates';
@@ -635,4 +636,22 @@ test('una cerveza escaneada es de botella o lata, no de grifo', () => {
   assert.equal(drinkMetrics(d({ format: 'Lata 44 cl' })).ml, 440);
   assert.equal(matchingFormat('cerveza', 'Lata 44 cl', 473), 'Lata 47,3 cl');
   assert.equal(matchingFormat('licor', 'Botella 70 cl', 700), 'Botella 70 cl');
+});
+
+test('recuerda la copia solo cuando hace falta y sin insistir', () => {
+  const day = 86400000;
+  const now = new Date(2026, 11, 22, 12).getTime();
+  const many = (n: number, at: number) => Array.from({ length: n }, (_, i) => d({ id: String(i), createdAt: at + i }));
+  const never = { at: 0, askedAt: 0 };
+  assert.equal(shouldAskBackup([], never, now), false);
+  assert.equal(shouldAskBackup(many(19, now - day), never, now), false);
+  assert.equal(shouldAskBackup(many(20, now - day), never, now), true);
+  assert.equal(shouldAskBackup(many(20, now - day), { at: 0, askedAt: now - 2 * day }, now), false);
+  assert.equal(shouldAskBackup(many(20, now - day), { at: now - day / 2, askedAt: 0 }, now), false);
+  assert.equal(shouldAskBackup(many(5, now - 40 * day), never, now), true);
+  assert.equal(shouldAskBackup(many(4, now - 40 * day), never, now), false);
+  assert.equal(shouldAskBackup(many(6, now - day), { at: now - 31 * day, askedAt: 0 }, now), true);
+  assert.equal(unsavedDrinks(many(3, now), { at: now, askedAt: 0 }).length, 2);
+  assert.match(backupLine(many(1, now), never), /Nunca.*1 bebida sin guardar/);
+  assert.match(backupLine(many(3, now - day), { at: now, askedAt: 0 }), /todo guardado/);
 });

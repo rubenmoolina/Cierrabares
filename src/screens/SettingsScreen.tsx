@@ -5,10 +5,11 @@ import { Icon } from '../components/Icon';
 import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
 import { ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
-import { mergeImported, parseCsv, toCsv } from '../csv';
-import { dateToStr } from '../dates';
-import { confirmAsync, notify } from '../dialog';
-import { exportCsv } from '../exportFile';
+import { backupLine, unsavedDrinks } from '../backup';
+import type { BackupState } from '../backup';
+import { mergeImported, parseCsv } from '../csv';
+import { confirmAsync } from '../dialog';
+import { canPickFile, pickTextFile } from '../pickFile';
 import { notificationsSupported } from '../notifications';
 import { useTheme } from '../theme';
 import { diamondText } from '../components/Asco';
@@ -20,26 +21,30 @@ interface Props {
   settings: Settings;
   onSettings: (patch: Partial<Settings>) => void;
   onToggleNotifications: (on: boolean) => Promise<boolean>;
+  backup: BackupState;
+  /** Guarda una copia con el menú de compartir. */
+  onExport: () => void;
   onImport: (drinks: Drink[]) => void;
   onClear: () => void;
 }
 
-export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, onImport, onClear }: Props) {
+export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, backup, onExport, onImport, onClear }: Props) {
   const { c, isDark } = useTheme();
   const [importOpen, setImportOpen] = useState(false);
   const [abuela, setAbuela] = useState(false);
   const [text, setText] = useState('');
   const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
 
-  async function doExport() {
-    if (drinks.length === 0) {
-      notify('Nada que exportar', 'Todavía no has añadido ninguna bebida.');
-      return;
+  async function doPick() {
+    try {
+      const t = await pickTextFile();
+      if (t !== null) doImport(t);
+    } catch {
+      setResult({ text: 'No he podido leer ese archivo. Prueba con otro o pega el texto.', ok: false });
     }
-    await exportCsv(toCsv(drinks), `cierrabares-${dateToStr(new Date())}.csv`);
   }
 
-  function doImport() {
+  function doImport(text: string) {
     const { drinks: parsed, errors, blanked } = parseCsv(text);
     if (parsed.length === 0) {
       setResult({ text: errors[0] ?? 'No he encontrado bebidas en el texto.', ok: false });
@@ -126,24 +131,31 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
               Una copia en CSV con todas tus bebidas: pásasela a tu IA de confianza para sacar métricas y hacerle preguntas sobre tus hábitos. Sirve también como copia de seguridad.
             </Text>
             <Pressable
-              onPress={doExport}
+              onPress={onExport}
               accessibilityRole="button"
               style={({ pressed }) => ({ alignSelf: 'flex-start', backgroundColor: c.accent, paddingHorizontal: 16, paddingVertical: 9, borderRadius: 999, marginTop: 10, transform: [{ scale: pressed ? 0.95 : 1 }] })}
             >
               <Text style={{ color: '#fff', fontSize: 14.5, fontWeight: '700' }}>{`Exportar copia (CSV · ${drinks.length})`}</Text>
             </Pressable>
+            <Text style={{ color: unsavedDrinks(drinks, backup).length ? c.textSecondary : c.ok, fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 10 }}>{backupLine(drinks, backup)}</Text>
           </View>
         </View>
-        <Row icon="download" title="Importar copia" subtitle="Pega el texto de una copia exportada para recuperar tus bebidas" onPress={() => setImportOpen((o) => !o)} chevron />
+        <Row icon="download" title="Importar copia" subtitle={canPickFile ? 'Elige el archivo de una copia para recuperar tus bebidas' : 'Pega el texto de una copia exportada para recuperar tus bebidas'} onPress={() => setImportOpen((o) => !o)} chevron />
         <Row icon="trash" title="Borrar todas las bebidas" destructive onPress={drinks.length ? doClear : undefined} />
       </Group>
 
       {importOpen && (
-        <Group header="Pega aquí el CSV exportado">
+        <Group header={canPickFile ? 'Importar copia' : 'Pega aquí el CSV exportado'} footer="Lo que ya tengas en la app no se repite.">
+          {canPickFile ? (
+            <View style={{ padding: 14, gap: 10 }}>
+              <Button label="Elegir archivo" onPress={() => void doPick()} />
+              <Text style={{ color: c.textSecondary, fontSize: 14 }}>O pega aquí el texto de la copia:</Text>
+            </View>
+          ) : null}
           <TextArea value={text} onChangeText={setText} autoCapitalize="none" placeholder="fecha,tipo,marca,referencia,…" />
           <View style={{ padding: 14, gap: 10 }}>
             {result ? <Text style={{ color: result.ok ? c.ok : c.danger, fontSize: 14 }}>{result.text}</Text> : null}
-            <Button label="Importar" kind="tinted" disabled={!text.trim()} onPress={doImport} />
+            <Button label="Importar texto" kind="tinted" disabled={!text.trim()} onPress={() => doImport(text)} />
           </View>
         </Group>
       )}

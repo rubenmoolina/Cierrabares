@@ -19,9 +19,13 @@ import type { SummaryFocus } from './src/screens/SummaryScreen';
 import { lookupBarcode } from './src/barcode';
 import { servingMl } from './src/limits';
 import { loadExtraCatalog } from './src/catalog/remote';
+import { shouldAskBackup, unsavedDrinks } from './src/backup';
+import type { BackupState } from './src/backup';
+import { toCsv } from './src/csv';
+import { exportCsv } from './src/exportFile';
 import { todayStr } from './src/dates';
 import { disableSummaryNotifications, enableSummaryNotifications } from './src/notifications';
-import { onStorageIssue, loadAscoSeen, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveDrinks, saveSeen, saveSettings } from './src/storage';
+import { onStorageIssue, loadAscoSeen, loadBackupState, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveBackupState, saveDrinks, saveSeen, saveSettings } from './src/storage';
 import type { Settings } from './src/storage';
 import { AscoPopup } from './src/components/Asco';
 import { addPhrase } from './src/phrases';
@@ -91,15 +95,19 @@ function Main() {
   const ascoSeen = useRef<string[]>([]);
   const [popup, setPopup] = useState<EarnedCard[] | null>(null);
   const [rankUp, setRankUp] = useState<Rank | null>(null);
+  const [backup, setBackup] = useState<BackupState>({ at: 0, askedAt: 0 });
   const [focus, setFocus] = useState<SummaryFocus | null>(null);
   const announced = useRef(false);
   const toastId = useRef(0);
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
+  const drinksRef = useRef(drinks);
+  drinksRef.current = drinks;
 
   useEffect(() => {
     (async () => {
-      const [d, s, st, as] = await Promise.all([loadDrinks(), loadSeen(), loadSettings(), loadAscoSeen()]);
+      const [d, s, st, as, bk] = await Promise.all([loadDrinks(), loadSeen(), loadSettings(), loadAscoSeen(), loadBackupState()]);
+      setBackup(bk);
       setDrinks(d);
       setSeen(dropEarlySeen(s, new Date()));
       setNotificationsOn(st.notifications);
@@ -158,12 +166,46 @@ function Main() {
     goTo(2);
   }, [goTo]);
 
+  const patchBackup = useCallback((patch: Partial<BackupState>) => {
+    setBackup((cur) => {
+      const next = { ...cur, ...patch };
+      void saveBackupState(next);
+      return next;
+    });
+  }, []);
+
+  /** Saca la copia por el menú de compartir (Archivos, iCloud, correo…). Solo cuenta como guardada si se elige un destino. */
+  const saveCopy = useCallback(async () => {
+    const at = Date.now();
+    const list = drinksRef.current;
+    if (!list.length) return notify('Nada que exportar', 'Todavía no has añadido ninguna bebida.');
+    if (!(await exportCsv(toCsv(list), `cierrabares-${todayStr()}.csv`))) return;
+    patchBackup({ at });
+    showToast({ title: 'Copia guardada', text: `${list.length === 1 ? 'Va 1 bebida' : `Van ${list.length} bebidas`}. Para recuperarla: Ajustes, «Importar copia».`, icon: 'check', color: c.ok });
+  }, [patchBackup, showToast, c.ok]);
+
   // Al abrir la app, un aviso (una sola vez) por el resumen más importante que aún no has visto.
   useEffect(() => {
     if (!loaded || announced.current) return;
     // Cada resumen avisa una sola vez (clave «a:…»); la insignia de Resumen sigue hasta que lo abres.
     const p = pending.find((x) => !seen.includes('a:' + x.key));
-    if (!p) return;
+    if (!p) {
+      // Sin resúmenes que anunciar, se recuerda la copia si hace falta (como mucho una vez por semana).
+      const now = Date.now();
+      if (!shouldAskBackup(drinks, backup, now)) return;
+      announced.current = true;
+      patchBackup({ askedAt: now });
+      showToast({
+        title: `${unsavedDrinks(drinks, backup).length} bebidas sin copia`,
+        text: 'Solo están en este móvil: si borras la app o lo cambias, se pierden.',
+        icon: 'download',
+        color: c.accent,
+        sticky: true,
+        actionLabel: 'Guardar copia',
+        onAction: () => void saveCopy(),
+      });
+      return;
+    }
     announced.current = true;
     markSeen('a:' + p.key);
     showToast({ title: p.title, text: p.text, icon: p.kind === 'year' ? 'sparkle' : 'chart', color: c.accent, sticky: true, onPress: () => openSummary(p) });
@@ -331,12 +373,18 @@ function Main() {
           settings={settings}
           onSettings={changeSettings}
           onToggleNotifications={toggleNotifications}
-          onImport={(imported) => setDrinks((prev) => [...prev, ...imported])}
+          backup={backup}
+          onExport={() => void saveCopy()}
+          onImport={(imported) => {
+            // Móvil recién estrenado: lo que entra viene de una copia, así que no está «sin guardar».
+            if (!drinks.length) patchBackup({ at: Date.now() });
+            setDrinks((prev) => [...prev, ...imported]);
+          }}
           onClear={() => setDrinks([])}
         />,
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loaded, drinks, focus, notificationsOn, settings, changeSettings, repeat, remove, markSeen, toggleNotifications],
+    [loaded, drinks, focus, notificationsOn, settings, backup, saveCopy, patchBackup, changeSettings, repeat, remove, markSeen, toggleNotifications],
   );
 
   return (

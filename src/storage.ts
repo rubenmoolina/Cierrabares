@@ -3,6 +3,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { setHapticsEnabled } from './haptics';
 import { migrateType, upgradeType } from './types';
+import type { BackupState } from './backup';
 import type { Drink } from './types';
 import { isValidDate } from './dates';
 
@@ -148,3 +149,14 @@ export async function loadAscoSeen(): Promise<string[]> {
 }
 
 export const saveAscoSeen = (seen: string[]) => writeJson(ASCO_KEY, seen.slice(-400));
+
+const BACKUP_KEY = 'cuenta-copas:backup-state:v1';
+
+/** Cuándo se guardó la última copia y cuándo se avisó por última vez. */
+export async function loadBackupState(): Promise<BackupState> {
+  const v = (await readJson(BACKUP_KEY)) as Partial<BackupState> | null;
+  const n = (x: unknown) => (typeof x === 'number' && x > 0 ? Math.min(x, Date.now()) : 0);
+  return { at: n(v?.at), askedAt: n(v?.askedAt) };
+}
+
+export const saveBackupState = (b: BackupState) => writeJson(BACKUP_KEY, b);

@@ -1,10 +1,11 @@
 // Entrega un fichero CSV al usuario según la plataforma.
 import { Platform, Share } from 'react-native';
 
-export async function exportCsv(csv: string, filename: string): Promise<void> {
+/** Devuelve si la copia ha salido de la app (false si se cierra el menú de compartir sin elegir nada). */
+export async function exportCsv(csv: string, filename: string): Promise<boolean> {
   if (Platform.OS !== 'web') {
-    await Share.share({ message: csv, title: filename });
-    return;
+    const r = await Share.share({ message: csv, title: filename });
+    return r.action !== Share.dismissedAction;
   }
 
   const file = new File([csv], filename, { type: 'text/csv' });
@@ -13,9 +14,9 @@ export async function exportCsv(csv: string, filename: string): Promise<void> {
   if (nav.canShare?.({ files: [file] })) {
     try {
       await nav.share({ files: [file], title: filename });
-      return;
+      return true;
     } catch (e) {
-      if (e instanceof DOMException && e.name === 'AbortError') return;
+      if (e instanceof DOMException && e.name === 'AbortError') return false;
       // Si falla por otro motivo, caemos a la descarga normal.
     }
   }
@@ -27,4 +28,5 @@ export async function exportCsv(csv: string, filename: string): Promise<void> {
   a.click();
   a.remove();
   URL.revokeObjectURL(url);
+  return true;
 }
