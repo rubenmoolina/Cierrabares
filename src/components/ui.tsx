@@ -700,6 +700,8 @@ export interface BarRow {
   label: string;
   value: number;
   valueLabel?: string;
+  /** Color propio; si no, el de la lista. */
+  color?: string;
   sub?: string;
 }
 
@@ -720,7 +722,7 @@ export function BarList({ rows, color }: { rows: BarRow[]; color: string }) {
             </Text>
           </View>
           <View style={{ height: 8, borderRadius: 4, backgroundColor: c.fill, overflow: 'hidden' }}>
-            <View style={{ height: 8, borderRadius: 4, backgroundColor: color, width: `${(r.value / max) * 100}%` }} />
+            <View style={{ height: 8, borderRadius: 4, backgroundColor: r.color ?? color, width: `${(r.value / max) * 100}%` }} />
           </View>
         </View>
       ))}

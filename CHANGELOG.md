@@ -5,7 +5,7 @@
 - Carajillo: se elige de qué es (Licor 43, Baileys, brandy, ron…), se llama «Carajillo de Baileys» y los de crema cuentan 17 % en vez de 33 %.
 - Cervezas Ordio, con toda su gama. Al buscar una marca por su nombre salen todas sus referencias.
 - Resumen: en Noche, Finde, Semana, Mes, Año y Todo, la misma distancia entre palabras.
-- Resumen: de la cerveza quedan a la vista el ranking europeo y tus marcas; el resto va en «Más datos de cerveza». «Tus tops» junta en una sola lista lo que más pides de cada una de las demás bebidas, y sustituye a «Marcas más repetidas» y «Variedades».
+- Resumen: de la cerveza quedan a la vista el ranking europeo y tus marcas; el resto va en «Más datos de cerveza». Vinos, cócteles, chupitos y licores (con los carajillos) tienen su propia lista, y los cubatas, sus mezclas; sustituyen a «Marcas más repetidas» y «Variedades». «Productos favoritos» pasa arriba, con el color de cada bebida y también con los cócteles.
 - Resumen: se quita el aviso de la abuela, que ya está en Ajustes.
 - Cristal: el color del canto se ajusta al tamaño, para que en los selectores pequeños no parezca pintado. Con la barra recogida, el desenfoque ya no asoma en cuadrado.
 - De noche, el botón de añadir lleva el texto oscuro en cerveza, chupito y cóctel, que en blanco casi no se leía.

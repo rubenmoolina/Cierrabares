@@ -1,6 +1,6 @@
 // Toda la lógica de estadísticas vive aquí, sin dependencias de React Native,
 // para poder probarla con `npm test`.
-import { DRINK_TYPES, beerServe, drinkTitle, statKind } from './types';
+import { DRINK_TYPES, beerServe, drinkTitle, statKind, isCarajillo } from './types';
 import type { Drink, DrinkType, StatKind } from './types';
 import { normalize } from './text';
 import { totalsOf } from './nutrition';
@@ -67,13 +67,19 @@ export function countBy(drinks: Drink[], keyFn: (d: Drink) => string | undefined
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
 }
 
-/** Lo que más se repite en cada categoría: marcas, o el nombre en los cócteles. Sin la cerveza (tiene sus propias estadísticas) ni el agua. */
-export function topByKind(drinks: Drink[], kinds: StatKind[], n = 3): { type: StatKind; top: Count[] }[] {
-  return kinds
-    .filter((type) => type !== 'cerveza')
-    .map((type) => ({ type, top: countBy(drinks.filter((d) => statKind(d) === type && !isWater(d)), (d) => (type === 'coctel' ? d.variety || d.brand : d.brand || d.variety)).slice(0, n) }))
+/**
+ * Lo que más se repite en cada categoría: marcas; en los cócteles, el nombre, y en los cubatas, la mezcla. Los carajillos van con
+ * los licores, con su nombre completo. Sin la cerveza (tiene sus propias estadísticas) ni el agua.
+ */
+export function topByType(drinks: Drink[], n = 5): { type: DrinkType; total: number; top: Count[] }[] {
+  const name = (d: Drink) => (isCarajillo(d) ? drinkTitle(d) : d.type === 'cubata' ? d.mixer : d.type === 'coctel' ? d.variety || d.brand : d.brand || d.variety);
+  return DRINK_TYPES.filter((t) => t.key !== 'cerveza')
+    .map(({ key }) => {
+      const mine = drinks.filter((d) => (isCarajillo(d) ? 'licor' : d.type) === key && !isWater(d));
+      return { type: key, total: mine.length, top: countBy(mine, name).slice(0, n) };
+    })
     .filter((x) => x.top.length > 0)
-    .sort((a, b) => b.top[0].count - a.top[0].count);
+    .sort((a, b) => b.total - a.total);
 }
 
 /** Día de la semana con lunes = 0. */
@@ -125,7 +131,7 @@ export function computeStats(drinks: Drink[]): Stats {
     topBrands,
     topVarieties: countBy(drinks, (d) => d.variety),
     // Mismo nombre que en el Diario: «Ron con Coca-Cola», «Pacharán», «Protos Crianza».
-    topProducts: countBy(drinks, (d) => (d.brand.trim() ? drinkTitle(d) : undefined)),
+    topProducts: countBy(drinks, (d) => (d.brand.trim() || (d.type === 'coctel' && d.variety.trim()) ? drinkTitle(d) : undefined)),
     topPlaces: countBy(drinks, (d) => d.place),
     topMixers: countBy(drinks, (d) => (d.type === 'cubata' ? d.mixer : undefined)),
     bestRated,

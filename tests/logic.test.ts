@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cellAt, cellFrom, equalCells } from '../src/cells';
-import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, topByKind } from '../src/stats';
+import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, topByType } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
 import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
 import { importReport } from '../src/importReport';
@@ -258,17 +258,18 @@ test('Estadísticas: cada nombre guarda su categoría más habitual y Sidra sale
   assert.deepEqual(st.byType.map((t) => t.type), ['sidra', 'cerveza']);
 });
 
-test('Tops por categoría: sin cerveza ni agua, el cóctel por su nombre y el carajillo aparte', () => {
+test('Tops por bebida: sin cerveza ni agua, cócteles por nombre, cubatas por mezcla y carajillos con los licores', () => {
   const list = [
     d({ type: 'cerveza', brand: 'Mahou' }),
     ...['Protos', 'Protos', 'Protos', 'Muga', 'Baines', 'Coto'].map((brand) => d({ type: 'vino', brand })),
     d({ type: 'coctel', brand: '', variety: 'Mojito' }),
     d({ type: 'coctel', brand: '', variety: 'Mojito' }),
     d({ type: 'licor', brand: 'Baileys', variety: 'Carajillo' }),
+    d({ type: 'cubata', brand: 'Ron', variety: 'Ron', mixer: 'Coca-Cola' }),
     d({ type: 'otros', brand: 'Bezoya', variety: 'Agua' }),
   ];
-  const tops = topByKind(list, computeStats(list).byType.map((t) => t.type));
-  assert.deepEqual(tops.map((x) => [x.type, x.top.map((b) => `${b.name} ${b.count}`)]), [['vino', ['Protos 3', 'Baines 1', 'Coto 1']], ['coctel', ['Mojito 2']], ['carajillo', ['Baileys 1']]]);
+  const tops = topByType(list);
+  assert.deepEqual(tops.map((x) => [x.type, x.top.map((b) => `${b.name} ${b.count}`)]), [['vino', ['Protos 3', 'Baines 1', 'Coto 1', 'Muga 1']], ['coctel', ['Mojito 2']], ['cubata', ['Coca-Cola 1']], ['licor', ['Carajillo de Baileys 1']]]);
 });
 
 test('Cerveza: grifo y botella/lata separados, sin Doble, con yonkilata y litrona', () => {

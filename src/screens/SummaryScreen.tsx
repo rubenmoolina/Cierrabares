@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { BarList, BigNumber, Chevron, ColumnChart, EmptyState, Fold, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
-import { computeBeerStats, computeStats, topByKind } from '../stats';
+import { computeBeerStats, computeStats, topByType } from '../stats';
 import type { Count } from '../stats';
 import { buckets, countsAsSeen, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
@@ -20,7 +20,7 @@ import { kindTint, roundedFont, titleFont, TINTS, useTheme } from '../theme';
 import { reduceMotion, spring } from '../motion';
 import { tapFeedback } from '../haptics';
 import { kindIcon, kindLabel } from '../types';
-import type { Drink } from '../types';
+import type { Drink, DrinkType } from '../types';
 
 const KINDS: { key: PeriodKind; label: string }[] = [
   { key: 'night', label: 'Noche' },
@@ -31,6 +31,7 @@ const KINDS: { key: PeriodKind; label: string }[] = [
   { key: 'all', label: 'Todo' },
 ];
 
+const TOP_HEADER: Record<DrinkType, string> = { cerveza: 'Tus cervezas', vino: 'Tus vinos', sidra: 'Tus sidras', coctel: 'Tus cócteles', chupito: 'Tus chupitos', cubata: 'Mezclas de tus cubatas', licor: 'Tus licores', otros: 'Otras bebidas' };
 const WEEKDAYS = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábados', 'domingos'];
 const SERVE_LABEL = { grifo: 'De grifo', botella: 'Botella o lata', sin: 'Sin indicar' } as const;
 const SERVE_COLOR = { grifo: TINTS.cerveza.main, botella: TINTS.cerveza.alt, sin: '#8A93A8' } as const;
@@ -38,6 +39,10 @@ const beerColor = TINTS.cerveza.main;
 const fmt = (n: number, d = 1) => n.toFixed(d).replace('.', ',');
 const rows = (counts: Count[], limit = 6): BarRow[] =>
   counts.slice(0, limit).map((x) => ({ label: x.name, value: x.count, sub: x.avgRating !== null ? `★ ${fmt(x.avgRating)}` : undefined }));
+
+/** Cada barra con el color de su bebida. */
+const tinted = (counts: Count[]): BarRow[] =>
+  rows(counts).map((r, i) => ({ ...r, color: kindTint(/^carajillo\b/i.test(r.label) ? 'carajillo' : counts[i].type ?? 'otros').main }));
 
 export interface SummaryFocus {
   kind: PeriodKind;
@@ -79,7 +84,7 @@ export default function SummaryScreen({
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
-  const tops = useMemo(() => topByKind(list, stats.byType.map((t) => t.type)), [list, stats]);
+  const tops = useMemo(() => topByType(list), [list]);
   // Días que abarca lo que miras (hasta hoy si el periodo aún no ha acabado) para repartir la media de cada país.
   const europe = useMemo(() => {
     if (!beer || kind === 'night') return null;
@@ -264,6 +269,8 @@ export default function SummaryScreen({
           </Group>
 
 
+          {stats.topProducts.length > 0 && <Group header="Productos favoritos"><BarList rows={tinted(stats.topProducts.slice(0, 5))} color={color} /></Group>}
+
           {beer && (
             <>
               {europe && (
@@ -314,23 +321,11 @@ export default function SummaryScreen({
             </>
           )}
 
-          {tops.length > 0 && (
-            <Group header="Tus tops">
-              {tops.map(({ type, top: [first, ...rest] }) => (
-                <Row
-                  key={type}
-                  icon={kindIcon(type)}
-                  iconColor={kindTint(type).main}
-                  title={first.name}
-                  subtitle={`${kindLabel(type)} · ${first.count} ${first.count === 1 ? 'vez' : 'veces'}${rest.length ? `\nLuego ${rest.map((x) => `${x.name} (${x.count})`).join(' y ')}` : ''}`}
-                  subtitleLines={3}
-                />
-              ))}
+          {tops.map(({ type, total, top }) => (
+            <Group key={type} header={TOP_HEADER[type]} headerRight={<Text style={{ color: c.textTertiary, fontSize: 13.5 }}>{`${total} en total`}</Text>}>
+              <BarList rows={tinted(top)} color={kindTint(type).main} />
             </Group>
-          )}
-
-          {stats.topMixers.length > 0 && <Group header="Mezclas de tus cubatas"><BarList rows={rows(stats.topMixers)} color={color} /></Group>}
-          {stats.topProducts.length > 0 && <Group header="Productos favoritos"><BarList rows={rows(stats.topProducts, 5)} color={color} /></Group>}
+          ))}
           {stats.topPlaces.length > 0 && <Group header="Lugares"><BarList rows={rows(stats.topPlaces, 5)} color={color} /></Group>}
           {stats.bestRated.length > 0 && (
             <Group header="Mejor valoradas" footer="Marcas con al menos 2 valoraciones.">
