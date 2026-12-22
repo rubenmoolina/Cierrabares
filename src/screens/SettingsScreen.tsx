@@ -3,7 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
 import { Toggle } from '../components/Toggle';
-import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
+import { Button, Fold, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
 import { ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
 import { backupLine, unsavedDrinks } from '../backup';
@@ -132,7 +132,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         <Row icon="trash" title="Borrar todas las bebidas" destructive onPress={drinks.length ? doClear : undefined} />
       </Group>
 
-      {importOpen && (
+      <Fold open={importOpen}>
         <Group header="Importar copia" footer="No se borra nada de lo que tienes, y lo repetido no entra dos veces.">
           <View style={{ padding: 14, gap: 12 }}>
             {canPickFile ? <Button label="Elegir archivo" onPress={() => void doPick()} /> : null}
@@ -149,7 +149,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
             </View>
           ) : null}
         </Group>
-      )}
+      </Fold>
 
       <VersionFooter />
     </Screen>

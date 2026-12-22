@@ -11,7 +11,8 @@ export const EnterContext = createContext(0);
 /** Entrada suave: sube unos píxeles y aparece. Se repite cada vez que se entra en la pestaña. */
 export function Rise({ index = 0, children, style }: { index?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const key = useContext(EnterContext);
-  const v = useRef(new Animated.Value(1)).current;
+  // Si nace con la pestaña a la vista, empieza invisible: pintarlo entero un instante y luego hacerlo entrar era otro destello.
+  const v = useRef(new Animated.Value(key > 0 && index <= 8 ? 0 : 1)).current;
   const first = useRef(true);
 
   useEffect(() => {
@@ -65,11 +66,15 @@ export function useSwallowClicks(ref: React.RefObject<any>, blockUntil: React.Mu
   }, [ref, blockUntil]);
 }
 
-/** Expande los fragmentos para poder numerar cada bloque de una pantalla. */
-export function flatten(children: React.ReactNode): React.ReactNode[] {
+/**
+ * Expande los fragmentos para poder numerar cada bloque de una pantalla. Cada bloque lleva una clave según su sitio, contando los
+ * que ahora no se ven: si no, al aparecer uno los de debajo cambiaban de clave, se borraban y volvían a entrar (un destello).
+ */
+export function flatten(children: React.ReactNode, at = ''): React.ReactNode[] {
   const out: React.ReactNode[] = [];
-  React.Children.forEach(children, (c) => {
-    if (React.isValidElement(c) && c.type === React.Fragment) out.push(...flatten((c.props as any).children));
+  React.Children.forEach(children, (c, i) => {
+    if (React.isValidElement(c) && c.type === React.Fragment) out.push(...flatten((c.props as any).children, `${at}${i}.`));
+    else if (React.isValidElement(c)) out.push(React.cloneElement(c, { key: c.key ?? `${at}${i}` }));
     else if (c !== null && c !== undefined && c !== false) out.push(c);
   });
   return out;

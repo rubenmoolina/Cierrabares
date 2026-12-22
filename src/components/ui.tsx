@@ -165,6 +165,41 @@ export function Row({
   );
 }
 
+/** Lo que tarda en desplegarse algo bajo su fila. */
+const FOLD_MS = 460;
+
+/** Bloque que se despliega y se recoge bajo una fila. Al recogerse del todo, desaparece. */
+export function Fold({ open, children }: { open: boolean; children: React.ReactNode }) {
+  const [shown, setShown] = useState(open);
+  const [h, setH] = useState(0);
+  const [still, setStill] = useState(open);
+  const v = useRef(new Animated.Value(open ? 1 : 0)).current;
+  if (open && !shown) setShown(true);
+  useEffect(() => {
+    if (open ? !h : !shown) return;
+    setStill(false);
+    const run = Animated.timing(v, { toValue: open ? 1 : 0, duration: ms(open ? FOLD_MS : 340), easing: Easing.bezier(0.4, 0, 0.2, 1), useNativeDriver: false });
+    run.start(({ finished }) => {
+      if (!finished) return;
+      if (open) setStill(true); // ya abierto, su alto es libre: puede crecer
+      else {
+        setShown(false);
+        setH(0);
+      }
+    });
+    return () => run.stop();
+  }, [open, h > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!shown) return null;
+  return (
+    // El margen negativo deja sitio a la sombra de la tarjeta, que si no se cortaría mientras se mueve.
+    <Animated.View style={{ marginHorizontal: -16, paddingHorizontal: 16, overflow: still ? 'visible' : 'hidden', opacity: v.interpolate({ inputRange: [0, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }), height: still ? undefined : v.interpolate({ inputRange: [0, 1], outputRange: [0, h] }) }}>
+      <View onLayout={(e) => setH(Math.round(e.nativeEvent.layout.height))} style={{ flexShrink: 0 }}>
+        {children}
+      </View>
+    </Animated.View>
+  );
+}
+
 /** Flecha de una fila: a la derecha en reposo, hacia abajo cuando lo suyo está desplegado. */
 function Chevron({ open, color }: { open: boolean; color: string }) {
   const v = useRef(new Animated.Value(open ? 1 : 0)).current;
