@@ -1,12 +1,14 @@
-import React, { useContext, useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
+import React, { startTransition, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
 import { keyboardOpen, onKeyboardChange, useInsets, visibleZone } from '../insets';
-import { EnterContext, Rise, flatten } from './Rise';
-import { ms } from '../motion';
+import { Lupa, lensAllowed } from './Lupa';
+import { usePagerLock } from './Pager';
+import { EnterContext, Rise, flatten, useSwallowClicks } from './Rise';
+import { ms, spring } from '../motion';
 import { CURVE, SHEET_ID, SHEET_MOVE, shiftOf } from '../webMotion';
 
 /** Pantalla con título grande al estilo iOS. */
@@ -404,7 +406,12 @@ export function SearchBar({
   );
 }
 
-/** Control segmentado al estilo iOS. */
+const SEG_PAD = 3;
+
+/**
+ * Control segmentado al estilo iOS: la píldora se desliza hasta la opción que tocas. En la web también se puede arrastrar,
+ * y entonces se convierte en la lupa de cristal de la barra inferior; se elige al soltar.
+ */
 export function Segmented({
   options,
   value,
@@ -415,24 +422,104 @@ export function Segmented({
   onChange: (k: string) => void;
 }) {
   const { c } = useTheme();
+  const web = Platform.OS === 'web';
+  const n = options.length;
+  const index = Math.max(0, options.findIndex((o) => o.key === value));
+  // Lo marcado cambia en el mismo toque; lo que dependa de ello (rehacer el resumen, por ejemplo) se prepara después.
+  const [sel, setSel] = useState(index);
+  useEffect(() => setSel(index), [index]);
+  const [dragging, setDragging] = useState(false);
+  const [row, setRow] = useState({ w: 0, h: 34 });
+  const itemW = Math.max(0, row.w - SEG_PAD * 2) / n;
+  const pos = useRef(new Animated.Value(index)).current;
+  useEffect(() => {
+    if (dragging) return;
+    spring(pos, { toValue: sel, stiffness: 260, damping: 26, mass: 1, useNativeDriver: false }).start();
+  }, [sel, dragging, pos]);
+
+  const live = useRef({ itemW, n, left: 0, ok: false, at: index, onChange, options, value });
+  Object.assign(live.current, { itemW, n, onChange, options, value });
+  const ref = useRef<any>(null);
+  const blockUntil = useRef(0);
+  useSwallowClicks(ref, blockUntil);
+  const lock = usePagerLock();
+  const choose = (i: number) => {
+    setSel(i);
+    const o = live.current.options[i];
+    if (o && o.key !== live.current.value) startTransition(() => live.current.onChange(o.key));
+  };
+  const pan = useMemo(() => {
+    const end = () => {
+      blockUntil.current = Date.now() + 300;
+      setDragging(false);
+      choose(live.current.at);
+    };
+    return PanResponder.create({
+      onMoveShouldSetPanResponderCapture: (_, g) => web && Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy),
+      onPanResponderGrant: () => {
+        blockUntil.current = Infinity;
+        live.current.ok = false;
+        setDragging(true);
+        ref.current?.measureInWindow?.((x: number) => {
+          live.current.left = x + SEG_PAD;
+          live.current.ok = true;
+        });
+      },
+      onPanResponderMove: (_, g) => {
+        const l = live.current;
+        if (!l.ok || !l.itemW) return;
+        const p = Math.max(0, Math.min(l.n - 1, (g.moveX - l.left) / l.itemW - 0.5));
+        pos.setValue(p);
+        if (Math.round(p) !== l.at) {
+          l.at = Math.round(p);
+          setSel(l.at);
+        }
+      },
+      onPanResponderRelease: end,
+      onPanResponderTerminate: end,
+      onPanResponderTerminationRequest: () => false,
+    });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!dragging) live.current.at = sel;
+
+  const lens = dragging && lensAllowed();
+  // Con seis opciones, «Semana» en negrita llenaba su hueco de lado a lado.
+  const font = n > 4 ? { fontSize: 13.5, letterSpacing: -0.35 } : { fontSize: 14 };
+  const pill = { position: 'absolute' as const, left: SEG_PAD, top: SEG_PAD, bottom: SEG_PAD, width: itemW, borderRadius: 11, backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 };
   return (
-    <View style={[styles.segment, { backgroundColor: c.fill }]}>
-      {options.map((o) => {
-        const active = o.key === value;
+    <View
+      ref={ref}
+      {...(web ? (lock as any) : null)}
+      {...pan.panHandlers}
+      onLayout={(e) => setRow({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      style={[styles.segment, { backgroundColor: c.fill }, web ? ({ userSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'pan-y' } as any) : null]}
+    >
+      {!row.w ? null : web ? (
+        // La mueve el navegador por su cuenta: no da tirones aunque la página se esté rehaciendo a la vez.
+        <View pointerEvents="none" style={[pill, { opacity: lens ? 0 : 1, transform: [{ translateX: sel * itemW }], transitionProperty: 'transform, opacity', transitionDuration: `${ms(lens ? 0 : 320)}ms, 160ms`, transitionTimingFunction: CURVE } as any]} />
+      ) : (
+        <Animated.View pointerEvents="none" style={[pill, { transform: [{ translateX: Animated.multiply(pos, itemW) }] }]} />
+      )}
+      {options.map((o, i) => {
+        const active = i === sel && !lens;
         return (
-          <Pressable
-            key={o.key}
-            onPress={() => {
-              onChange(o.key);
-            }}
-            accessibilityRole="button"
-            accessibilityState={{ selected: active }}
-            style={[styles.segmentItem, active && { backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 }]}
-          >
-            <Text style={{ color: active ? c.text : c.textSecondary, fontSize: 14, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
+          <Pressable key={o.key} onPress={() => choose(i)} accessibilityRole="button" accessibilityState={{ selected: i === sel }} style={styles.segmentItem}>
+            <Text style={{ color: active ? c.text : c.textSecondary, ...font, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );
       })}
+      <Lupa
+        on={lens}
+        pos={pos}
+        count={n}
+        itemW={itemW}
+        itemH={row.h - SEG_PAD * 2}
+        left={SEG_PAD}
+        top={SEG_PAD}
+        out={7}
+        extra={n > 3 ? 22 : 14}
+        render={(i) => <Text numberOfLines={1} style={{ color: c.text, ...font, fontWeight: '700' }}>{options[i]?.label}</Text>}
+      />
     </View>
   );
 }
@@ -593,6 +680,6 @@ const styles = StyleSheet.create({
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999 },
   button: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 22 },
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 12 },
-  segment: { flexDirection: 'row', borderRadius: 14, padding: 3 },
-  segmentItem: { flexGrow: 1, flexShrink: 1, flexBasis: 'auto', paddingHorizontal: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
+  segment: { flexDirection: 'row', borderRadius: 14, padding: SEG_PAD },
+  segmentItem: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
 });
