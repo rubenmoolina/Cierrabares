@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Corregido (iPhone): al tocar un selector o un interruptor, el contenido de la página podía desaparecer un momento. El cristal va ahora en su propia capa.
+- Animaciones más cortas (la lupa dura la mitad que antes) y la barra se recoge sin rehacer medidas. Varios toques seguidos ya no hacen saltar la marca atrás.
 - Cristal también al tocar (web): en la barra inferior y en los selectores, la lupa viaja hasta lo que tocas y se deshace. El canto tiene un poco más de color. Los interruptores de Ajustes se vuelven de cristal al cambiarlos.
 - Barra inferior: 62 px de alto (antes 59). En la web, al bajar por Añadir, Diario o Resumen se recoge y deja solo la pestaña actual; al subir o tocarla se abre.
 - Selectores (periodo del Resumen, inicio del finde y Vino/Sidra): la píldora se desliza al elegir y, en la web, se puede arrastrar con la lupa de cristal.

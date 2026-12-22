@@ -65,7 +65,8 @@ export function Pager({
   const enters = useRef<number[]>(pages.map(() => 0));
   const last = useRef(-1);
   if (last.current !== index) {
-    if (last.current !== -1) enters.current[index] += 1;
+    // Si ya se estaba viendo (se ha llegado arrastrando), no vuelve a entrar: se borraba entera y aparecía otra vez.
+    if (last.current !== -1 && Math.abs(posNow.current - index) > 0.5) enters.current[index] += 1;
     last.current = index;
   }
 

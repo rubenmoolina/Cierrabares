@@ -87,11 +87,11 @@ function Lit({ on, style, children }: { on: boolean; style: any; children: React
 }
 
 /** Icono activo: va encima del gris y cada línea se rellena por separado, una tras otra. */
-export function GlyphFill({ name, on, wait, color, instant }: { name: string; on: boolean; wait: number; color: string; /** Aparece ya coloreado (la lupa lo trae marcado). */ instant?: boolean }) {
+export function GlyphFill({ name, on, wait, color }: { name: string; on: boolean; wait: number; color: string }) {
   const pieces = GLYPHS[name] ?? [];
   const turns = Math.max(1, ...pieces.map((p) => p.at + 1));
   // Cada línea empieza cuando la anterior va por el 65 %.
-  const dur = instant ? 0 : TOTAL / (1 + (turns - 1) * 0.65);
+  const dur = TOTAL / (1 + (turns - 1) * 0.65);
   return (
     <Lit on={on} style={{ position: 'absolute', left: 0, top: 0, width: 22, height: 22 }}>
       {pieces.map((p, i) => {

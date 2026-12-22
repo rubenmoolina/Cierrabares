@@ -5,7 +5,7 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
 import { keyboardOpen, onKeyboardChange, useInsets, visibleZone } from '../insets';
-import { Lupa, lensAllowed, useTrip } from './Lupa';
+import { useLens } from './Lupa';
 import { usePagerLock } from './Pager';
 import { EnterContext, Rise, flatten, useSwallowClicks } from './Rise';
 import { ms, spring } from '../motion';
@@ -427,16 +427,24 @@ export function Segmented({
   const index = Math.max(0, options.findIndex((o) => o.key === value));
   // Lo marcado cambia en el mismo toque; lo que dependa de ello (rehacer el resumen, por ejemplo) se prepara después.
   const [sel, setSel] = useState(index);
-  useEffect(() => setSel(index), [index]);
+  const want = useRef<string | null>(null);
+  const wantTimer = useRef<any>(null);
+  const indexNow = useRef(index);
+  indexNow.current = index;
+  useEffect(() => () => clearTimeout(wantTimer.current), []);
+  useEffect(() => {
+    if (want.current !== null && want.current !== value) return; // confirmación atrasada de un toque anterior
+    want.current = null;
+    setSel(index);
+  }, [index, value]);
   const [dragging, setDragging] = useState(false);
-  const [trip, startTrip] = useTrip();
-  const [row, setRow] = useState({ w: 0, h: 34 });
-  const itemW = Math.max(0, row.w - SEG_PAD * 2) / n;
+  const [rowW, setRowW] = useState(0);
+  const itemW = Math.max(0, rowW - SEG_PAD * 2) / n;
   const pos = useRef(new Animated.Value(index)).current;
   useEffect(() => {
-    if (dragging) return;
+    if (web) return;
     spring(pos, { toValue: sel, stiffness: 260, damping: 26, mass: 1, useNativeDriver: false }).start();
-  }, [sel, dragging, pos]);
+  }, [sel, pos, web]);
 
   const live = useRef({ itemW, n, left: 0, ok: false, at: index, onChange, options, value });
   Object.assign(live.current, { itemW, n, onChange, options, value });
@@ -447,12 +455,33 @@ export function Segmented({
   const choose = (i: number) => {
     setSel(i);
     const o = live.current.options[i];
-    if (o && o.key !== live.current.value) startTransition(() => live.current.onChange(o.key));
+    if (!o) return;
+    if (want.current === null && o.key === live.current.value) return;
+    want.current = o.key;
+    clearTimeout(wantTimer.current);
+    wantTimer.current = setTimeout(() => {
+      want.current = null;
+      setSel(indexNow.current);
+    }, 1500);
+    startTransition(() => live.current.onChange(o.key));
   };
+  // Con seis opciones, «Semana» en negrita llenaba su hueco de lado a lado.
+  const font = n > 4 ? { fontSize: 13.5, letterSpacing: -0.35 } : { fontSize: 14 };
+  const lens = useLens({
+    row: ref,
+    count: n,
+    pad: SEG_PAD,
+    out: 7,
+    extra: n > 3 ? 22 : 14,
+    render: (i) => <Text numberOfLines={1} style={{ color: c.text, ...font, fontWeight: '700' }}>{options[i]?.label}</Text>,
+  });
+  const lensRef = useRef(lens);
+  lensRef.current = lens;
   const pan = useMemo(() => {
     const end = () => {
       blockUntil.current = Date.now() + 300;
       setDragging(false);
+      lensRef.current.end(live.current.at);
       choose(live.current.at);
     };
     return PanResponder.create({
@@ -462,6 +491,7 @@ export function Segmented({
         live.current.ok = false;
         setDragging(true);
         ref.current?.measureInWindow?.((x: number) => {
+          lensRef.current.start(live.current.at);
           live.current.left = x + SEG_PAD;
           live.current.ok = true;
         });
@@ -470,7 +500,7 @@ export function Segmented({
         const l = live.current;
         if (!l.ok || !l.itemW) return;
         const p = Math.max(0, Math.min(l.n - 1, (g.moveX - l.left) / l.itemW - 0.5));
-        pos.setValue(p);
+        lensRef.current.move(p);
         if (Math.round(p) !== l.at) {
           l.at = Math.round(p);
           setSel(l.at);
@@ -483,47 +513,33 @@ export function Segmented({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!dragging) live.current.at = sel;
 
-  const lens = (dragging || trip) && lensAllowed();
-  // Con seis opciones, «Semana» en negrita llenaba su hueco de lado a lado.
-  const font = n > 4 ? { fontSize: 13.5, letterSpacing: -0.35 } : { fontSize: 14 };
   const pill = { position: 'absolute' as const, left: SEG_PAD, top: SEG_PAD, bottom: SEG_PAD, width: itemW, borderRadius: 11, backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 };
   return (
     <View
       ref={ref}
       {...(web ? (lock as any) : null)}
       {...pan.panHandlers}
-      onLayout={(e) => setRow({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      onLayout={(e) => setRowW(e.nativeEvent.layout.width)}
       style={[styles.segment, { backgroundColor: c.fill }, web ? ({ userSelect: 'none', WebkitTouchCallout: 'none', touchAction: 'pan-y' } as any) : null]}
     >
-      {!row.w ? null : web ? (
-        // La mueve el navegador por su cuenta: no da tirones aunque la página se esté rehaciendo a la vez.
-        <View pointerEvents="none" style={[pill, { opacity: lens ? 0 : 1, transform: [{ translateX: sel * itemW }], transitionProperty: 'transform, opacity', transitionDuration: `${ms(dragging ? 0 : 320)}ms, 160ms`, transitionTimingFunction: CURVE } as any]} />
+      {!rowW ? null : web ? (
+        // Aquí no se anima nada: el viaje lo hace la lupa, en su propia capa (ver Lupa.web.tsx).
+        <View pointerEvents="none" style={[pill, { left: SEG_PAD + sel * itemW, opacity: lens.busy ? 0 : 1 }]} />
       ) : (
         <Animated.View pointerEvents="none" style={[pill, { transform: [{ translateX: Animated.multiply(pos, itemW) }] }]} />
       )}
       {options.map((o, i) => {
-        const active = i === sel && !lens;
+        const active = i === sel && !lens.busy;
         return (
           <Pressable key={o.key} onPress={() => {
-              if (i !== sel) startTrip(i - sel);
+              if (i !== sel) lens.tap(sel, i);
               choose(i);
             }} accessibilityRole="button" accessibilityState={{ selected: i === sel }} style={styles.segmentItem}>
             <Text style={{ color: active ? c.text : c.textSecondary, ...font, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );
       })}
-      <Lupa
-        on={lens}
-        pos={pos}
-        count={n}
-        itemW={itemW}
-        itemH={row.h - SEG_PAD * 2}
-        left={SEG_PAD}
-        top={SEG_PAD}
-        out={7}
-        extra={n > 3 ? 22 : 14}
-        render={(i) => <Text numberOfLines={1} style={{ color: c.text, ...font, fontWeight: '700' }}>{options[i]?.label}</Text>}
-      />
+      {lens.node}
     </View>
   );
 }
