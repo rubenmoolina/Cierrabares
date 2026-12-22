@@ -303,7 +303,8 @@ export function TabBar({
           </View>
           {mini ? <Pressable onPress={() => setMini(false)} accessibilityRole="button" accessibilityLabel="Abrir la barra" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
         </Shell>
-        {WEB && canScan ? <ScanButton show={mini} onPress={onScan} /> : null}
+        {/* En Añadir no: la tarjeta grande de escanear sigue a la vista aunque se baje hasta el final. */}
+        {WEB && canScan ? <ScanButton show={mini && TABS[active].key !== 'add'} onPress={onScan} /> : null}
         {lens.node}
       </View>
     </Animated.View>

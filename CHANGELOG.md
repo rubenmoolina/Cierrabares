@@ -2,6 +2,7 @@
 
 ## 2.0.5 (en curso)
 
+- El botón pequeño de escanear, junto a la barra recogida, sale solo en Diario y Resumen: en Añadir ya está la tarjeta grande.
 - Catálogo de cócteles: café irlandés, asiático, belmonte, barraquito, cremaet, trifásico, queimada y vino caliente. «Orujo blanco» ya no sale repetido y todos los orujos cuentan 40 %.
 - Iconos que dicen lo que son: «play» en el recap, calendario en el día más movido y marcador en el lugar favorito. El buscador se marca en azul al escribir.
 - «Repetir último» se queda con un solo icono.
