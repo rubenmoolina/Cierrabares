@@ -1,15 +1,16 @@
 // Vibración al pulsar, al guardar y al sacar una chapa. Se puede apagar en Ajustes.
-// En el móvil usa expo-haptics. En la web usa navigator.vibrate: funciona en Android (Chrome) y NO en iPhone (Safari no lo permite).
+// En el móvil usa expo-haptics. En la web, navigator.vibrate en Android; en iPhone Safari no lo tiene (ver HapticTap.web.tsx).
 import { Platform } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 let enabled = true;
+export const hapticsOn = () => enabled;
 export const setHapticsEnabled = (on: boolean) => {
   enabled = on;
 };
 
-// iPhone: Safari no tiene navigator.vibrate, pero un interruptor <input type="checkbox" switch> da un golpecito háptico al pulsarlo por código (solo dentro de un toque del usuario).
-// da un golpecito háptico al activarse. Lo tocamos por código con un interruptor oculto. No se ha podido probar en un iPhone real.
+// iPhone con iOS 17.4 a 26.4: un interruptor <input type="checkbox" switch> da un golpecito al pulsarlo por código. Apple lo cerró en iOS 26.5,
+// así que solo queda para lo que no nace de un toque (las chapas); al guardar una bebida lo da HapticTap.
 function iosPulse() {
   // Como hacen las librerías que lo usan (ios-haptics): se crea una etiqueta oculta con un interruptor, se pulsa y se quita.
   try {
@@ -54,7 +55,10 @@ function webVibrate(pattern: number | number[]) {
 /** Bebida guardada. */
 export function success(): void {
   if (!enabled) return;
-  if (Platform.OS === 'web') webVibrate([14, 40, 14]);
+  if (Platform.OS === 'web') {
+    // En iPhone el golpecito ya lo ha dado el propio botón (HapticTap): repetirlo aquí sonaría doble.
+    if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') webVibrate([14, 40, 14]);
+  }
   else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 }
 

@@ -21,7 +21,7 @@ const head = `
     <meta property="og:title" content="Cierrabares" />
     <meta property="og:description" content="Apunta lo que bebes y mira tus números: cuánto, cuándo y de qué. Gratis, sin cuentas y con tus datos solo en tu móvil." />
     <link rel="manifest" href="./manifest.json?v=6" />
-    <link rel="apple-touch-icon" sizes="180x180" href="./cierrabares-cristal-180.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./cierrabares-vaso-180.png" />
     <style>
       html,body{background:#EEF0F6;overscroll-behavior:none;height:100%;margin:0}
       @media (prefers-color-scheme:dark){html,body{background:#08080D}}
@@ -80,21 +80,16 @@ if (!html.includes('serviceWorker')) html = html.replace('</body>', `${sw}</body
 // Pantalla de arranque: el logo se ve desde el primer instante (va dentro de la página, no espera al código).
 // Cuando la app avisa de que está lista (window.__ccReady), el logo encoge un poco mientras deja paso a la app.
 // Solo cambian la escala y la opacidad, que el móvil mueve sin esfuerzo (el zoom gigante de antes iba a tirones).
-const logo = readFileSync('assets/design/splash.svg', 'utf8');
+const logo = `<img alt="" src="data:image/webp;base64,${readFileSync('assets/design/arranque.webp').toString('base64')}" onerror="this.remove()" />`;
 const splash = `
     <style>
       #cc-splash{position:fixed;left:0;top:0;width:100%;height:100vh;height:max(100vh,var(--app-h,0px));z-index:99999;background:radial-gradient(71.7% 53.8% at 97% 52.2%,rgba(124,74,224,.54),rgba(124,74,224,0)),radial-gradient(78.4% 47% at 3% 103.8%,rgba(47,111,208,.34),rgba(47,111,208,0)),#08080D;overflow:hidden;touch-action:none;will-change:opacity}
       #cc-zoom{position:absolute;left:50%;top:50%;width:min(74vw,340px);aspect-ratio:1;margin:0;translate:-50% -50%;transform-origin:50% 53.5%;will-change:transform,opacity}
-      #cc-zoom svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
+      #cc-zoom img{position:absolute;inset:0;width:100%;height:100%;overflow:visible;display:block}
       #cc-art{position:absolute;inset:0}
-      /* De día: el fondo claro de la app y las líneas blancas del vaso en violeta, que en blanco no se verían. */
+      /* De día: el fondo claro de la app. */
       @media (prefers-color-scheme:light){
         #cc-splash{background:radial-gradient(71.7% 53.8% at 97% 52.2%,rgba(124,74,224,.24),rgba(124,74,224,0)),radial-gradient(78.4% 47% at 3% 103.8%,rgba(47,111,208,.16),rgba(47,111,208,0)),#EEF0F6}
-        #cc-art [stroke="#F5F5FA"]{stroke:#4B3AA8}
-        #cc-hielos [stroke]{stroke:#8E84D6}
-        #cc-art ellipse[mask]{opacity:.45}
-        #cc-art [fill="#C9D2FF"]{fill:#fff;opacity:.6}
-        #cc-vaso path[fill-opacity=".26"]{fill:#4B3AA8;fill-opacity:.16}
       }
       @media (prefers-reduced-motion:no-preference){#cc-art{animation:cc-in .2s ease-out both}}
       @keyframes cc-in{from{opacity:0}}

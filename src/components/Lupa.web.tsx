@@ -13,8 +13,9 @@ import type { Lens, LensOptions } from './Lupa';
  */
 const ZOOM = 1.06;
 const STEP = 1000 / 60;
-/** Color de los costados con la lupa quieta. */
-const REST = 0.12;
+/** Color de los costados: un 20 % con la lupa quieta y hasta un 60 % en movimiento. */
+const REST = 0.2;
+const MOVING = 0.4;
 /** Lo que conserva del color de la marca cuando es cristal. */
 const GLASS_TINT = 0.35;
 /** Lo que tarda en irse, ya con la forma y el sitio de la marca normal. */
@@ -158,7 +159,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
       f.lens.push({ transform: lensX(b, p) });
       f.inner.push({ transform: innerT(b, p, sx, sy, 1 + (ZOOM - 1) * Math.min(1, g)) });
       f.shape.push({ transform: `scale(${sx}, ${sy})` });
-      f.rim.push({ opacity: REST * g + 0.25 * Math.min(1, Math.abs(front.v + back.v) / 12) });
+      f.rim.push({ opacity: REST * g + MOVING * Math.min(1, Math.abs(front.v + back.v) / 12) });
       f.gloss.push({ opacity: Math.min(1, g) });
       f.paint.push({ opacity: 1 - (1 - GLASS_TINT) * Math.min(1, g) });
       if (t >= land) size.to = 0;
@@ -244,7 +245,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
       place(p);
       // Se estira al ir deprisa y vuelve sola a su forma.
       if (shape.current) shape.current.style.transform = `scale(${1 + v * 0.1}, ${1 - v * 0.03})`;
-      if (rim.current) rim.current.style.opacity = String(REST + v * 0.25);
+      if (rim.current) rim.current.style.opacity = String(REST + v * MOVING);
       clearTimeout(s.calm);
       s.calm = setTimeout(() => {
         if (shape.current) shape.current.style.transform = 'none';
@@ -285,7 +286,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
             <div
               ref={rim}
               style={{
-                ...abs, padding: 2.5, opacity: REST, transition: 'opacity 180ms linear',
+                ...abs, padding: 3, opacity: REST, transition: 'opacity 180ms linear',
                 WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude',
                 background: 'conic-gradient(from 0deg, #ffffff00 0 16%, #ffc07a 21%, #ffffff00 26%, #ffffff00 29%, #7db4ff 33%, #ffffff00 38% 64%, #ffc07a 69%, #ffffff00 73% 77%, #7db4ff 81%, #ffffff00 86%)',
               }}

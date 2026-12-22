@@ -11,19 +11,19 @@
   "theme_color": "#08080D",
   "icons": [
     {
-      "src": "cierrabares-cristal-192.png",
+      "src": "cierrabares-vaso-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "cierrabares-cristal-512.png",
+      "src": "cierrabares-vaso-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "cierrabares-cristal-mascara-512.png",
+      "src": "cierrabares-vaso-mascara-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

@@ -3,7 +3,7 @@ import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native'
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet, SHEET_FOOTER } from '../components/Sheet';
-import { Button, ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
+import { ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from '../catalog';
 import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
@@ -20,6 +20,7 @@ import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, parsePack, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
+import { SAVED_MS, SaveButton } from '../components/SaveButton';
 import { ms } from '../motion';
 import { SHEET_MOVE } from '../webMotion';
 
@@ -352,6 +353,9 @@ function FormBody({
   };
 
   const lastSave = useRef(0);
+  const [saved, setSaved] = useState(false);
+  const pendingSave = useRef<(() => void) | null>(null);
+  useEffect(() => () => pendingSave.current?.(), []);
   function submit() {
     const d = draft();
     if (typeof d === 'string') {
@@ -363,7 +367,13 @@ function FormBody({
     if (now - lastSave.current < 1500) return;
     lastSave.current = now;
     success();
-    onSave(d);
+    // Primero se ve la marca en el botón; luego se guarda y la ficha baja. Si la ficha se va antes, se guarda en ese momento.
+    setSaved(true);
+    pendingSave.current = () => {
+      pendingSave.current = null;
+      onSave(d);
+    };
+    setTimeout(() => pendingSave.current?.(), SAVED_MS);
   }
 
   const preview = (() => {
@@ -438,11 +448,11 @@ function FormBody({
             <Text style={{ color: c.text, fontSize: 16, fontWeight: '700' }}>Listo</Text>
           </Pressable>
           <View style={{ flex: 1 }}>
-            <Button height={44} label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+            <SaveButton height={44} label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} done={editing ? 'Guardado' : 'Añadida'} saved={saved} haptic={preview !== null} color={color} onPress={submit} />
           </View>
         </View>
       ) : (
-        <Button label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} color={color} onPress={submit} />
+        <SaveButton label={editing ? 'Guardar cambios' : `Añadir ${typeInfo(type).label.toLowerCase()}`} done={editing ? 'Guardado' : 'Añadida'} saved={saved} haptic={preview !== null} color={color} onPress={submit} />
       )}
       {showToggle && !keyboard && !typing ? (
         <Pressable

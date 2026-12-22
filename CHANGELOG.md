@@ -2,6 +2,8 @@
 
 ## 2.0.5 (en curso)
 
+- Al añadir una bebida desde su ficha, el botón se hunde, sale «✓ Añadida» y la ficha se cierra. Vibra también en iPhone con iOS 26.5 o posterior, donde Apple había anulado el método anterior.
+- La lupa recupera el color del canto: 20 % quieta y hasta 60 % en movimiento.
 - La lupa es más discreta: la píldora se vuelve cristal, apenas crece, se estira un poco al viajar y vuelve a ser píldora al llegar.
 - Con la barra recogida sale a la derecha un botón para escanear (web). El icono de repetir de «Repetir una reciente» lleva el color de la bebida y, al tocarlo, da una vuelta y se convierte en una marca de «apuntada». «Compartir» es de cristal azul macizo y se aplasta y rebota al pulsarlo.
 - «Compartir» es una burbuja de cristal. Los interruptores recuperan el carril fino y el botón redondo, con el efecto de cristal al cambiarlos. La barra inferior baja 9 px en iPhone: 21 hasta el borde, como las de iOS 26.
@@ -21,7 +23,7 @@
 - Cálculos: los refrescos de limón cuentan su azúcar, la copa sola no suma refresco, la sidra sin alcohol cuenta 0 % y las bebidas sin alcohol no dan chapas. Al cambiar «Carajillo» por otro formato deja de contar como carajillo.
 - Escáner: al leer una botella de vino o de licor propone una copa, no la botella entera, y lo avisa. Las cervezas se apuntan como lata o como botella según su envase, y ya no como copa de grifo; si el tamaño es raro se guardan envase y cantidad («Lata 44 cl»).
 - Importar avisa de las líneas ignoradas y de los datos imposibles que deja en blanco.
-- Logo nuevo: vaso con luna, palotes y barras en ámbar, violeta y blanco. El icono lleva el logo entero sobre el fondo oscuro de la app, con sus halos violeta y azul.
+- Logo nuevo: vaso de cristal con luna, palotes y barras. El icono va sobre fondo negro y la pantalla de arranque usa el mismo dibujo recortado, con la animación de siempre.
 - Arranque (web): el logo aparece desde el primer instante sobre el fondo de la app (claro u oscuro, según el móvil), encoge un poco y se funde con la pantalla. Si el móvil tiene «Reducir movimiento», entra directo.
 - Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro).
 - Barra inferior: al tocar una pestaña, primero se desliza la píldora y, al llegar, el icono se colorea línea a línea con un pequeño salto (unos 0,7 s en total); el nombre cambia de color sin animación. La pestaña que dejas se apaga enseguida. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
