@@ -4,9 +4,10 @@ import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
-import { onKeyboardChange, useInsets, visibleZone } from '../insets';
+import { keyboardOpen, onKeyboardChange, useInsets, visibleZone } from '../insets';
 import { EnterContext, Rise, flatten } from './Rise';
 import { ms } from '../motion';
+import { CURVE, SHEET_ID, SHEET_MOVE, shiftOf } from '../webMotion';
 
 /** Pantalla con título grande al estilo iOS. */
 export function Screen({
@@ -177,30 +178,36 @@ function revealWeb(node: HTMLElement) {
   let box = node.parentElement;
   while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
   if (!box) return;
+  // La hoja puede ir a mitad de camino: se calcula con el sitio donde va a acabar, no con el de ahora.
+  const inner = box.firstElementChild as HTMLElement | null;
+  const moving = shiftOf(node.closest(`#${SHEET_ID}`));
+  const inList = shiftOf(inner);
   const b = box.getBoundingClientRect();
   const f = node.getBoundingClientRect();
   const zone = visibleZone();
-  const top = Math.max(b.top, zone.top);
-  const bottom = Math.min(b.bottom, zone.bottom);
-  const by = f.top + f.height / 2 - (top + (bottom - top) * 0.45);
-  if (Math.abs(by) > 6) {
-    // react-native-web cambia `scrollTo` en sus listas por el suyo: se usa el del navegador.
-    (Element.prototype.scrollTo as (o: ScrollToOptions) => void).call(box, { top: box.scrollTop + by, behavior: 'smooth' });
-  }
+  const top = Math.max(b.top - moving, zone.top);
+  const bottom = Math.min(b.bottom - moving, zone.bottom);
+  const by = f.top - moving - inList + f.height / 2 - (top + (bottom - top) * 0.45);
+  const from = box.scrollTop;
+  const to = Math.max(0, Math.min(box.scrollHeight - box.clientHeight, from + by));
+  if (Math.abs(to - from) <= 6) return;
+  // La lista salta a su sitio y se desliza con la misma curva y duración que la hoja: un solo movimiento, no dos.
+  box.scrollTop = to;
+  inner?.animate?.([{ translate: `0 ${box.scrollTop - from + inList}px` }, { translate: '0 0px' }] as any, { duration: ms(SHEET_MOVE), easing: CURVE });
 }
 
 function revealField(e: any) {
   lastFocusAt = Date.now();
   const node = e?.target;
   if (Platform.OS === 'web') {
-    // Al abrirse el teclado cambia el hueco disponible: se coloca entonces, y si no cambia, pasado un momento.
+    // Al abrirse el teclado cambia el hueco disponible: se coloca entonces, a la vez que la hoja. Si no cambia, pasado un momento.
+    let placed = false;
     const go = () => document.activeElement === node && revealWeb(node);
-    let off = () => {};
-    off = onKeyboardChange(() => {
-      off();
-      requestAnimationFrame(() => requestAnimationFrame(go));
+    const off = onKeyboardChange(() => {
+      placed = true;
+      requestAnimationFrame(go);
     });
-    setTimeout(go, 320);
+    setTimeout(() => !placed && go(), keyboardOpen() ? 200 : 700);
     setTimeout(off, 1500);
     return;
   }

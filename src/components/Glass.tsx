@@ -95,10 +95,13 @@ export function GradientLayer({ tint, id, dark, topSoft = 1, topUp = 0 }: { tint
 const GRAIN =
   "url(\"data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>\")";
 
+/** En la web el fondo va en porcentajes y no necesita medidas: pedirlas lo redibujaba al salir el teclado. */
+const useBackdropSize: () => { width: number; height: number } = isWeb ? () => ({ width: 0, height: 0 }) : useWindowDimensions;
+
 /** Fondo de la app: degradado suave que cambia de tono con la bebida elegida. */
 export function GlassBackground({ tint }: { tint: DrinkType | null }) {
   const { c, isDark } = useTheme();
-  const { width: W, height: H } = useWindowDimensions();
+  const { width: W, height: H } = useBackdropSize();
   const target: Tint = tint ? TINTS[tint] : NEUTRAL_TINT;
   const [layers, setLayers] = useState<{ prev: Tint | null; cur: Tint; n: number }>({ prev: null, cur: target, n: 0 });
   const fade = useRef(new Animated.Value(1)).current;

@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Platform, Pressable, Text, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet, SHEET_FOOTER } from '../components/Sheet';
@@ -8,7 +8,7 @@ import { CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from 
 import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
-import { useAppHeight, useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets';
+import { useAppHeight, useKeyboardBox, useTyping, useWinWidth, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
@@ -21,6 +21,7 @@ import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle,
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
 import { ms } from '../motion';
+import { SHEET_MOVE } from '../webMotion';
 
 interface Form {
   brand: string;
@@ -282,7 +283,7 @@ function FormBody({
   }
   const popular = useMemo(() => popularNames(type, 40, history), [type, history]);
   // El menú rápido siempre ocupa el mismo número de filas: 3 de marcas (4 en vino y cóctel) y 2 de mezclas.
-  const sheetW = Math.min(useWindowDimensions().width, MAX_WIDTH);
+  const sheetW = Math.min(useWinWidth(), MAX_WIDTH);
   const brandRows = type === 'vino' || type === 'coctel' ? 4 : 3;
   const quickBrands = useMemo(() => fitChips(popular, { width: sheetW - 62, rows: brandRows, charW: 7.4 }), [popular, sheetW, brandRows]);
   // Mezclas ordenadas por las que más pides tú; si no hay historial, las clásicas primero.
@@ -423,6 +424,8 @@ function FormBody({
 
   const footer = (showToggle: 'more' | 'less' | null) => (
     <View id={SHEET_FOOTER} style={{ backgroundColor: Platform.OS === 'web' ? c.sheet : undefined, paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(-4)) as any, gap: 8 }}>
+      {/* Mientras los botones bajan a su sitio, que no asome la lista por debajo de ellos. */}
+      {Platform.OS === 'web' ? <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '100%', height: 1000, backgroundColor: c.sheet }} /> : null}
       {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: c.danger, fontSize: 14, lineHeight: 19, fontWeight: '600', marginHorizontal: 6 }}>{error}</Text> : null}
       {keyboard || typing ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -486,6 +489,9 @@ function FormBody({
   const baseBrands = useMemo(() => (baseNow ? fitChips(brandsOfBase(baseNow, 12, history), { width: sheetW - 70, rows: 1, charW: 7.4 }) : []), [baseNow, history, sheetW]);
   const pickBase = (b: string) => setF((p) => (baseNow === b ? { ...p, brand: '', product: '', variety: '' } : { ...p, brand: b, product: '', variety: b }));
 
+  // Todo lo que decide qué se ve en la lista. El teclado no está: al abrirse solo cambian el alto y los botones.
+  const seen = [type, editing, prefill, expanded, last, history, onRepeatLast, onChangeType, color, c, f, search, online, busy, lookup, quickBrands, mixersQuick, combos, baseChips, baseBrands];
+
   if (!expanded) {
     // Cóctel: lo que se pide es la receta (con ella se conoce el tamaño); en el resto, primero el formato.
     const isCoctel = type === 'coctel';
@@ -534,7 +540,7 @@ function FormBody({
           onScrollBeginDrag={Platform.OS === 'web' ? dismissOnDrag : undefined}
           showsVerticalScrollIndicator={false}
         >
-          <TapAway><FadeIn>
+          <Frozen deps={seen}>{() => <TapAway><FadeIn>
             <View onLayout={(e) => setBlockH(Math.round(e.nativeEvent.layout.y + e.nativeEvent.layout.height) + 5)}>
             {pairRow}
             {last ? (
@@ -580,7 +586,7 @@ function FormBody({
             {!isCoctel && type !== 'cubata' && brandGroup}
             </View>
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
-          </FadeIn></TapAway>
+          </FadeIn></TapAway>}</Frozen>
         </Animated.ScrollView>
         {footer('more')}
       </>
@@ -590,7 +596,7 @@ function FormBody({
   return (
     <>
       <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'} onScrollBeginDrag={Platform.OS === 'web' ? dismissOnDrag : undefined} showsVerticalScrollIndicator={false}>
-        <TapAway><FadeIn>
+        <Frozen deps={seen}>{() => <TapAway><FadeIn>
         {pairRow}
         {prefill && !editing ? (
           <Group header="Categoría" footer={prefill.note}>
@@ -670,6 +676,7 @@ function FormBody({
           {abvRow}
         </Group>
 
+        <Later>
         {PACKAGED.includes(type) && (
           <Group header="Código de barras" footer="Sirve sobre todo para latas, tercios y botellas de supermercado. Busca el producto por su código de barras.">
             <FieldRow label="Código" value={f.barcode} onChangeText={(v) => set('barcode', v.replace(/\D/g, ''))} keyboardType="number-pad" placeholder="8410..." />
@@ -700,7 +707,8 @@ function FormBody({
         </Group>
 
         {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
-        </FadeIn></TapAway>
+        </Later>
+        </FadeIn></TapAway>}</Frozen>
       </Animated.ScrollView>
       {footer(!editing && !prefill ? 'less' : null)}
       <Scanner
@@ -715,6 +723,22 @@ function FormBody({
       />
     </>
   );
+}
+
+/** No vuelve a dibujar lo de dentro mientras `deps` no cambie (por ejemplo, cuando solo sale el teclado). */
+function Frozen({ deps, children }: { deps: unknown[]; children: () => React.ReactElement }) {
+  return useMemo(children, deps); // eslint-disable-line react-hooks/exhaustive-deps
+}
+
+/** Web: lo que queda por debajo de la pantalla se monta cuando la hoja ya ha llegado a su sitio, para no frenarla. */
+function Later({ children }: { children: React.ReactNode }) {
+  const [on, setOn] = useState(Platform.OS !== 'web');
+  useEffect(() => {
+    if (on) return;
+    const t = setTimeout(() => setOn(true), SHEET_MOVE + 100);
+    return () => clearTimeout(t);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return on ? <>{children}</> : null;
 }
 
 /** Aparece con un fundido suave al cambiar de paso en la hoja. */

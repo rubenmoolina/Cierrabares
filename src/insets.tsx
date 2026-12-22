@@ -57,19 +57,40 @@ export function androidNavGuess(screenH: number, windowH: number): number {
   return rest >= 20 && rest <= 80 ? rest : 0;
 }
 
-export function useInsets(): Insets {
+/**
+ * Medida de la ventana que solo avisa cuando cambia ella. En la web `useWindowDimensions` salta también cada vez que el
+ * teclado encoge la ventana, y redibujaba la app entera en plena animación.
+ */
+function useWebMeasure(read: () => number): number {
+  return React.useSyncExternalStore(
+    (fn) => {
+      const g = globalThis as any;
+      g.addEventListener?.('resize', fn);
+      return () => g.removeEventListener?.('resize', fn);
+    },
+    read,
+    read,
+  );
+}
+
+/** Ancho de la ventana, sin redibujar cuando lo que cambia es el alto. */
+export const useWinWidth: () => number =
+  Platform.OS === 'web' ? () => useWebMeasure(() => (globalThis as any).innerWidth ?? 0) : () => useWindowDimensions().width;
+
+const WEB_INSETS: Insets = {
+  top: 0,
+  bottom: 0,
+  pt: (e = 0) => `calc(env(safe-area-inset-top, 0px) + ${e}px)`,
+  pb: (e = 0) => `calc(env(safe-area-inset-bottom, 0px) + ${e}px)`,
+};
+
+export const useInsets: () => Insets = Platform.OS === 'web' ? () => WEB_INSETS : useNativeInsets;
+
+function useNativeInsets(): Insets {
   const { top, bottom } = useContext(Ctx);
   const win = useWindowDimensions();
   const guess = androidNavGuess(Dimensions.get('screen').height, win.height);
   return useMemo<Insets>(() => {
-    if (Platform.OS === 'web') {
-      return {
-        top: 0,
-        bottom: 0,
-        pt: (e = 0) => `calc(env(safe-area-inset-top, 0px) + ${e}px)`,
-        pb: (e = 0) => `calc(env(safe-area-inset-bottom, 0px) + ${e}px)`,
-      };
-    }
     // Android: si el sistema no da la altura de la barra de estado, se usa la del propio sistema como respaldo.
     const t = Math.max(top, Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0);
     // Margen mínimo en Android: hay móviles (Xiaomi HyperOS, Samsung One UI) que declaran 0 con la barra puesta; nunca se pega al borde.
@@ -108,16 +129,20 @@ function webSafeTop(): number {
  * - Móvil: eventos del teclado; en Android se mide contra la ventana real por si el sistema ya la redimensiona.
  */
 /** Alto de la app sin contar el teclado. En la web, el de la ventana encoge mientras se escribe y no sirve para medir. */
-export function useAppHeight(): number {
-  const win = useWindowDimensions().height;
-  if (Platform.OS !== 'web') return win;
-  return (globalThis as any).document?.getElementById('root')?.clientHeight || win;
-}
+export const useAppHeight: () => number =
+  Platform.OS === 'web'
+    ? () => useWebMeasure(() => (globalThis as any).document?.getElementById('root')?.clientHeight || (globalThis as any).innerHeight || 0)
+    : () => useWindowDimensions().height;
 
 const NONE: KeyboardBox & { typing: boolean } = { kb: 0, top: 0, height: 0, typing: false };
 let web = NONE;
 const watchers = new Set<() => void>();
 let started = false;
+/** Tiempo sin cambios para dar por quieto el teclado. */
+const STILL_MS = 70;
+
+/** ¿Hay teclado abierto ahora mismo? (web) */
+export const keyboardOpen = (): boolean => web.kb > 0;
 
 const focusedField = (): HTMLElement | null => {
   const ae = (globalThis as any).document?.activeElement as HTMLElement | null;
@@ -160,8 +185,14 @@ function startWatching() {
   let full = g.innerHeight as number;
   let width = g.innerWidth as number;
   let lastVisible = 0;
+  let waiting: any;
+  let waitingSince = 0;
+  let safeTop: number | null = null;
   const measure = () => {
+    clearTimeout(waiting);
+    waitingSince = 0;
     if (g.innerWidth !== width) {
+      safeTop = null;
       width = g.innerWidth;
       full = g.innerHeight; // se ha girado la pantalla
       lastVisible = 0;
@@ -180,22 +211,33 @@ function startWatching() {
     if (full - visible > 120) {
       lastVisible = visible;
       // La altura visible ya descuenta la barra de autorrelleno. La hoja empieza por debajo de la barra de estado.
-      const safe = webSafeTop();
+      const safe = (safeTop ??= webSafeTop());
       publish({ kb: Math.round(full - visible), top: shift + safe, height: visible - safe, typing: true });
     } else if (web.kb) publish({ ...NONE, typing: web.typing });
+  };
+  /**
+   * Safari abre el teclado a pasitos y avisa en cada uno. Se espera a que se quede quieto y la hoja hace un solo
+   * movimiento; antes empezaba uno nuevo con cada aviso y de ahí venían los tirones.
+   */
+  const measureWhenStill = () => {
+    if (!focusedField()) return measure();
+    const now = Date.now();
+    if (!waitingSince) waitingSince = now;
+    clearTimeout(waiting);
+    waiting = setTimeout(measure, Math.max(0, Math.min(STILL_MS, waitingSince + 450 - now)));
   };
   let late: any;
   doc?.addEventListener?.('focusin', () => {
     // Safari tarda en encoger la zona visible tras enfocar: se vuelve a mirar varias veces.
-    [60, 250, 600, 1200].forEach((ms) => setTimeout(measure, ms));
+    [60, 250, 600, 1200].forEach((ms) => setTimeout(measureWhenStill, ms));
     clearTimeout(late);
     // Teclado que no se detecta (o uno físico): pasado un momento se enseña «Listo» igualmente.
     late = setTimeout(() => focusedField() && !web.typing && publish({ ...web, typing: true }), 700);
   });
   // Al pasar de un campo a otro hay un instante sin foco: se espera un poco antes de darlo por cerrado.
   doc?.addEventListener?.('focusout', () => setTimeout(measure, 40));
-  vv?.addEventListener('resize', measure);
-  vv?.addEventListener('scroll', measure);
+  vv?.addEventListener('resize', measureWhenStill);
+  vv?.addEventListener('scroll', measureWhenStill);
 }
 
 function useWebKeyboard() {

@@ -3,6 +3,7 @@ import { Animated, Easing, LayoutAnimation, PanResponder, Platform, Pressable, S
 import { Glass } from './Glass';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets, useKeyboardBox } from '../insets';
+import { CURVE, SHEET_MOVE, SHEET_ID, shiftOf } from '../webMotion';
 import { ms, spring } from '../motion';
 
 const useNative = Platform.OS !== 'web';
@@ -102,15 +103,6 @@ function NativeSheet({
   );
 }
 
-/** Curva de las hojas de iOS: arranca decidida y frena suave. */
-const CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
-
-/** Lo que falta por recorrer de una animación de `translate` en marcha, para encadenar otra sin saltos. */
-function shiftOf(el: HTMLElement): number {
-  const t = (getComputedStyle(el) as any).translate as string | undefined;
-  return !t || t === 'none' ? 0 : parseFloat(t.split(' ')[1] ?? '0') || 0;
-}
-
 /**
  * Hoja en la web. Dos movimientos independientes, los dos a cargo del navegador (van fluidos aunque la app esté ocupada):
  * · `transform`: subir, bajar y seguir al dedo.
@@ -133,7 +125,7 @@ function WebSheet({ open, onClose, header, children, footer, onExpand }: SheetPr
   const scrim = useRef<any>(null);
   const cbs = useRef({ onClose, onExpand });
   cbs.current = { onClose, onExpand };
-  const st = useRef({ open, drag: false, settledAt: 0, prev: null as null | { top: number; bottom: number }, flips: [] as Animation[], fling: 0, y: 0 }).current;
+  const st = useRef({ open, drag: false, settledAt: 0, prev: null as null | { top: number; bottom: number }, flips: [] as Animation[], fling: 0, y: 0, list: null as null | { el: HTMLElement; top: number } }).current;
   st.open = open;
 
   const slide = (to: number, dur: number) => {
@@ -173,7 +165,7 @@ function WebSheet({ open, onClose, header, children, footer, onExpand }: SheetPr
   }, [open, mounted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Cambio de tamaño o de sitio: se parte de donde estaba y se desliza a donde toca.
-  const settle = () => {
+  const settle = (keyboard = false) => {
     const el = sheet.current as HTMLElement | null;
     const r = root.current as HTMLElement | null;
     if (!el || !r) return;
@@ -190,16 +182,32 @@ function WebSheet({ open, onClose, header, children, footer, onExpand }: SheetPr
     const dSheet = prev.top - now.top + inSheet;
     const dFoot = prev.bottom - now.bottom + inSheet + inFoot - dSheet;
     st.flips.forEach((a) => a.cancel());
-    const opts = { duration: ms(340), easing: CURVE };
+    const opts = { duration: ms(SHEET_MOVE), easing: CURVE };
     st.flips = [el.animate([{ translate: `0 ${dSheet}px` }, { translate: '0 0px' }] as any, opts)];
+    // Al irse el teclado la lista crece y, si estaba al final (Notas), el navegador la recoloca de golpe: se desliza también.
+    const list = st.list;
+    const inner = list?.el.firstElementChild as HTMLElement | null | undefined;
+    const jump = keyboard && list && el.contains(list.el) ? list.el.scrollTop - list.top : 0;
+    if (inner && Math.abs(jump) > 1) st.flips.push(inner.animate([{ translate: `0 ${jump + shiftOf(inner)}px` }, { translate: '0 0px' }] as any, opts));
     if (foot) st.flips.push(foot.animate([{ translate: `0 ${dFoot}px` }, { translate: '0 0px' }] as any, opts));
   };
-  useLayoutEffect(settle, [pinned, box.top, box.height]); // eslint-disable-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => settle(true), [pinned, box.top, box.height]); // eslint-disable-line react-hooks/exhaustive-deps
   useLayoutEffect(() => {
     if (!mounted || !sheet.current || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(settle);
-    ro.observe(sheet.current);
-    return () => ro.disconnect();
+    const ro = new ResizeObserver(() => settle());
+    const el = sheet.current as HTMLElement;
+    // Por dónde va la lista, para saber cuánto la mueve el navegador al cambiar de tamaño.
+    const onScroll = (e: Event) => {
+      const t = e.target as HTMLElement;
+      if (t.scrollHeight > t.clientHeight && t.tagName !== 'TEXTAREA' && t.tagName !== 'INPUT') st.list = { el: t, top: t.scrollTop };
+    };
+    ro.observe(el);
+    el.addEventListener('scroll', onScroll, true);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener('scroll', onScroll, true);
+      st.list = null;
+    };
   }, [mounted]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const pan = useMemo(
@@ -233,7 +241,7 @@ function WebSheet({ open, onClose, header, children, footer, onExpand }: SheetPr
         pointerEvents="box-none"
         style={[pinned ? ({ position: 'absolute', left: 0, right: 0, top: box.top, height: box.height } as any) : StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'flex-end' }]}
       >
-        <View ref={sheet} style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: pinned ? box.height - 8 : '94%', willChange: 'transform' } as any}>
+        <View ref={sheet} id={SHEET_ID} style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: pinned ? box.height - 8 : '94%', willChange: 'transform' } as any}>
           {/* Prolonga la hoja por debajo del borde: al cambiar de tamaño nunca se ve un hueco. */}
           <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: '100%', marginTop: -2, height: 1000, backgroundColor: c.sheet }} />
           <View style={{ flexShrink: 1, borderTopLeftRadius: 34, borderTopRightRadius: 34, overflow: 'hidden', backgroundColor: c.sheet, borderWidth: 1, borderBottomWidth: 0, borderColor: c.glassBorder, boxShadow: `0 -8px 32px ${c.shadow}` } as any}>
