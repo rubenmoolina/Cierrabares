@@ -338,8 +338,9 @@ function ShareButton({ onPress }: { onPress: () => void }) {
   const release = () => {
     // En un toque rápido, primero termina de aplastarse; si no, no habría de dónde rebotar.
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => spring(v, { toValue: 0, stiffness: 340, damping: 9, mass: 0.7, useNativeDriver: native }).start(), Math.max(0, 90 - (Date.now() - since.current)));
+    timer.current = setTimeout(() => spring(v, { toValue: 0, stiffness: 300, damping: 6.5, mass: 0.7, useNativeDriver: native }).start(), Math.max(0, 90 - (Date.now() - since.current)));
   };
+  // Se aplasta a lo alto y se ensancha: conserva el volumen, como una gota. Al soltar oscila al revés.
   const to = (a: number) => v.interpolate({ inputRange: [0, 1], outputRange: [1, a] });
   return (
     <Pressable
@@ -349,17 +350,17 @@ function ShareButton({ onPress }: { onPress: () => void }) {
       onPress={() => {
         // Un instante para que se vea el rebote antes de que suba la hoja.
         if (reduceMotion()) onPress();
-        else setTimeout(onPress, 170);
+        else setTimeout(onPress, 300);
       }}
       accessibilityRole="button"
       accessibilityLabel="Compartir resumen"
     >
-      <Animated.View style={{ height: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, transform: [{ scaleX: to(0.93) }, { scaleY: to(0.86) }] }}>
-        <Bubble color={c.accent} radius={19} />
+      <Animated.View style={{ height: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, transform: [{ scaleX: to(1.05) }, { scaleY: to(0.83) }] }}>
+        <Bubble color="#0A6CF0" radius={19} />
         <View>
-          <Icon name="share" size={20} color={c.accentText} />
+          <Icon name="share" size={20} color="#fff" strokeWidth={2} />
         </View>
-        <Text style={{ color: c.accentText, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
+        <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Compartir</Text>
       </Animated.View>
     </Pressable>
   );
