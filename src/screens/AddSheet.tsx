@@ -703,7 +703,7 @@ function FormBody({
           <View style={{ padding: 16 }}>
             <Stars value={f.rating} onChange={(v) => set('rating', v)} />
           </View>
-          <TextArea value={f.notes} onChangeText={(v) => set('notes', v)} placeholder="Sabor, con quién, ocasión…" />
+          <TextArea value={f.notes} onChangeText={(v) => set('notes', v)} placeholder="Tu valoración, notas de cata, con quién, ocasión…" />
         </Group>
 
         {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6, marginBottom: 6 }}>{preview}. Cálculo orientativo, no médico.</Text> : null}
