@@ -181,6 +181,7 @@ const ALIASES: Record<string, string> = {
   gintonic: 'gin tonic',
   cocacola: 'coca cola',
   cubalibre: 'cuba libre',
+  gluhwein: 'vino caliente',
   mahoú: 'mahou',
 };
 
@@ -215,6 +216,7 @@ function tokenScore(hay: string, words: string[], t: string): number {
 
 function queryTokens(query: string): string[] {
   return fold(query)
+    .replace(/^irish (c|co|cof|coff|coffe|coffee)$/, 'cafe irlandes') // solo la frase: «Irish Stout» es una cerveza
     .split(' ')
     .filter(Boolean)
     .flatMap((t) => (ALIASES[t] ?? t).split(' '));

@@ -394,9 +394,11 @@ export function SearchBar({
   right?: React.ReactNode;
 }) {
   const { c } = useTheme();
+  const [on, setOn] = useState(false);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-      <View style={[styles.search, { backgroundColor: c.fill, flex: 1 }]}>
+      {/* Al escribir se marca la cápsula entera; el recuadro del navegador iría por dentro. */}
+      <View style={[styles.search, { backgroundColor: c.fill, flex: 1, borderColor: on ? c.accent : 'transparent' }]}>
         <Icon name="search" size={18} color={c.textSecondary} />
         <TextInput
           value={value}
@@ -406,7 +408,9 @@ export function SearchBar({
           autoCorrect={false}
           autoComplete="off"
           accessibilityLabel={placeholder}
-          style={{ flex: 1, color: c.text, fontSize: 16.5, paddingVertical: 11, outlineStyle: 'none' } as any}
+          onFocus={() => setOn(true)}
+          onBlur={() => setOn(false)}
+          style={{ flex: 1, color: c.text, fontSize: 16.5, paddingVertical: 9.5, outlineStyle: 'none' } as any}
         />
         {value ? (
           <Pressable onPress={() => onChangeText('')} hitSlop={10} accessibilityLabel="Borrar búsqueda">
@@ -713,7 +717,7 @@ const styles = StyleSheet.create({
   rowIcon: { width: 34, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
   chip: { minHeight: 44, justifyContent: 'center', paddingHorizontal: 16, borderRadius: 999 },
   button: { height: 54, borderRadius: 27, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, paddingHorizontal: 22 },
-  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 12 },
+  search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 10.5, borderWidth: 1.5 },
   segment: { flexDirection: 'row', borderRadius: 14, padding: SEG_PAD },
   segmentItem: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
 });

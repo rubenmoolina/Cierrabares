@@ -108,8 +108,8 @@ export default function SummaryScreen({
   if (stats.total > 0) {
     if (topType) highlights.push({ icon: kindIcon(topType), title: `Lo que más: ${kindLabel(topType).toLowerCase()}`, sub: `${stats.byType[0].count} de ${stats.total} bebidas` });
     if (stats.topBrands[0]) highlights.push({ icon: 'star', title: `Marca estrella: ${stats.topBrands[0].name}`, sub: `${stats.topBrands[0].count} ${stats.topBrands[0].count === 1 ? 'vez' : 'veces'}` });
-    if (stats.topPlaces[0]) highlights.push({ icon: 'search', title: `Lugar favorito: ${stats.topPlaces[0].name}`, sub: `${stats.topPlaces[0].count} ${stats.topPlaces[0].count === 1 ? 'vez' : 'veces'}` });
-    if (stats.busiestDay && stats.busiestDay.count > 1) highlights.push({ icon: 'sparkle', title: `Día más movido: ${dayLabel(stats.busiestDay.date)}`, sub: `${stats.busiestDay.count} bebidas` });
+    if (stats.topPlaces[0]) highlights.push({ icon: 'pin', title: `Lugar favorito: ${stats.topPlaces[0].name}`, sub: `${stats.topPlaces[0].count} ${stats.topPlaces[0].count === 1 ? 'vez' : 'veces'}` });
+    if (stats.busiestDay && stats.busiestDay.count > 1) highlights.push({ icon: 'calendar', title: `Día más movido: ${dayLabel(stats.busiestDay.date)}`, sub: `${stats.busiestDay.count} bebidas` });
     if ((kind === 'year' || kind === 'all') && stats.busiestMonth) highlights.push({ icon: 'chart', title: `Mes más movido: ${monthLabel(stats.busiestMonth.month)}`, sub: `${stats.busiestMonth.count} bebidas` });
   }
 

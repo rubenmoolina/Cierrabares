@@ -689,3 +689,15 @@ test('Escáner: los refrescos no se apuntan, el agua sí y los seltzers también
   assert.equal(classifyProduct(['en:beverages', 'en:beers', 'en:non-alcoholic-beers'], 'Free Damm', 0).type, 'cerveza');
   assert.equal(classifyProduct(['en:alcoholic-beverages', 'en:gins'], 'Beefeater', 40).variety, 'Ginebra');
 });
+
+test('Cafés con alcohol, queimada, vino caliente y orujos', () => {
+  const first = (q: string) => searchCatalog('coctel', q)[0];
+  for (const [q, name] of [['café irlandés', 'Café irlandés'], ['irish coffee', 'Café irlandés'], ['asiático', 'Café asiático'], ['belmonte', 'Café belmonte'], ['barraquito', 'Barraquito'], ['cremaet', 'Cremaet'], ['trifasico', 'Trifásico'], ['queimada', 'Queimada'], ['vino caliente', 'Vino caliente'], ['glühwein', 'Vino caliente']]) assert.equal(first(q)?.title, name, q);
+  assert.equal(searchCatalog('cerveza', 'irish stout')[0]?.title, "Murphy's Irish Stout");
+  assert.deepEqual([first('queimada').fill.abv, first('queimada').fill.ml], [25, 60]);
+  for (const type of ['licor', 'chupito'] as const) assert.equal(searchCatalog(type, 'orujo blanco', 20).filter((s) => s.title === 'Orujo blanco').length, 1);
+  assert.equal(defaultAbv({ type: 'chupito', brand: 'Orujo blanco', variety: 'Licor' }), 40);
+  assert.equal(defaultAbv({ type: 'licor', brand: 'Orujo de café', variety: 'Orujo' }), 40);
+  assert.equal(defaultAbv({ type: 'licor', brand: 'Crema de orujo', variety: 'Crema' }), 17);
+  assert.equal(defaultAbv({ type: 'licor', brand: 'Crema de orujo', variety: '' }), 35);
+});

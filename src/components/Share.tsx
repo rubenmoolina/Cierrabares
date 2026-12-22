@@ -235,7 +235,7 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
               />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label="Ver recap" kind="tinted" icon="sparkle" onPress={onStory} />
+              <Button label="Ver recap" kind="tinted" icon="play" onPress={onStory} />
             </View>
           </View>
         </View>

@@ -129,6 +129,7 @@ Ruavieja
 Orujo de hierbas
 Orujo de café
 Aguardiente de orujo
+Orujo blanco
 
 # Vermut
 Martini: Rosso, Bianco, Extra Dry, Riserva Rubino
@@ -184,7 +185,6 @@ Sambuca Ramazzotti
 Tequifresi
 Licor de melón
 Licor de fresa
-Orujo blanco
 Select
 
 # Crema
@@ -314,4 +314,12 @@ Campari Spritz|8|200
 Limoncello Spritz|8|200
 Aperol Spritz de fresa|7|200
 Mimosa de cava|8|150
+Café irlandés|8|200
+Café asiático|11|100
+Café belmonte|11|100
+Barraquito|6|100
+Cremaet|12|80
+Trifásico|7|100
+Queimada|25|60
+Vino caliente|10|200
 `);

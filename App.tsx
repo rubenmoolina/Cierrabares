@@ -209,7 +209,7 @@ function Main() {
     }
     announced.current = true;
     markSeen('a:' + p.key);
-    showToast({ title: p.title, text: p.text, icon: p.kind === 'year' ? 'sparkle' : 'chart', color: c.accent, sticky: true, onPress: () => openSummary(p) });
+    showToast({ title: p.title, text: p.text, icon: p.kind === 'year' ? 'play' : 'chart', color: c.accent, sticky: true, onPress: () => openSummary(p) });
   }, [loaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Si se borran bebidas, las tarjetas de esas noches dejan de estar «ya avisadas»: al volver a apuntarlas, vuelven a salir.

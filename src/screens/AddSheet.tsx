@@ -562,8 +562,6 @@ function FormBody({
             {last ? (
               <Group>
                 <Row
-                  icon={last.type}
-                  iconColor={color}
                   title="Repetir último"
                   subtitle={[drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join(' · ')}
                   subtitleLines={1}

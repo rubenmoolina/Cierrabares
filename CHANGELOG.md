@@ -2,6 +2,9 @@
 
 ## 2.0.5 (en curso)
 
+- Catálogo de cócteles: café irlandés, asiático, belmonte, barraquito, cremaet, trifásico, queimada y vino caliente. «Orujo blanco» ya no sale repetido y todos los orujos cuentan 40 %.
+- Iconos que dicen lo que son: «play» en el recap, calendario en el día más movido y marcador en el lugar favorito. El buscador se marca en azul al escribir.
+- «Repetir último» se queda con un solo icono.
 - Solo se apuntan bebidas con alcohol y agua: los refrescos, zumos, cafés e infusiones ya no se guardan, ni escritos ni escaneados. La cerveza, el vino y la sidra «sin» siguen valiendo.
 - «Repetir último» da la misma confirmación que «Repetir una reciente»: vuelta, color y marca, y luego se cierra la ficha.
 - Corregido: si al abrir la app fallaba la lectura de las bebidas, se guardaba una lista vacía encima. Ahora avisa y no toca lo guardado.

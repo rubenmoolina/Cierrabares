@@ -57,6 +57,9 @@ export function defaultAbv(d: Pick<Drink, 'type' | 'variety'> & Partial<Pick<Dri
   if (d.type === 'coctel') return 12;
   if (d.type === 'sidra') return v.includes('sin alcohol') ? 0 : 5.5;
   if (d.type === 'otros') return 10;
+  // Orujos apuntados como «Licor» a secas: son orujo igual (la crema, no).
+  const name = normalize(`${d.brand ?? ''} ${d.product ?? ''}`);
+  if (v !== 'crema' && /\borujo\b/.test(name) && !/\bcrema\b/.test(name)) return TYPICAL_ABV.orujo;
   return TYPICAL_ABV[v] ?? (d.type === 'vino' ? 12.5 : 35);
 }
 
