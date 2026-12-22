@@ -5,7 +5,7 @@ export const CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)';
 /** Lo que tarda la hoja en cambiar de tamaño o de sitio. */
 export const SHEET_MOVE = 340;
 /** Lo que tarda la lupa en viajar, según las opciones que recorra. */
-export const lensMs = (steps: number) => 150 + 18 * Math.min(3, Math.abs(steps));
+export const lensMs = (steps: number) => 200 + 22 * Math.min(3, Math.abs(steps));
 export const SHEET_ID = 'cc-sheet';
 
 /** Lo que falta por recorrer de una animación de `translate` en marcha, para encadenar otra sin saltos. */

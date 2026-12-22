@@ -319,8 +319,8 @@ function Shell({ full, mini, miniW, slide, dark, children }: { full: number; min
     );
   }
   const hidden = mini ? full - miniW : 0;
-  const move = (x: number): any => ({ transform: [{ translateX: x }], transitionProperty: 'transform', transitionDuration: `${ms(240)}ms`, transitionTimingFunction: CURVE, willChange: 'transform' });
-  const show = (on: boolean): any => ({ opacity: on ? 1 : 0, transitionProperty: 'opacity', transitionDuration: `${ms(160)}ms` });
+  const move = (x: number): any => ({ transform: [{ translateX: x }], transitionProperty: 'transform', transitionDuration: `${ms(300)}ms`, transitionTimingFunction: CURVE, willChange: 'transform' });
+  const show = (on: boolean): any => ({ opacity: on ? 1 : 0, transitionProperty: 'opacity', transitionDuration: `${ms(200)}ms` });
   const fill: any = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 };
   const width = full || '100%';
   const shadow = { boxShadow: `0 12px 32px ${c.shadow}` };

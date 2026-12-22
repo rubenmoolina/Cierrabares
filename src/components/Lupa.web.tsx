@@ -15,7 +15,7 @@ import type { Lens, LensOptions } from './Lupa';
 const ZOOM = 1.16;
 const EASE = 'cubic-bezier(0.3, 0.7, 0.2, 1)';
 /** Lo que tarda en deshacerse al llegar. */
-const FADE = 80;
+const FADE = 110;
 
 /** Sin lupa si el móvil pide menos movimiento. */
 export const lensAllowed = () => !reduceMotion() && typeof document !== 'undefined' && 'animate' in Element.prototype;
@@ -157,7 +157,7 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
       if (!open(p, true)) return false;
       s.follow = true;
       s.last = s.p;
-      if (!again && s.box) run(shape.current, [{ transform: small(s.box) }, { transform: 'none' }], 110, 'ease-out');
+      if (!again && s.box) run(shape.current, [{ transform: small(s.box) }, { transform: 'none' }], 140, 'ease-out');
       s.anims.forEach((a) => (a.onfinish = () => a.cancel()));
       return true;
     },
@@ -180,7 +180,7 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
       const from = where();
       stop();
       if (shape.current) shape.current.style.transform = 'none';
-      travel(from, to, 120, false);
+      travel(from, to, 160, false);
     },
   };
 

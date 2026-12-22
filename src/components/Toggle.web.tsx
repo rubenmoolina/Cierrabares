@@ -10,7 +10,7 @@ const H = 28;
 const KNOB = 36;
 const GAP = 2;
 const TRIP = W - KNOB - GAP * 2;
-const MS = 210;
+const MS = 270;
 
 /**
  * Interruptor de cristal, como el de iOS 26: al cambiarlo, el botón se hincha, deja ver el color y vuelve a ser blanco.
