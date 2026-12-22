@@ -330,7 +330,7 @@ function Shell({ full, mini, miniW, slide, dark, children }: { full: number; min
   const fill: any = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0 };
   const width = full || '100%';
   const shadow = { boxShadow: `0 12px 32px ${c.shadow}` };
-  const edge = { borderWidth: 1, borderColor: c.glassBorder, borderRadius: R };
+  const edge: any = { borderWidth: 1, borderColor: c.glassBorder, borderRadius: R, boxShadow: `inset 0 1px 0 ${c.glassHi}` };
   return (
     <View pointerEvents="box-none" style={{ width: width as any }}>
       <View pointerEvents="none" style={[fill, { borderRadius: R }, shadow as any, show(!mini)]} />
@@ -341,11 +341,14 @@ function Shell({ full, mini, miniW, slide, dark, children }: { full: number; min
           <View pointerEvents="none" style={[fill, { backgroundColor: c.glassStrong }]} />
           <View pointerEvents="none" style={[fill, { backgroundColor: tint }]} />
           <View style={[{ padding: 5 }, move(mini ? hidden + slide : 0)]}>{children}</View>
-          <View pointerEvents="none" style={[fill, edge, { boxShadow: `inset 0 1px 0 ${c.glassHi}` } as any]} />
         </View>
-        {/* Canto izquierdo mientras está recogida: el de la barra se ha ido con ella. */}
-        <View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: R, overflow: 'hidden' }, show(mini)]}>
-          <View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: R * 2 }, edge]} />
+        {/* El borde, en dos trozos que no se pisan: la punta izquierda no se mueve nunca y el resto se desliza con la barra. Si se
+            solapan, las líneas translúcidas se suman y se ve un trozo más brillante (en oscuro). */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: R, overflow: 'hidden' }}>
+          <View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: R * 3 }, edge]} />
+        </View>
+        <View pointerEvents="none" style={{ position: 'absolute', left: R, top: 0, bottom: 0, right: 0, overflow: 'hidden' }}>
+          <View style={[{ position: 'absolute', left: -R, top: 0, bottom: 0, right: 0 }, edge, move(-hidden)]} />
         </View>
       </View>
     </View>

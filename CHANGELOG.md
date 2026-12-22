@@ -2,6 +2,7 @@
 
 ## 2.0.5 (en curso)
 
+- Corregido (web): con la barra recogida, en modo oscuro, el borde tenía trozos más brillantes.
 - Al añadir una bebida desde su ficha, el botón se hunde, sale «✓ Añadida» y la ficha se cierra. Vibra también en iPhone con iOS 26.5 o posterior, donde Apple había anulado el método anterior.
 - La lupa recupera el color del canto: 20 % quieta y hasta 60 % en movimiento.
 - La lupa es más discreta: la píldora se vuelve cristal, apenas crece, se estira un poco al viajar y vuelve a ser píldora al llegar.
