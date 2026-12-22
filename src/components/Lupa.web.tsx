@@ -11,10 +11,14 @@ import type { Lens, LensOptions } from './Lupa';
  * como capas sueltas todo lo que va detrás: el contenido desaparecía un momento y daba tirones. Y solo se animan `transform` y
  * `opacity`, que el móvil mueve sin pasar por el código de la app: va fluida aunque la pantalla se esté rehaciendo a la vez.
  */
-const ZOOM = 1.16;
+const ZOOM = 1.06;
 const STEP = 1000 / 60;
+/** Color de los costados con la lupa quieta. */
+const REST = 0.12;
+/** Lo que conserva del color de la marca cuando es cristal. */
+const GLASS_TINT = 0.35;
 /** Lo que tarda en irse, ya con la forma y el sitio de la marca normal. */
-const FADE = 90;
+const FADE = 120;
 
 /** Un muelle: posición, velocidad y destino. Con `z` menor que 1 se pasa un poco y vuelve. */
 const springy = (x: number, to: number) => ({ x, v: 0, to });
@@ -37,8 +41,8 @@ interface Box {
   itemH: number;
 }
 
-export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions): Lens {
-  const { c, isDark } = useTheme();
+export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensOptions): Lens {
+  const { isDark } = useTheme();
   const [box, setBox] = useState<Box | null>(null);
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -47,6 +51,8 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
   const shape = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const rim = useRef<HTMLDivElement>(null);
+  const gloss = useRef<HTMLDivElement>(null);
+  const paint = useRef<HTMLDivElement>(null);
   const s = useRef({ box: null as Box | null, p: 0, anims: [] as Animation[], timer: 0 as any, calm: 0 as any, raf: 0, follow: false, last: 0 }).current;
 
   const W = (b: Box) => b.itemW + extra;
@@ -130,46 +136,51 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
     if (!b) return;
     const steps = Math.min(3, Math.abs(to - from));
     const lazy = 1 / (1 + 0.07 * Math.max(0, steps - 1)); // los viajes largos, algo más pausados
-    const land = grown ? 90 : 150 + 18 * steps; // cuándo empieza a encogerse
-    const total = land + 230;
+    const land = grown ? 110 : 170 + 22 * steps; // cuándo empieza a encogerse
+    const total = land + 290;
     const front = springy(from, to);
     const back = springy(from, to);
     const size = springy(grown ? 1 : 0, 1); // 0 = la marca normal, 1 = la lupa
     const H = b.itemH + out * 2;
-    const f = { lens: [] as Keyframe[], inner: [] as Keyframe[], shape: [] as Keyframe[], rim: [] as Keyframe[] };
-    const at = (hold: boolean) => {
-      f.lens = [];
-      f.inner = [];
-      f.shape = [];
-      f.rim = [];
-      for (let t = 0; t <= total + 0.1; t += STEP) {
-        const p = (front.x + back.x) / 2;
-        const g = Math.max(-0.12, size.x);
-        const base = b.itemW + extra * g;
-        const w = Math.abs(front.x - back.x) * b.itemW + base;
-        const sx = w / W(b);
-        const sy = ((b.itemH + out * 2 * g) / H) * Math.pow(w / base, -0.32);
-        f.lens.push({ transform: lensX(b, p) });
-        f.inner.push({ transform: innerT(b, p, sx, sy, 1 + (ZOOM - 1) * Math.max(0, Math.min(1, g))) });
-        f.shape.push({ transform: `scale(${sx}, ${sy})` });
-        f.rim.push({ opacity: 0.2 + 0.45 * Math.min(1, Math.abs(front.v + back.v) / 12) });
-        if (!hold && t >= land) size.to = 0;
-        tick(front, 25 * lazy, 0.74);
-        tick(back, 16.5 * lazy, 0.86);
-        tick(size, size.to ? 27 : 24, size.to ? 0.66 : 0.52);
-      }
-    };
-    at(false);
+    const f = { lens: [] as Keyframe[], inner: [] as Keyframe[], shape: [] as Keyframe[], rim: [] as Keyframe[], gloss: [] as Keyframe[], paint: [] as Keyframe[] };
+    for (let t = 0; t <= total + 0.1; t += STEP) {
+      // Termina de posarse justo antes de que asome la marca de debajo: si no, se verían dos cantos.
+      const q = Math.max(0, Math.min(1, (t - (total - FADE - 150)) / 150));
+      const calm = 1 - q * q * (3 - 2 * q);
+      const lead = to + (front.x - to) * calm;
+      const tail = to + (back.x - to) * calm;
+      const p = (lead + tail) / 2;
+      const g = Math.max(0, size.x) * calm;
+      const base = b.itemW + extra * g;
+      const w = Math.abs(lead - tail) * b.itemW + base;
+      const sx = w / W(b);
+      const sy = ((b.itemH + out * 2 * g) / H) * Math.pow(w / base, -0.12);
+      f.lens.push({ transform: lensX(b, p) });
+      f.inner.push({ transform: innerT(b, p, sx, sy, 1 + (ZOOM - 1) * Math.min(1, g)) });
+      f.shape.push({ transform: `scale(${sx}, ${sy})` });
+      f.rim.push({ opacity: REST * g + 0.25 * Math.min(1, Math.abs(front.v + back.v) / 12) });
+      f.gloss.push({ opacity: Math.min(1, g) });
+      f.paint.push({ opacity: 1 - (1 - GLASS_TINT) * Math.min(1, g) });
+      if (t >= land) size.to = 0;
+      // Sin rebotes: todo frena suave.
+      tick(front, 19 * lazy, 0.95);
+      tick(back, 14 * lazy, 1);
+      tick(size, size.to ? 17 : 16, 1);
+    }
     place(to);
     s.follow = false;
-    (['lens', 'inner', 'shape', 'rim'] as const).forEach((k) => run({ lens, inner, shape, rim }[k].current, f[k], total));
+    (['lens', 'inner', 'shape', 'rim', 'gloss', 'paint'] as const).forEach((k) => run({ lens, inner, shape, rim, gloss, paint }[k].current, f[k], total));
     s.timer = setTimeout(() => {
       if (stay?.()) {
         // El dedo sigue puesto: no se encoge, se queda lista para seguirlo.
         const el = shape.current;
         const now = el ? getComputedStyle(el).transform : 'none';
+        const shine = gloss.current ? getComputedStyle(gloss.current).opacity : '1';
+        const colour = paint.current ? getComputedStyle(paint.current).opacity : '0';
         stop();
-        if (el) run(el, [{ transform: now }, { transform: 'none' }], 160, 'ease-out');
+        if (el) run(el, [{ transform: now }, { transform: 'none' }], 200, 'ease-out');
+        run(gloss.current, [{ opacity: shine }, { opacity: 1 }], 200, 'ease-out');
+        run(paint.current, [{ opacity: colour }, { opacity: GLASS_TINT }], 200, 'ease-out');
         s.anims.forEach((a) => (a.onfinish = () => a.cancel()));
         s.follow = true;
         return;
@@ -209,13 +220,19 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
         const b = s.box;
         const m = springy(0, 1);
         const shapes: Keyframe[] = [];
+        const shine: Keyframe[] = [];
+        const colour: Keyframe[] = [];
         for (let t = 0; t <= 260; t += STEP) {
           const sx = (b.itemW + extra * m.x) / W(b);
           const sy = (b.itemH + out * 2 * m.x) / (b.itemH + out * 2);
           shapes.push({ transform: `scale(${sx}, ${sy})` });
-          tick(m, 27, 0.55);
+          shine.push({ opacity: Math.min(1, m.x) });
+          colour.push({ opacity: 1 - (1 - GLASS_TINT) * Math.min(1, m.x) });
+          tick(m, 20, 0.95);
         }
         run(shape.current, shapes, 260);
+        run(gloss.current, shine, 260);
+        run(paint.current, colour, 260);
       }
       s.anims.forEach((a) => (a.onfinish = () => a.cancel()));
       return true;
@@ -226,12 +243,12 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
       s.last = p;
       place(p);
       // Se estira al ir deprisa y vuelve sola a su forma.
-      if (shape.current) shape.current.style.transform = `scale(${1 + v * 0.16}, ${1 - v * 0.09})`;
-      if (rim.current) rim.current.style.opacity = String(0.2 + v * 0.4);
+      if (shape.current) shape.current.style.transform = `scale(${1 + v * 0.1}, ${1 - v * 0.03})`;
+      if (rim.current) rim.current.style.opacity = String(REST + v * 0.25);
       clearTimeout(s.calm);
       s.calm = setTimeout(() => {
         if (shape.current) shape.current.style.transform = 'none';
-        if (rim.current) rim.current.style.opacity = '0.2';
+        if (rim.current) rim.current.style.opacity = String(REST);
       }, 60);
     },
     end: (to) => {
@@ -247,13 +264,14 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
     const w = W(box);
     const h = box.itemH + out * 2;
     const abs: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', borderRadius: h / 2, boxSizing: 'border-box' };
-    const glow = isDark ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.95)';
     api.node = createPortal(
       <div ref={holder} aria-hidden style={{ position: 'fixed', left: box.left, top: box.top, width: 0, height: 0, zIndex: 9000, pointerEvents: 'none' }}>
         <div ref={lens} style={{ position: 'absolute', left: 0, top: -out, width: w, height: h, willChange: 'transform' }}>
-          <div ref={shape} style={{ ...abs, transition: 'transform 260ms cubic-bezier(0.3, 1.7, 0.5, 1)', willChange: 'transform, opacity', boxShadow: isDark ? '0 8px 22px rgba(0,0,0,.5)' : '0 8px 22px rgba(30,30,80,.2)' }}>
+          <div ref={shape} style={{ ...abs, transition: 'transform 260ms cubic-bezier(0.3, 0.7, 0.2, 1)', willChange: 'transform' }}>
+            {/* Con `gloss` a 0 y `paint` a 1 es idéntica a la marca normal: sale de ella y vuelve a ella sin que se note el cambio. */}
             {/* Casi opaco a propósito: desenfocar lo de detrás en cada fotograma es lo más caro que hay, y aquí no se nota. */}
-            <div style={{ ...abs, background: isDark ? 'linear-gradient(rgba(58,57,86,.97), rgba(46,46,71,.97))' : 'linear-gradient(rgba(250,250,254,.97), rgba(255,255,255,.98))' }} />
+            <div style={{ ...abs, background: isDark ? '#26263c' : '#fcfcfe' }} />
+            <div ref={paint} style={{ ...abs, background: tint, opacity: GLASS_TINT }} />
             <div style={{ ...abs, overflow: 'hidden', isolation: 'isolate' }}>
               <div ref={inner} style={{ position: 'absolute', left: 0, top: out, width: box.itemW * ZOOM * count, height: box.itemH, display: 'flex', transformOrigin: '0 50%', willChange: 'transform' }}>
                 {Array.from({ length: count }, (_, i) => (
@@ -267,12 +285,20 @@ export function useLens({ row, count, pad = 0, out, extra, render }: LensOptions
             <div
               ref={rim}
               style={{
-                ...abs, padding: 3, opacity: 0.2, transition: 'opacity 180ms linear',
+                ...abs, padding: 2.5, opacity: REST, transition: 'opacity 180ms linear',
                 WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude',
                 background: 'conic-gradient(from 0deg, #ffffff00 0 16%, #ffc07a 21%, #ffffff00 26%, #ffffff00 29%, #7db4ff 33%, #ffffff00 38% 64%, #ffc07a 69%, #ffffff00 73% 77%, #7db4ff 81%, #ffffff00 86%)',
               }}
             />
-            <div style={{ ...abs, boxShadow: `inset 0 1.5px 1.5px ${glow}, inset 0 -1.5px 1.5px ${glow}, inset 0 9px 12px -8px ${isDark ? 'rgba(255,255,255,.35)' : 'rgba(60,60,110,.28)'}, inset 0 -8px 12px -9px rgba(60,60,110,.3), 0 0 0 .5px ${isDark ? 'rgba(255,255,255,.3)' : 'rgba(40,40,80,.22)'}`, color: c.text }} />
+            <div
+              ref={gloss}
+              style={{
+                ...abs,
+                boxShadow: isDark
+                  ? 'inset 0 1px 1px rgba(255,255,255,.32), inset 0 -1px 1px rgba(255,255,255,.16), 0 0 0 .5px rgba(255,255,255,.16), 0 4px 14px rgba(0,0,0,.3)'
+                  : 'inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 1px rgba(255,255,255,.8), inset 0 6px 10px -8px rgba(60,60,110,.2), 0 0 0 .5px rgba(40,40,80,.12), 0 4px 14px rgba(30,30,80,.12)',
+              }}
+            />
           </div>
         </div>
       </div>,

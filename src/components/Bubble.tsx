@@ -28,24 +28,12 @@ export function Bubble({ color, radius }: { color: string; radius: number }) {
           fill,
           {
             backgroundImage: `radial-gradient(85% 60% at 50% 0%, ${light(0.34)}, ${light(0)} 100%), linear-gradient(${mix(0.92)}, ${mix(1.14)})`,
+            // Un solo canto: la luz de arriba y la de abajo van difuminadas, sin líneas que dibujen otro botón dentro.
             boxShadow: [
-              `inset 0 1.5px 1.5px ${light(0.65)}`,
-              `inset 0 -1.5px 1.5px ${light(0.35)}`,
-              `inset 0 -8px 10px -7px ${light(0.35)}`,
-              `0 0 0 0.5px ${isDark ? light(0.25) : a(0.5)}`,
-              `0 6px 16px ${isDark ? 'rgba(0,0,0,.4)' : a(0.32)}`,
+              `inset 0 6px 8px -5px ${light(0.5)}`,
+              `inset 0 -7px 9px -6px ${light(0.28)}`,
+              `0 4px 14px ${isDark ? 'rgba(0,0,0,.35)' : a(0.28)}`,
             ].join(', '),
-          } as any,
-        ]}
-      />
-      {/* la luz en los costados; sin ámbar, que sobre un color macizo ensucia */}
-      <View
-        style={[
-          fill,
-          {
-            padding: 2.5, opacity: isDark ? 0.55 : 0.6, boxSizing: 'border-box',
-            WebkitMaskImage: 'linear-gradient(#000 0 0), linear-gradient(#000 0 0)', WebkitMaskClip: 'content-box, border-box', WebkitMaskComposite: 'xor', maskImage: 'linear-gradient(#000 0 0), linear-gradient(#000 0 0)', maskClip: 'content-box, border-box', maskComposite: 'exclude',
-            backgroundImage: 'conic-gradient(from 0deg, #ffffff00 0 14%, #ffffff 20%, #ffffff00 26%, #ffffff00 28%, #a8dcff 33%, #ffffff00 39% 64%, #ffffff 70%, #ffffff00 75% 77%, #a8dcff 82%, #ffffff00 88%)',
           } as any,
         ]}
       />

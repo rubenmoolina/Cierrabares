@@ -12,6 +12,8 @@ export interface LensOptions {
   /** Lo que la lupa sobresale por arriba y por abajo, y lo que es más ancha que una opción. */
   out: number;
   extra: number;
+  /** Color de la marca normal de la fila: la lupa sale de ella y vuelve a ella. */
+  tint: string;
   /** Cómo se ve cada opción dentro de la lupa. `dragging`: la lleva el dedo; si no, es el viaje de un toque. */
   render: (i: number, dragging: boolean) => React.ReactNode;
 }

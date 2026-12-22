@@ -91,8 +91,9 @@ export function TabBar({
   const lens = useLens({
     row: rowRef,
     count: TABS.length,
-    out: 9,
-    extra: 34,
+    out: 3,
+    extra: 12,
+    tint: accent + '2A',
     // En un toque el icono viaja en gris: se colorea línea a línea al llegar, y así no se pinta dos veces.
     render: (i, held) => (
       <>

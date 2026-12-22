@@ -471,8 +471,9 @@ export function Segmented({
     row: ref,
     count: n,
     pad: SEG_PAD,
-    out: 7,
-    extra: n > 3 ? 22 : 14,
+    out: 3,
+    extra: 8,
+    tint: c.glassStrong,
     render: (i) => <Text numberOfLines={1} style={{ color: c.text, ...font, fontWeight: '700' }}>{options[i]?.label}</Text>,
   });
   const lensRef = useRef(lens);

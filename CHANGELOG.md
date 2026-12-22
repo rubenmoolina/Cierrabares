@@ -2,7 +2,7 @@
 
 ## 2.0.5 (en curso)
 
-- La lupa se mueve como una gota: el borde de delante sale primero, el de atrás lo persigue y al llegar se recoge hasta la marca, sin texto doble.
+- La lupa es más discreta: la píldora se vuelve cristal, apenas crece, se estira un poco al viajar y vuelve a ser píldora al llegar.
 - Con la barra recogida sale a la derecha un botón para escanear (web). El icono de repetir de «Repetir una reciente» lleva el color de la bebida y, al tocarlo, da una vuelta y se convierte en una marca de «apuntada». «Compartir» es de cristal azul macizo y se aplasta y rebota al pulsarlo.
 - «Compartir» es una burbuja de cristal. Los interruptores recuperan el carril fino y el botón redondo, con el efecto de cristal al cambiarlos. La barra inferior baja 9 px en iPhone: 21 hasta el borde, como las de iOS 26.
 - Corregido (iPhone): al tocar un selector o un interruptor, el contenido de la página podía desaparecer un momento. El cristal va ahora en su propia capa.
