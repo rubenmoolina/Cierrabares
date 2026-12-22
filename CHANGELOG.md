@@ -1,7 +1,8 @@
 # Cambios
 
-## 2.0.5 (en curso)
+## 2.1.0 (en curso)
 
+- Resumen: se quita el aviso de la abuela, que ya está en Ajustes.
 - Cristal: el color del canto se ajusta al tamaño, para que en los selectores pequeños no parezca pintado. Con la barra recogida, el desenfoque ya no asoma en cuadrado.
 - De noche, el botón de añadir lleva el texto oscuro en cerveza, chupito y cóctel, que en blanco casi no se leía.
 - Ajustes explica bien la vibración: también funciona en iPhone. Los litros llevan siempre «L», los meses de la gráfica salen enteros y las flechas que despliegan giran todas igual.
