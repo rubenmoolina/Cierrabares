@@ -8,7 +8,8 @@ import { ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
 import { backupLine, unsavedDrinks } from '../backup';
 import type { BackupState } from '../backup';
-import { mergeImported, parseCsv } from '../csv';
+import { importReport } from '../importReport';
+import type { ImportReport } from '../importReport';
 import { confirmAsync } from '../dialog';
 import { canPickFile, pickTextFile } from '../pickFile';
 import { notificationsSupported } from '../notifications';
@@ -25,44 +26,35 @@ interface Props {
   backup: BackupState;
   /** Guarda una copia con el menú de compartir. */
   onExport: () => void;
-  onImport: (drinks: Drink[]) => void;
+  /** Resultado de importar una copia: guarda lo nuevo y lo cuenta en un aviso. */
+  onImported: (r: ImportReport) => void;
   onClear: () => void;
 }
 
-export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, backup, onExport, onImport, onClear }: Props) {
+export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, backup, onExport, onImported, onClear }: Props) {
   const { c, isDark } = useTheme();
   const [importOpen, setImportOpen] = useState(false);
   const [abuela, setAbuela] = useState(false);
   const [text, setText] = useState('');
-  const [result, setResult] = useState<{ text: string; ok: boolean } | null>(null);
+  const [paste, setPaste] = useState(!canPickFile);
 
   async function doPick() {
     try {
       const t = await pickTextFile();
       if (t !== null) doImport(t);
     } catch {
-      setResult({ text: 'No he podido leer ese archivo. Prueba con otro o pega el texto.', ok: false });
+      onImported({ kind: 'bad', title: 'No he podido abrir ese archivo', text: 'Prueba con otro, o pega el texto de la copia.', notes: [], fresh: [] });
     }
   }
 
-  function doImport(text: string) {
-    const { drinks: parsed, errors, blanked } = parseCsv(text);
-    if (parsed.length === 0) {
-      setResult({ text: errors[0] ?? 'No he encontrado bebidas en el texto.', ok: false });
-      return;
-    }
-    const { fresh, skipped } = mergeImported(drinks, parsed);
+  function doImport(input: string) {
+    const r = importReport(drinks, input);
+    onImported(r);
+    // Si no ha entrado nada, el panel sigue abierto para probar con otra copia.
+    if (r.kind === 'bad') return;
     setText('');
-    const ignored =
-      (errors.length ? ` ${errors.length === 1 ? 'He ignorado 1 línea' : `He ignorado ${errors.length} líneas`}: ${errors[0]}` : '') +
-      (blanked ? ` ${blanked === 1 ? 'He dejado en blanco 1 dato imposible' : `He dejado en blanco ${blanked} datos imposibles`}.` : '');
-    if (fresh.length === 0) {
-      setResult({ text: `No hay nada nuevo: ${skipped === 1 ? 'esa bebida ya estaba' : `las ${skipped} bebidas ya estaban`} en la app.${ignored}`, ok: true });
-      return;
-    }
-    onImport(fresh);
-    const had = skipped > 0 ? ` ${skipped === 1 ? '1 ya estaba y no se ha repetido' : `${skipped} ya estaban y no se han repetido`}.` : '';
-    setResult({ text: `${fresh.length === 1 ? 'Importada 1 bebida nueva' : `Importadas ${fresh.length} bebidas nuevas`}.${had}${ignored}`, ok: true });
+    setPaste(!canPickFile);
+    setImportOpen(false);
   }
 
   async function doClear() {
@@ -141,18 +133,21 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
       </Group>
 
       {importOpen && (
-        <Group header={canPickFile ? 'Importar copia' : 'Pega aquí el CSV exportado'} footer="Lo que ya tengas en la app no se repite.">
-          {canPickFile ? (
-            <View style={{ padding: 14, gap: 10 }}>
-              <Button label="Elegir archivo" onPress={() => void doPick()} />
-              <Text style={{ color: c.textSecondary, fontSize: 14 }}>O pega aquí el texto de la copia:</Text>
+        <Group header="Importar copia" footer="No se borra nada de lo que tienes, y lo repetido no entra dos veces.">
+          <View style={{ padding: 14, gap: 12 }}>
+            {canPickFile ? <Button label="Elegir archivo" onPress={() => void doPick()} /> : null}
+            {paste ? null : (
+              <Pressable onPress={() => setPaste(true)} accessibilityRole="button" hitSlop={8} style={{ alignSelf: 'center', paddingVertical: 4 }}>
+                <Text style={{ color: c.accentText, fontSize: 15, fontWeight: '600' }}>Prefiero pegar el texto</Text>
+              </Pressable>
+            )}
+          </View>
+          {paste ? <TextArea value={text} onChangeText={setText} autoCapitalize="none" placeholder="Pega aquí el texto de la copia" /> : null}
+          {paste ? (
+            <View style={{ padding: 14 }}>
+              <Button label="Importar texto" kind="tinted" disabled={!text.trim()} onPress={() => doImport(text)} />
             </View>
           ) : null}
-          <TextArea value={text} onChangeText={setText} autoCapitalize="none" placeholder="fecha,tipo,marca,referencia,…" />
-          <View style={{ padding: 14, gap: 10 }}>
-            {result ? <Text style={{ color: result.ok ? c.ok : c.danger, fontSize: 14 }}>{result.text}</Text> : null}
-            <Button label="Importar texto" kind="tinted" disabled={!text.trim()} onPress={() => doImport(text)} />
-          </View>
         </Group>
       )}
 

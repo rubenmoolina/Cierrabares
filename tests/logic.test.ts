@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
 import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
+import { importReport } from '../src/importReport';
 import { backupLine, shouldAskBackup, unsavedDrinks } from '../src/backup';
 import { summarize } from '../src/asco';
 import { nightOf } from '../src/nights';
@@ -700,4 +701,22 @@ test('Cafés con alcohol, queimada, vino caliente y orujos', () => {
   assert.equal(defaultAbv({ type: 'licor', brand: 'Orujo de café', variety: 'Orujo' }), 40);
   assert.equal(defaultAbv({ type: 'licor', brand: 'Crema de orujo', variety: 'Crema' }), 17);
   assert.equal(defaultAbv({ type: 'licor', brand: 'Crema de orujo', variety: '' }), 35);
+});
+
+test('Importar: el resumen dice qué ha entrado, qué ya estaba y qué ha fallado', () => {
+  const at = new Date(2026, 11, 22, 12);
+  const two = [d({ type: 'cerveza', brand: 'Mahou', date: '2026-11-01' }), d({ type: 'vino', brand: 'Protos', date: '2026-11-05' })];
+  const csv = toCsv(two);
+  const r = importReport([], csv, at);
+  assert.deepEqual([r.kind, r.title, r.fresh.length, r.notes.length], ['ok', '2 bebidas recuperadas', 2, 0]);
+  assert.match(r.text, /Del 1 nov 2026 al 5 nov 2026\. Ahora tienes 2\./);
+  assert.equal(importReport(two, csv, at).kind, 'same');
+  const half = importReport([two[0]], csv, at);
+  assert.equal(half.title, '1 bebida recuperada');
+  assert.match(half.notes[0], /1 ya la tenías/);
+  assert.match(importReport([], csv + '\r\nhola,cerveza', at).notes[0], /1 línea no se ha podido leer\. Línea 4/);
+  assert.equal(importReport([], 'hola,que', at).title, 'Eso no es una copia de Cierrabares');
+  assert.equal(importReport([], '  ', at).title, 'Está vacío');
+  assert.equal(importReport([], toCsv([]), at).title, 'La copia no tiene bebidas');
+  assert.equal(importReport([], 'fecha,tipo\nhola,cerveza', at).title, 'No he podido leer ninguna bebida');
 });

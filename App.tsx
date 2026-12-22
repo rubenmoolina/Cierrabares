@@ -28,7 +28,8 @@ import { disableSummaryNotifications, enableSummaryNotifications } from './src/n
 import { onStorageIssue, loadAscoSeen, loadBackupState, loadDrinks, loadSeen, loadSettings, saveAscoSeen, saveBackupState, saveDrinks, saveSeen, saveSettings } from './src/storage';
 import type { Settings } from './src/storage';
 import { AscoPopup } from './src/components/Asco';
-import { addPhrase } from './src/phrases';
+import { IMPORT_PHRASES, addPhrase, pickPhrase } from './src/phrases';
+import type { ImportReport } from './src/importReport';
 import { freshCards, pruneSeen, rankFor, summarize } from './src/asco';
 import type { Rank } from './src/asco';
 import type { EarnedCard } from './src/asco';
@@ -274,6 +275,8 @@ function Main() {
     (d: Drink) => addDrink({ ...d, id: makeId(), date: todayStr(), createdAt: Date.now() }),
     [addDrink],
   );
+  // «Repetir una reciente» puede ser de hace semanas: va solo la bebida. «Repetir último» sí lo copia todo (misma fiesta, mismo sitio).
+  const repeatPlain = useCallback((d: Drink) => repeat({ ...d, notes: undefined, rating: undefined, place: undefined }), [repeat]);
 
   const remove = useCallback(
     (d: Drink) => {
@@ -290,6 +293,25 @@ function Main() {
       return n;
     });
   }, []);
+
+  const onImported = useCallback(
+    (r: ImportReport) => {
+      if (r.fresh.length) {
+        // Móvil recién estrenado: lo que entra viene de una copia, así que no está «sin guardar».
+        if (!drinksRef.current.length) patchBackup({ at: Date.now() });
+        setDrinks((prev) => [...prev, ...r.fresh]);
+      }
+      showToast({
+        title: r.title,
+        detail: [r.text, ...r.notes, pickPhrase(IMPORT_PHRASES[r.kind])].join('\n'),
+        icon: r.kind === 'ok' ? 'check' : r.kind === 'same' ? 'info' : 'x',
+        color: r.kind === 'ok' ? c.ok : r.kind === 'same' ? c.accent : c.danger,
+        // Si hay algo que leer con calma, se queda hasta que lo cierres.
+        sticky: r.kind === 'bad' || r.notes.length > 0,
+      });
+    },
+    [patchBackup, showToast, c.ok, c.accent, c.danger],
+  );
 
   const closeSheet = useCallback(() => {
     setSheet(null);
@@ -363,7 +385,7 @@ function Main() {
       !loaded
     ? []
     : [
-        <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeat} onScan={() => setScanOpen(true)} />,
+        <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeatPlain} onScan={() => setScanOpen(true)} />,
         <HistoryScreen key="history" drinks={drinks} onEdit={(d) => { setEditing(d); setSheet({ type: d.type }); }} onRepeat={repeat} onDelete={remove} onSheet={setDiarySheet} />,
         <SummaryScreen key="summary" drinks={drinks} focus={focus} settings={settings} onViewed={markSeen} onShare={(data) => setShare({ data, open: true, story: false })} />,
         <SettingsScreen
@@ -375,16 +397,12 @@ function Main() {
           onToggleNotifications={toggleNotifications}
           backup={backup}
           onExport={() => void saveCopy()}
-          onImport={(imported) => {
-            // Móvil recién estrenado: lo que entra viene de una copia, así que no está «sin guardar».
-            if (!drinks.length) patchBackup({ at: Date.now() });
-            setDrinks((prev) => [...prev, ...imported]);
-          }}
+          onImported={onImported}
           onClear={() => setDrinks([])}
         />,
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loaded, drinks, focus, notificationsOn, settings, backup, saveCopy, patchBackup, changeSettings, repeat, remove, markSeen, toggleNotifications],
+    [loaded, drinks, focus, notificationsOn, settings, backup, saveCopy, patchBackup, changeSettings, repeat, repeatPlain, remove, markSeen, toggleNotifications, onImported],
   );
 
   return (

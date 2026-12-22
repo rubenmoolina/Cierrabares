@@ -47,12 +47,28 @@ export const ADD_PHRASES: string[] = [
   'Registrada. Esta app no te juzga, pero lleva libro de cuentas.',
 ];
 
-let last = -1;
+/** Al importar una copia: ha entrado algo, ya estaba todo, o no ha entrado nada. */
+export const IMPORT_PHRASES: Record<'ok' | 'same' | 'bad', string[]> = {
+  ok: [
+    'Tu pasado ha vuelto, y viene con sed.',
+    'Todo recuperado menos la dignidad, que no venía en el archivo.',
+    'Creías que esto se había olvidado. Pues no.',
+    'Tu hígado había pedido que esta copia se perdiera.',
+    'Memoria restaurada. La de aquella noche, ni así.',
+    'El informe de daños vuelve a estar completo. Enhorabuena, supongo.',
+  ],
+  same: ['Nada nuevo: esto ya te lo habías bebido.', 'Importarla dos veces no te quita la mitad.', 'Todo estaba ya aquí. La resaca también.'],
+  bad: ['Esto no es una copia, es un posavasos.', 'He mirado dos veces y aquí no hay ni una caña.', 'Ni el camarero entiende esta letra.'],
+};
 
-/** Una frase al azar que no repite la anterior. */
-export function addPhrase(rand: () => number = Math.random): string {
-  let i = Math.floor(rand() * ADD_PHRASES.length);
-  if (i === last) i = (i + 1) % ADD_PHRASES.length;
-  last = i;
-  return ADD_PHRASES[i];
+const lastOf = new Map<string[], number>();
+
+/** Una frase al azar de la lista, sin repetir la anterior. */
+export function pickPhrase(list: string[], rand: () => number = Math.random): string {
+  let i = Math.floor(rand() * list.length);
+  if (i === lastOf.get(list)) i = (i + 1) % list.length;
+  lastOf.set(list, i);
+  return list[i];
 }
+
+export const addPhrase = (rand: () => number = Math.random): string => pickPhrase(ADD_PHRASES, rand);
