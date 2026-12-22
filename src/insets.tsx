@@ -124,6 +124,24 @@ const focusedField = (): HTMLElement | null => {
   return ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && (ae as HTMLInputElement).type !== 'checkbox' ? ae : null;
 };
 
+/**
+ * Cuánto ha subido Safari la app al abrir el teclado. Puede contarlo la vista (`offsetTop`), la posición de la app o,
+ * como en el iPhone, las dos cosas a la vez con el mismo valor: por eso se coge el mayor y no se suman.
+ */
+export function pageShift(): number {
+  const g = globalThis as any;
+  const base = g.document?.getElementById('root')?.getBoundingClientRect().top ?? 0;
+  return Math.max(0, g.visualViewport?.offsetTop ?? 0, -base);
+}
+
+/** Zona que se ve por encima del teclado, en las mismas coordenadas que da `getBoundingClientRect`. */
+export function visibleZone(): { top: number; bottom: number } {
+  const g = globalThis as any;
+  const base = g.document?.getElementById('root')?.getBoundingClientRect().top ?? 0;
+  const top = pageShift() + Math.min(0, base);
+  return { top, bottom: top + (g.visualViewport?.height ?? g.innerHeight) };
+}
+
 function publish(next: typeof NONE) {
   if (next.kb === web.kb && next.top === web.top && next.height === web.height && next.typing === web.typing) return;
   web = next;
@@ -155,9 +173,7 @@ function startWatching() {
     }
     if (!vv) return;
     full = Math.max(full, g.innerHeight);
-    // Cuánto ha subido Safari la página, medido sobre la propia app (vale tanto si mueve la vista como la página).
-    const base = doc.getElementById('root')?.getBoundingClientRect().top ?? 0;
-    const shift = Math.round(vv.offsetTop - base);
+    const shift = Math.round(pageShift());
     let visible = Math.round(vv.height);
     // Página subida sin que la vista diga que ha encogido: el teclado está, así que se usa la última altura conocida.
     if (full - visible <= 120 && shift > 60) visible = lastVisible || Math.round(full * 0.54);

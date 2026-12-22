@@ -4,7 +4,7 @@ import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
-import { onKeyboardChange, useInsets } from '../insets';
+import { onKeyboardChange, useInsets, visibleZone } from '../insets';
 import { EnterContext, Rise, flatten } from './Rise';
 import { ms } from '../motion';
 
@@ -179,9 +179,9 @@ function revealWeb(node: HTMLElement) {
   if (!box) return;
   const b = box.getBoundingClientRect();
   const f = node.getBoundingClientRect();
-  const vv = window.visualViewport;
-  const top = Math.max(b.top, vv?.offsetTop ?? 0);
-  const bottom = Math.min(b.bottom, (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight));
+  const zone = visibleZone();
+  const top = Math.max(b.top, zone.top);
+  const bottom = Math.min(b.bottom, zone.bottom);
   const by = f.top + f.height / 2 - (top + (bottom - top) * 0.45);
   if (Math.abs(by) > 6) {
     // react-native-web cambia `scrollTo` en sus listas por el suyo: se usa el del navegador.

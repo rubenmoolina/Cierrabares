@@ -177,7 +177,8 @@ function WebSheet({ open, onClose, header, children, footer, onExpand }: SheetPr
     const el = sheet.current as HTMLElement | null;
     const r = root.current as HTMLElement | null;
     if (!el || !r) return;
-    const bottom = r.getBoundingClientRect().bottom;
+    // Respecto a la app, no a la pantalla: así el desplazamiento de Safari no se cuela en la animación.
+    const bottom = r.offsetTop + r.offsetHeight;
     const now = { top: bottom - el.offsetHeight, bottom };
     const prev = st.prev;
     st.prev = now;
