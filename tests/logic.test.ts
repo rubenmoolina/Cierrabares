@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { computeBeerStats, computeStats, countBy, isCarajillo, normalize } from '../src/stats';
+import { cellAt, cellFrom, equalCells } from '../src/cells';
+import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, topBrandByKind } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
 import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
 import { importReport } from '../src/importReport';
@@ -254,6 +255,20 @@ test('Estadísticas: cada nombre guarda su categoría más habitual y Sidra sale
   ]);
   assert.equal(st.topBrands[0].type, 'sidra');
   assert.deepEqual(st.byType.map((t) => t.type), ['sidra', 'cerveza']);
+});
+
+test('Marca más consumida de cada categoría: sin cerveza ni agua, y el carajillo aparte', () => {
+  const list = [
+    d({ type: 'cerveza', brand: 'Mahou' }),
+    d({ type: 'vino', brand: 'Protos' }),
+    d({ type: 'vino', brand: 'Protos' }),
+    d({ type: 'vino', brand: 'Muga' }),
+    d({ type: 'cubata', brand: 'Barceló' }),
+    d({ type: 'chupito', brand: '' }),
+    d({ type: 'otros', brand: 'Bezoya', variety: 'Agua' }),
+  ];
+  const top = topBrandByKind(list, computeStats(list).byType.map((t) => t.type));
+  assert.deepEqual(top.map((x) => [x.type, x.brand.name, x.brand.count]), [['vino', 'Protos', 2], ['cubata', 'Barceló', 1]]);
 });
 
 test('Cerveza: grifo y botella/lata separados, sin Doble, con yonkilata y litrona', () => {
@@ -719,4 +734,13 @@ test('Importar: el resumen dice qué ha entrado, qué ya estaba y qué ha fallad
   assert.equal(importReport([], '  ', at).title, 'Está vacío');
   assert.equal(importReport([], toCsv([]), at).title, 'La copia no tiene bebidas');
   assert.equal(importReport([], 'fecha,tipo\nhola,cerveza', at).title, 'No he podido leer ninguna bebida');
+});
+
+test('Selector con casillas de distinto ancho: ida y vuelta entre posición y sitio', () => {
+  const cells = [{ x: 0, w: 60 }, { x: 60, w: 80 }, { x: 140, w: 50 }];
+  assert.deepEqual(cellAt(cells, 1), { mid: 100, w: 80 });
+  assert.equal(cellAt(cells, 0.5).mid, 65);
+  for (const p of [-0.2, 0, 0.4, 1, 1.7, 2, 2.1]) assert.ok(Math.abs(cellFrom(cells, cellAt(cells, p).mid) - p) < 1e-9);
+  const same = equalCells(4, 25);
+  assert.deepEqual(cellAt(same, 2.5), { mid: 75, w: 25 });
 });

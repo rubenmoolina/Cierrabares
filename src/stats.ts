@@ -4,6 +4,7 @@ import { DRINK_TYPES, beerServe, drinkTitle, statKind } from './types';
 import type { Drink, DrinkType, StatKind } from './types';
 import { normalize } from './text';
 import { totalsOf } from './nutrition';
+import { isWater } from './drinkable';
 
 export { normalize };
 
@@ -64,6 +65,14 @@ export function countBy(drinks: Drink[], keyFn: (d: Drink) => string | undefined
   return [...map.values()]
     .map((e) => ({ name: e.name, count: e.count, avgRating: e.rated ? e.sum / e.rated : null, type: [...e.types.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] }))
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
+}
+
+/** La marca más repetida de cada categoría, sin la cerveza (tiene sus propias estadísticas) ni el agua. */
+export function topBrandByKind(drinks: Drink[], kinds: StatKind[]): { type: StatKind; brand: Count }[] {
+  return kinds.flatMap((type) => {
+    const brand = type === 'cerveza' ? undefined : countBy(drinks.filter((d) => statKind(d) === type && !isWater(d)), (d) => d.brand)[0];
+    return brand ? [{ type, brand }] : [];
+  }).sort((a, b) => b.brand.count - a.brand.count);
 }
 
 /** Día de la semana con lunes = 0. */

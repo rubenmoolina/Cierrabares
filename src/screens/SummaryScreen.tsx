@@ -5,10 +5,10 @@ import type { ShareData } from '../components/Share';
 import { Bubble } from '../components/Bubble';
 import { HapticTap } from '../components/HapticTap';
 import { Icon } from '../components/Icon';
-import { Chevron, BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
+import { BarList, BigNumber, Chevron, ColumnChart, EmptyState, Fold, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
-import { computeBeerStats, computeStats } from '../stats';
+import { computeBeerStats, computeStats, topBrandByKind } from '../stats';
 import type { Count } from '../stats';
 import { buckets, countsAsSeen, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
@@ -63,6 +63,7 @@ export default function SummaryScreen({
   const [kind, setKind] = useState<PeriodKind>('week');
   const [showAllCards, setShowAllCards] = useState(false);
   const [showRanks, setShowRanks] = useState(false);
+  const [showBeer, setShowBeer] = useState(false);
   const [secret, setSecret] = useState(0);
   const [anchor, setAnchor] = useState<Date>(() => new Date());
 
@@ -78,6 +79,7 @@ export default function SummaryScreen({
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
+  const otherBrands = useMemo(() => topBrandByKind(list, stats.byType.map((t) => t.type)), [list, stats]);
   // Días que abarca lo que miras (hasta hoy si el periodo aún no ha acabado) para repartir la media de cada país.
   const europe = useMemo(() => {
     if (!beer || kind === 'night') return null;
@@ -264,34 +266,6 @@ export default function SummaryScreen({
 
           {beer && (
             <>
-              <Group header="Cerveza al detalle" footer="El servicio se deduce del formato: caña, copa, jarra, doble y pinta son de grifo; tercio, botellín, biberón y litro, de botella o lata.">
-                <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
-                  <BigNumber value={String(beer.total)} label={beer.total === 1 ? 'cerveza' : 'cervezas'} />
-                  <BigNumber value={fmt(beer.ml / 1000)} label="litros" />
-                  <BigNumber value={beer.avgAbv !== null ? `${fmt(beer.avgAbv)} %` : '–'} label="grad. media" />
-                </View>
-                <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 4 }}>
-                  <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 20 }}>
-                    {`${fmt(beer.perActiveDay)} por día con cerveza\u00a0· ≈\u00a0${fmt(beer.ube)} UBE\u00a0· ≈\u00a0${Math.round(beer.kcal)} kcal`}
-                    {beer.topWeekday ? `\u00a0· Más cervezas los ${WEEKDAYS[beer.topWeekday.index]} (${beer.topWeekday.count})` : ''}
-                  </Text>
-                </View>
-              </Group>
-
-              <Group header="Grifo o botella">
-                <View style={{ padding: 16, gap: 14 }}>
-                  <StackBar segments={beer.serve.map((x) => ({ color: SERVE_COLOR[x.key], value: x.count }))} />
-                  {beer.serve.map((x) => (
-                    <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                      <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVE_COLOR[x.key] }} />
-                      <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{SERVE_LABEL[x.key]}</Text>
-                      <Text style={{ color: c.textSecondary, fontSize: 14 }}>{`${fmt(x.ml / 1000)} L`}</Text>
-                      <Text style={{ color: c.text, fontSize: 15, fontWeight: '700', minWidth: 28, textAlign: 'right' }}>{x.count}</Text>
-                    </View>
-                  ))}
-                </View>
-              </Group>
-
               {europe && (
                 <Group header="Tu cerveza frente a Europa" footer="Lo que le tocaría en estos mismos días a un habitante medio de cada país (litros por persona y año, repartidos por días). Cifras aproximadas de Kirin y de asociaciones cerveceras, 2019-2024: cada fuente cuenta distinto, así que es solo para hacerse una idea.">
                   <BarList rows={europe.rows.map((r) => ({ label: r.you ? 'Tú' : r.name, value: r.litres, valueLabel: `${fmt(r.litres)} L` }))} color={beerColor} />
@@ -301,11 +275,51 @@ export default function SummaryScreen({
                 </Group>
               )}
 
-              {beer.byFormat.length > 0 && <Group header="Por formato"><BarList rows={rows(beer.byFormat, 8)} color={beerColor} /></Group>}
-              {beer.byStyle.length > 0 && <Group header="Por estilo"><BarList rows={rows(beer.byStyle, 8)} color={beerColor} /></Group>}
-              {beer.byBrand.length > 0 && <Group header="Por marca"><BarList rows={rows(beer.byBrand, 8)} color={beerColor} /></Group>}
-              {beer.topProducts.length > 0 && <Group header="Cervezas favoritas"><BarList rows={rows(beer.topProducts, 5)} color={beerColor} /></Group>}
+              {beer.byBrand.length > 0 && <Group header="Tus marcas de cerveza"><BarList rows={rows(beer.byBrand, 8)} color={beerColor} /></Group>}
+
+              <Group>
+                <Row icon={kindIcon('cerveza')} iconColor={beerColor} title="Más datos de cerveza" subtitle="Litros, grifo o botella, formato y estilo" onPress={() => setShowBeer((v) => !v)} chevron open={showBeer} />
+              </Group>
+              <Fold open={showBeer}>
+                <Group header="Cerveza al detalle" footer="El servicio se deduce del formato: caña, copa, jarra, doble y pinta son de grifo; tercio, botellín, biberón y litro, de botella o lata.">
+                  <View style={{ flexDirection: 'row', gap: 12, padding: 16 }}>
+                    <BigNumber value={String(beer.total)} label={beer.total === 1 ? 'cerveza' : 'cervezas'} />
+                    <BigNumber value={fmt(beer.ml / 1000)} label="litros" />
+                    <BigNumber value={beer.avgAbv !== null ? `${fmt(beer.avgAbv)} %` : '–'} label="grad. media" />
+                  </View>
+                  <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 4 }}>
+                    <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 20 }}>
+                      {`${fmt(beer.perActiveDay)} por día con cerveza\u00a0· ≈\u00a0${fmt(beer.ube)} UBE\u00a0· ≈\u00a0${Math.round(beer.kcal)} kcal`}
+                      {beer.topWeekday ? `\u00a0· Más cervezas los ${WEEKDAYS[beer.topWeekday.index]} (${beer.topWeekday.count})` : ''}
+                    </Text>
+                  </View>
+                </Group>
+                <Group header="Grifo o botella">
+                  <View style={{ padding: 16, gap: 14 }}>
+                    <StackBar segments={beer.serve.map((x) => ({ color: SERVE_COLOR[x.key], value: x.count }))} />
+                    {beer.serve.map((x) => (
+                      <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+                        <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVE_COLOR[x.key] }} />
+                        <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{SERVE_LABEL[x.key]}</Text>
+                        <Text style={{ color: c.textSecondary, fontSize: 14 }}>{`${fmt(x.ml / 1000)} L`}</Text>
+                        <Text style={{ color: c.text, fontSize: 15, fontWeight: '700', minWidth: 28, textAlign: 'right' }}>{x.count}</Text>
+                      </View>
+                    ))}
+                  </View>
+                </Group>
+                {beer.byFormat.length > 0 && <Group header="Por formato"><BarList rows={rows(beer.byFormat, 8)} color={beerColor} /></Group>}
+                {beer.byStyle.length > 0 && <Group header="Por estilo"><BarList rows={rows(beer.byStyle, 8)} color={beerColor} /></Group>}
+                {beer.topProducts.length > 0 && <Group header="Cervezas favoritas"><BarList rows={rows(beer.topProducts, 5)} color={beerColor} /></Group>}
+              </Fold>
             </>
+          )}
+
+          {otherBrands.length > 0 && (
+            <Group header="Marca más consumida">
+              {otherBrands.map((x) => (
+                <Row key={x.type} icon={kindIcon(x.type)} iconColor={kindTint(x.type).main} title={x.brand.name} subtitle={`${kindLabel(x.type)} · ${x.brand.count} ${x.brand.count === 1 ? 'vez' : 'veces'}`} />
+              ))}
+            </Group>
           )}
 
           {stats.topBrands.length > 0 && <Group header="Marcas más repetidas"><BarList rows={rows(stats.topBrands)} color={color} /></Group>}

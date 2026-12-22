@@ -2,6 +2,8 @@ import React, { useEffect, useRef, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { reduceMotion } from '../motion';
 import { useTheme } from '../theme';
+import { cellAt, cellFrom, equalCells } from '../cells';
+import type { Cell } from '../cells';
 import type { Lens, LensOptions } from './Lupa';
 
 /**
@@ -42,11 +44,11 @@ export const lensAllowed = () => !reduceMotion() && typeof document !== 'undefin
 interface Box {
   left: number;
   top: number;
-  itemW: number;
+  cells: Cell[];
   itemH: number;
 }
 
-export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensOptions): Lens {
+export function useLens({ row, count, fit, pad = 0, out, extra, tint, render }: LensOptions): Lens {
   const { isDark } = useTheme();
   const [box, setBox] = useState<Box | null>(null);
   const [busy, setBusy] = useState(false);
@@ -58,27 +60,32 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
   const rim = useRef<HTMLDivElement>(null);
   const gloss = useRef<HTMLDivElement>(null);
   const paint = useRef<HTMLDivElement>(null);
-  const s = useRef({ box: null as Box | null, p: 0, anims: [] as Animation[], timer: 0 as any, calm: 0 as any, raf: 0, follow: false, last: 0 }).current;
+  const s = useRef({ box: null as Box | null, p: 0, w: 0, anims: [] as Animation[], timer: 0 as any, calm: 0 as any, raf: 0, follow: false, last: 0 }).current;
 
   const rimK = () => (s.box ? fine(s.box.itemH + out * 2) : 1);
-  const W = (b: Box) => b.itemW + extra;
-  const lensX = (b: Box, p: number) => `translateX(${p * b.itemW - extra / 2}px)`;
+  /** Ancho de la lupa: el de la opción a la que va, más lo que sobresale. */
+  const W = () => s.w + extra;
+  const lensX = (mid: number) => `translateX(${mid - W() / 2}px)`;
   /**
    * El contenido va en sentido contrario y ampliado: así la lupa aumenta lo que tiene debajo. Deshace además el estirón de la
    * lupa (`sx`, `sy`), para que se deforme el vidrio y no las letras.
    */
-  const innerT = (b: Box, p: number, sx = 1, sy = 1, zoom = ZOOM) =>
-    `translateX(${W(b) / 2 - ((p + 0.5) * b.itemW * zoom) / sx}px) scale(${zoom / ZOOM / sx}, ${zoom / ZOOM / sy})`;
+  const innerT = (mid: number, sx = 1, sy = 1, zoom = ZOOM) =>
+    `translateX(${W() / 2 - (mid * zoom) / sx}px) scale(${zoom / ZOOM / sx}, ${zoom / ZOOM / sy})`;
 
   const measure = (): Box | null => {
     const r = (row.current as HTMLElement | null)?.getBoundingClientRect?.();
-    return r && r.width ? { left: r.left + pad, top: r.top + pad, itemW: (r.width - pad * 2) / count, itemH: r.height - pad * 2 } : null;
+    if (!r || !r.width) return null;
+    const left = r.left + pad;
+    const each = fit ? [...(row.current as HTMLElement).querySelectorAll('[role=button],button')].map((e) => e.getBoundingClientRect()) : [];
+    const cells = each.length === count ? each.map((e) => ({ x: e.left - left, w: e.width })) : equalCells(count, (r.width - pad * 2) / count);
+    return { left, top: r.top + pad, cells, itemH: r.height - pad * 2 };
   };
   /** Dónde va ahora mismo, también a mitad de un viaje. */
   const where = () => {
     if (!s.box || !lens.current) return s.p;
     const m = /matrix\(([^)]+)\)/.exec(getComputedStyle(lens.current).transform);
-    return m ? (parseFloat(m[1].split(',')[4]) + extra / 2) / s.box.itemW : s.p;
+    return m ? cellFrom(s.box.cells, parseFloat(m[1].split(',')[4]) + W() / 2) : s.p;
   };
   const stop = () => {
     clearTimeout(s.timer);
@@ -89,8 +96,11 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
   const place = (p: number) => {
     s.p = p;
     if (!s.box || !lens.current || !inner.current) return;
-    lens.current.style.transform = lensX(s.box, p);
-    inner.current.style.transform = innerT(s.box, p);
+    const { mid, w } = cellAt(s.box.cells, p);
+    s.w = w;
+    if (fit) lens.current.style.width = `${W()}px`;
+    lens.current.style.transform = lensX(mid);
+    inner.current.style.transform = innerT(mid);
   };
   /** Si la fila se mueve (la página se desplaza, la ficha cambia de alto), la lupa va con ella. */
   const track = () => {
@@ -113,6 +123,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
     const b = measure();
     if (!b) return false;
     s.box = b;
+    s.w = cellAt(b.cells, p).w;
     flushSync(() => {
       setBox(b);
       setBusy(true);
@@ -140,6 +151,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
   const travel = (from: number, to: number, grown: boolean, stay?: () => boolean) => {
     const b = s.box;
     if (!b) return;
+    s.w = cellAt(b.cells, to).w; // al llegar tiene su medida justa, sin deformar las esquinas
     const steps = Math.min(3, Math.abs(to - from));
     const lazy = 1 / (1 + 0.07 * Math.max(0, steps - 1)); // los viajes largos, algo más pausados
     const land = grown ? 110 : 170 + 22 * steps; // cuándo empieza a encogerse
@@ -157,12 +169,15 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
       const tail = to + (back.x - to) * calm;
       const p = (lead + tail) / 2;
       const g = Math.max(0, size.x) * calm;
-      const base = b.itemW + extra * g;
-      const w = Math.abs(lead - tail) * b.itemW + base;
-      const sx = w / W(b);
+      const a = cellAt(b.cells, lead).mid;
+      const z = cellAt(b.cells, tail).mid;
+      const mid = (a + z) / 2;
+      const base = cellAt(b.cells, p).w + extra * g;
+      const w = Math.abs(a - z) + base;
+      const sx = w / W();
       const sy = ((b.itemH + out * 2 * g) / H) * Math.pow(w / base, -0.12);
-      f.lens.push({ transform: lensX(b, p) });
-      f.inner.push({ transform: innerT(b, p, sx, sy, 1 + (ZOOM - 1) * Math.min(1, g)) });
+      f.lens.push({ transform: lensX(mid) });
+      f.inner.push({ transform: innerT(mid, sx, sy, 1 + (ZOOM - 1) * Math.min(1, g)) });
       f.shape.push({ transform: `scale(${sx}, ${sy})` });
       f.rim.push({ opacity: (REST * g + MOVING * Math.min(1, Math.abs(front.v + back.v) / 12)) * fine(H) });
       f.gloss.push({ opacity: Math.min(1, g) });
@@ -229,7 +244,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
         const shine: Keyframe[] = [];
         const colour: Keyframe[] = [];
         for (let t = 0; t <= 260; t += STEP) {
-          const sx = (b.itemW + extra * m.x) / W(b);
+          const sx = (s.w + extra * m.x) / W();
           const sy = (b.itemH + out * 2 * m.x) / (b.itemH + out * 2);
           shapes.push({ transform: `scale(${sx}, ${sy})` });
           shine.push({ opacity: Math.min(1, m.x) });
@@ -267,7 +282,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
   };
 
   if (box) {
-    const w = W(box);
+    const w = W();
     const h = box.itemH + out * 2;
     const abs: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', borderRadius: h / 2, boxSizing: 'border-box' };
     api.node = createPortal(
@@ -279,9 +294,9 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
             <div style={{ ...abs, background: isDark ? '#26263c' : '#fcfcfe' }} />
             <div ref={paint} style={{ ...abs, background: tint, opacity: GLASS_TINT }} />
             <div style={{ ...abs, overflow: 'hidden', isolation: 'isolate' }}>
-              <div ref={inner} style={{ position: 'absolute', left: 0, top: out, width: box.itemW * ZOOM * count, height: box.itemH, display: 'flex', transformOrigin: '0 50%', willChange: 'transform' }}>
+              <div ref={inner} style={{ position: 'absolute', left: 0, top: out, width: box.cells.reduce((a, b) => a + b.w, 0) * ZOOM, height: box.itemH, display: 'flex', transformOrigin: '0 50%', willChange: 'transform' }}>
                 {Array.from({ length: count }, (_, i) => (
-                  <div key={i} style={{ width: box.itemW * ZOOM, flexShrink: 0, height: box.itemH, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `scale(${ZOOM})` }}>
+                  <div key={i} style={{ width: box.cells[i].w * ZOOM, flexShrink: 0, height: box.itemH, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', transform: `scale(${ZOOM})` }}>
                     {render(i, dragging)}
                   </div>
                 ))}

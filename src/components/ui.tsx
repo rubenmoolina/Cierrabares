@@ -1,5 +1,7 @@
 import React, { startTransition, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle, useWindowDimensions } from 'react-native';
+import { cellFrom, equalCells } from '../cells';
+import type { Cell } from '../cells';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { HapticTap } from './HapticTap';
@@ -172,7 +174,10 @@ const FOLD_MS = 460;
 /** Lo que ocupa abajo la barra de pestañas, con un poco de aire. */
 const BAR_SPACE = 100;
 
-/** Web: mientras algo se despliega, la página baja con él lo justo para que se vea entero. Si tocas la pantalla, te deja a ti. */
+/** Lo que se deja a la vista encima de un bloque que no cabe entero: la fila que lo abre. */
+const ROW_SPACE = 150;
+
+/** Web: mientras algo se despliega, la página baja con él lo justo para que se vea entero, sin perder de vista la fila que lo abre. Si tocas la pantalla, te deja a ti. */
 function followDown(el: HTMLElement, time: number): () => void {
   let page: HTMLElement | null = el.parentElement;
   while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
@@ -186,7 +191,8 @@ function followDown(el: HTMLElement, time: number): () => void {
     window.removeEventListener('wheel', stop);
   };
   const step = () => {
-    const over = el.getBoundingClientRect().bottom - (window.innerHeight - BAR_SPACE);
+    const r = el.getBoundingClientRect();
+    const over = Math.min(r.bottom - (window.innerHeight - BAR_SPACE), r.top - ROW_SPACE);
     if (over > 0) scroller.scrollTop += over;
     if (performance.now() < end) raf = requestAnimationFrame(step);
     else stop();
@@ -549,15 +555,18 @@ export function Segmented({
   }, [index, value]);
   const [dragging, setDragging] = useState(false);
   const [rowW, setRowW] = useState(0);
-  const itemW = Math.max(0, rowW - SEG_PAD * 2) / n;
+  // Con muchas opciones, cada casilla mide lo que su palabra: con casillas iguales, el hueco entre palabras iba de 16 a 33 px.
+  const fit = n > 4;
+  const [own, setOwn] = useState<Cell[]>([]);
+  const cells = useMemo(() => (fit && own.filter(Boolean).length === n ? own : equalCells(n, Math.max(0, rowW - SEG_PAD * 2) / n)), [fit, own, n, rowW]);
   const pos = useRef(new Animated.Value(index)).current;
   useEffect(() => {
     if (web) return;
     spring(pos, { toValue: sel, stiffness: 260, damping: 26, mass: 1, useNativeDriver: false }).start();
   }, [sel, pos, web]);
 
-  const live = useRef({ itemW, n, left: 0, ok: false, at: index, onChange, options, value });
-  Object.assign(live.current, { itemW, n, onChange, options, value });
+  const live = useRef({ cells, n, left: 0, ok: false, at: index, onChange, options, value });
+  Object.assign(live.current, { cells, n, onChange, options, value });
   const ref = useRef<any>(null);
   const blockUntil = useRef(0);
   useSwallowClicks(ref, blockUntil);
@@ -580,6 +589,7 @@ export function Segmented({
   const lens = useLens({
     row: ref,
     count: n,
+    fit,
     pad: SEG_PAD,
     out: 3,
     extra: 8,
@@ -609,8 +619,8 @@ export function Segmented({
       },
       onPanResponderMove: (_, g) => {
         const l = live.current;
-        if (!l.ok || !l.itemW) return;
-        const p = Math.max(0, Math.min(l.n - 1, (g.moveX - l.left) / l.itemW - 0.5));
+        if (!l.ok || !l.cells[0]?.w) return;
+        const p = Math.max(0, Math.min(l.n - 1, cellFrom(l.cells, g.moveX - l.left)));
         lensRef.current.move(p);
         if (Math.round(p) !== l.at) {
           l.at = Math.round(p);
@@ -624,7 +634,8 @@ export function Segmented({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!dragging) live.current.at = sel;
 
-  const pill = { position: 'absolute' as const, left: SEG_PAD, top: SEG_PAD, bottom: SEG_PAD, width: itemW, borderRadius: 11, backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 };
+  const along = (values: number[]) => pos.interpolate({ inputRange: values.map((_, i) => i), outputRange: values });
+  const pill = { position: 'absolute' as const, left: SEG_PAD, top: SEG_PAD, bottom: SEG_PAD, width: cells[sel].w, borderRadius: 11, backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 };
   return (
     <View
       ref={ref}
@@ -635,9 +646,9 @@ export function Segmented({
     >
       {!rowW ? null : web ? (
         // Aquí no se anima nada: el viaje lo hace la lupa, en su propia capa (ver Lupa.web.tsx).
-        <View pointerEvents="none" style={[pill, { left: SEG_PAD + sel * itemW, opacity: lens.busy ? 0 : 1 }]} />
+        <View pointerEvents="none" style={[pill, { left: SEG_PAD + cells[sel].x, opacity: lens.busy ? 0 : 1 }]} />
       ) : (
-        <Animated.View pointerEvents="none" style={[pill, { transform: [{ translateX: Animated.multiply(pos, itemW) }] }]} />
+        <Animated.View pointerEvents="none" style={[pill, { width: along(cells.map((b) => b.w)), transform: [{ translateX: along(cells.map((b) => b.x)) }] }]} />
       )}
       {options.map((o, i) => {
         const active = i === sel && !lens.busy;
@@ -645,7 +656,13 @@ export function Segmented({
           <Pressable key={o.key} onPress={() => {
               if (i !== sel) lens.tap(sel, i);
               choose(i);
-            }} accessibilityRole="button" accessibilityState={{ selected: i === sel }} {...pressed(i === sel)} style={styles.segmentItem}>
+            }} accessibilityRole="button" accessibilityState={{ selected: i === sel }} {...pressed(i === sel)} style={fit ? [styles.segmentItem, styles.segmentFit] : styles.segmentItem}
+            onLayout={fit ? (e) => {
+              const { x, width } = e.nativeEvent.layout;
+              setOwn((a) => Object.assign([...a], { [i]: { x: x - SEG_PAD, w: width } }));
+            } : undefined}>
+            {/* La palabra en negrita, invisible, reserva el sitio: así al elegirla no empuja a las demás. */}
+            {fit ? <Text aria-hidden numberOfLines={1} style={[{ ...font, height: 0, fontWeight: '700', opacity: 0 }, Platform.OS === 'web' ? ({ visibility: 'hidden' } as any) : null]}>{o.label}</Text> : null}
             <Text style={{ color: active ? c.text : c.textSecondary, ...font, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );
@@ -816,4 +833,5 @@ const styles = StyleSheet.create({
   search: { flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 14, paddingHorizontal: 10.5, borderWidth: 1.5 },
   segment: { flexDirection: 'row', borderRadius: 14, padding: SEG_PAD },
   segmentItem: { flexGrow: 1, flexShrink: 1, flexBasis: 0, minWidth: 0, alignItems: 'center', justifyContent: 'center', paddingVertical: 8, borderRadius: 11, borderWidth: 1, borderColor: 'transparent' },
+  segmentFit: { flexShrink: 0, flexBasis: 'auto' },
 });

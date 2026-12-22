@@ -7,6 +7,8 @@ export interface LensOptions {
   /** La fila de opciones: de ella se miden sitio y tamaño. */
   row: React.RefObject<any>;
   count: number;
+  /** Las opciones miden cada una lo suyo: se miden sus botones. Si no, la fila se reparte por igual. */
+  fit?: boolean;
   /** Relleno de la fila a cada lado. */
   pad?: number;
   /** Lo que la lupa sobresale por arriba y por abajo, y lo que es más ancha que una opción. */
