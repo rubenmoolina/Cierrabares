@@ -48,6 +48,9 @@ const heroTint = (d: ShareData) => (d.byType[0] ? { main: NEUTRAL_TINT.main, alt
 /** Reduce un número gigante según sus cifras para que quepa en el ancho de la diapositiva. */
 const big = (base: number, n: number | string) => { const d = String(n).length; return base * (d <= 2 ? 1 : d === 3 ? 0.8 : d === 4 ? 0.62 : 0.5); };
 
+/** Tamaño para que la palabra más larga quepa en una línea del recap («Jägermeister»). */
+const word = (base: number, t: string) => Math.min(base, Math.floor(530 / Math.max(...t.split(' ').map((w) => w.length))));
+
 export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?: number; flat?: boolean }) {
   const s = width / 270;
   const hero = col(data.byType[0]?.type);
@@ -275,11 +278,11 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
         <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 36 }}>
           <View>
             <Rise index={0}><Text style={{ color: white, fontSize: 34, fontWeight: '800', letterSpacing: -1, lineHeight: 40, fontFamily: titleFont ?? roundedFont }}>Informe de daños</Text></Rise>
-            <Rise index={1}><Text style={{ color: hero, fontSize: 22, fontWeight: '800', marginTop: 8 }}>{data.period}</Text></Rise>
+            <Rise index={1}><Text style={{ color: hero, fontSize: 22, fontWeight: '800', marginTop: 8, fontFamily: titleFont ?? roundedFont }}>{data.period}</Text></Rise>
           </View>
           <View>
             <Rise index={2}><CountUp to={data.total} style={{ color: white, fontSize: big(190, data.total), fontWeight: '800', letterSpacing: -9, fontFamily: titleFont ?? roundedFont, lineHeight: big(196, data.total) }} /></Rise>
-            <Rise index={3}><Text style={{ color: hero, fontSize: 38, fontWeight: '800', marginTop: -4 }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
+            <Rise index={3}><Text style={{ color: hero, fontSize: 38, fontWeight: '800', marginTop: -4, fontFamily: titleFont ?? roundedFont }}>{data.total === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
           </View>
           <Rise index={4}>
             <View style={{ gap: 8 }}>
@@ -306,10 +309,10 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
         tint: { main: NEUTRAL_TINT.main, alt: c1 },
         node: (
           <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 36 }}>
-            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu bebida estrella</Text></Rise>
+            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700', fontFamily: titleFont ?? roundedFont }}>Tu bebida estrella</Text></Rise>
             <View>
               <Rise index={1}><View style={{ width: 70, height: 8, borderRadius: 4, backgroundColor: c1, marginBottom: 16 }} /></Rise>
-              <Rise index={2}><Text style={{ color: white, fontSize: 60, fontWeight: '800', letterSpacing: -2, lineHeight: 66 }}>{data.star.name}</Text></Rise>
+              <Rise index={2}><Text style={{ color: white, fontSize: word(60, data.star.name), fontWeight: '800', letterSpacing: -2, lineHeight: word(60, data.star.name) * 1.12, fontFamily: titleFont ?? roundedFont }}>{data.star.name}</Text></Rise>
             </View>
             <View>
               <Rise index={3}><Text style={{ color: c1, fontSize: big(150, data.star.count + 1), fontWeight: '800', letterSpacing: -6, fontFamily: titleFont ?? roundedFont, lineHeight: big(156, data.star.count + 1) }}>{`×${data.star.count}`}</Text></Rise>
@@ -325,11 +328,11 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
         tint: { main: NEUTRAL_TINT.alt, alt: NEUTRAL_TINT.main },
         node: (
           <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 36 }}>
-            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu día más movido</Text></Rise>
-            <Rise index={1}><Text style={{ color: white, fontSize: 76, fontWeight: '800', letterSpacing: -3, lineHeight: 80 }}>{data.busiest.label}</Text></Rise>
+            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700', fontFamily: titleFont ?? roundedFont }}>Tu día más movido</Text></Rise>
+            <Rise index={1}><Text style={{ color: white, fontSize: 70, fontWeight: '800', letterSpacing: -3, lineHeight: 78, fontFamily: titleFont ?? roundedFont }}>{data.busiest.label}</Text></Rise>
             <View>
               <Rise index={2}><Text style={{ color: hero, fontSize: big(190, data.busiest.count), fontWeight: '800', letterSpacing: -8, fontFamily: titleFont ?? roundedFont, lineHeight: big(196, data.busiest.count) }}>{data.busiest.count}</Text></Rise>
-              <Rise index={3}><Text style={{ color: white, fontSize: 36, fontWeight: '800' }}>{data.busiest.count === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
+              <Rise index={3}><Text style={{ color: white, fontSize: 36, fontWeight: '800', fontFamily: titleFont ?? roundedFont }}>{data.busiest.count === 1 ? 'bebida' : 'bebidas'}</Text></Rise>
               <Rise index={4}><Text style={{ color: 'rgba(255,255,255,0.8)', fontSize: 22, marginTop: 6 }}>Se te vio el plumero.</Text></Rise>
             </View>
           </View>
@@ -342,7 +345,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
         tint: { main: '#F5B83D', alt: NEUTRAL_TINT.main },
         node: (
           <View style={{ flex: 1, justifyContent: 'space-between', paddingVertical: 30 }}>
-            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700' }}>Tu Ascómetro</Text></Rise>
+            <Rise index={0}><Text style={{ color: 'rgba(255,255,255,0.85)', fontSize: 26, fontWeight: '700', fontFamily: titleFont ?? roundedFont }}>Tu Ascómetro</Text></Rise>
             <View>
               <Rise index={1}><Icon name="chapa" size={56} color="#4CC9F0" strokeWidth={1.6} /></Rise>
               <Rise index={2}><CountUp to={a.points} style={{ color: white, fontSize: big(96, a.points), fontWeight: '800', letterSpacing: -4, fontFamily: titleFont ?? roundedFont, lineHeight: big(102, a.points) }} /></Rise>
@@ -354,8 +357,8 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
                 <Rise key={k.name} index={4 + n}>
                   <View style={{ backgroundColor: 'rgba(255,255,255,0.12)', borderRadius: 22, padding: 12, borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' }}>
                     <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <Text numberOfLines={1} style={{ color: white, fontSize: 20, fontWeight: '800', flexShrink: 1 }}>{k.name}</Text>
-                      <Text style={{ color: '#F5B83D', fontSize: 18, fontWeight: '800' }}>{`${k.pts} chapas`}</Text>
+                      <Text numberOfLines={2} style={{ color: white, fontSize: 20, lineHeight: 25, fontWeight: '800', flex: 1 }}>{k.name}</Text>
+                      <Text style={{ color: '#F5B83D', fontSize: 18, fontWeight: '800', flexShrink: 0 }}>{`${k.pts} chapas`}</Text>
                     </View>
                     <Text numberOfLines={2} style={{ color: 'rgba(255,255,255,0.8)', fontSize: 15, lineHeight: 20, marginTop: 4 }}>{k.line}</Text>
                   </View>
@@ -376,7 +379,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
       tint: heroTint(data),
       node: (
         <View style={{ flex: 1, paddingTop: 30, paddingBottom: 8, gap: 22 }}>
-          <Rise index={0}><Text style={{ color: white, fontSize: tight ? 34 : 44, lineHeight: tight ? 40 : 52, fontWeight: '800', letterSpacing: tight ? -1.2 : -1.5 }}>Cómo se ha repartido</Text></Rise>
+          <Rise index={0}><Text style={{ color: white, fontSize: tight ? 32 : 42, lineHeight: tight ? 40 : 50, fontWeight: '800', letterSpacing: tight ? -1.2 : -1.5, fontFamily: titleFont ?? roundedFont }}>Cómo se ha repartido</Text></Rise>
           <View style={{ flex: 1, gap: 12, justifyContent: 'center' }}>
             {rowsT.map((t, n) => {
               const cc = col(t.type);
@@ -387,7 +390,7 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
                       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(24, (t.count / maxT) * 100)}%`, backgroundColor: cc, borderRadius: 28 }} />
                       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24 }}>
                         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap' }}>
-                          <Text style={{ color: white, fontSize: tight ? 26 : 36, lineHeight: tight ? 32 : 44, fontWeight: '800', letterSpacing: tight ? -0.5 : -0.8 }}>{kindLabel(t.type)}</Text>
+                          <Text style={{ color: white, fontSize: tight ? 26 : 36, lineHeight: tight ? 32 : 44, fontWeight: '800', letterSpacing: tight ? -0.5 : -0.8, fontFamily: titleFont ?? roundedFont }}>{kindLabel(t.type)}</Text>
                           <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: tight ? 18 : 24, fontWeight: '700', marginLeft: tight ? 9 : 12 }}>{`${Math.round((t.count / sumT) * 100)}%`}</Text>
                         </View>
                         <Text style={{ color: white, fontSize: tight ? 40 : 60, lineHeight: tight ? 46 : 68, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: tight ? -1.2 : -2 }}>{t.count}</Text>

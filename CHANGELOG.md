@@ -2,8 +2,10 @@
 
 ## 2.0.5 (en curso)
 
+- Ascómetro: las frases valen para cualquiera, sin dar por hecho que quien usa la app es un hombre. Las chapas ya ganadas se conservan.
+- Tipografía: los títulos del recap, el nombre de la bebida en las fichas y los puntos de las chapas usan la misma letra que los demás títulos y cifras.
 - El botón «Compartir» de la tarjeta lleva el mismo icono que los demás.
-- La flecha de «Importar copia» gira hacia abajo al desplegar y vuelve al recoger, y el panel se abre a la vez, sin destellos.
+- La flecha de «Importar copia» gira hacia abajo al desplegar y vuelve al recoger, y el panel se abre a la vez, sin destellos ni la fila aclarándose.
 - Importar copia: el resultado sale como aviso arriba, con cuántas bebidas han entrado, de qué fechas, cuántas ya tenías, qué ha fallado y una frase. Ya no se queda un texto fijo en Ajustes. Pegar el texto queda como segunda opción.
 - «Repetir una reciente» copia solo la bebida, sin notas, valoración ni lugar. «Repetir último» lo sigue copiando todo. Cada título dice lo que copia, y en «Repetir último» lo que más se lee es la bebida.
 - El botón pequeño de escanear, junto a la barra recogida, sale solo en Diario y Resumen: en Añadir ya está la tarjeta grande.

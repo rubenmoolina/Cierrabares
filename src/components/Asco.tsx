@@ -6,7 +6,7 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { ASCO_WARNING_SHORT, formatPts, lineFor } from '../asco';
 import type { AscoCard, EarnedCard, Rank } from '../asco';
-import { roundedFont, useTheme } from '../theme';
+import { titleFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { chapa } from '../haptics';
 import { ms, spring } from '../motion';
@@ -49,7 +49,7 @@ export function AscoCardView({ earned, card, times, locked, compact }: { earned?
     <View style={{ flexDirection: 'row', gap: 12, padding: compact ? 12 : 14, alignItems: 'center', opacity: locked ? 0.55 : 1 }}>
       <View style={{ width: 64, alignItems: 'center', gap: 2 }}>
         <Icon name="chapa" size={30} color={locked ? c.textTertiary : DIAMOND} strokeWidth={1.8} />
-        <Text style={{ color: locked ? c.textTertiary : c.text, fontSize: 15, fontWeight: '800', fontFamily: roundedFont }}>{formatPts(card.pts)}</Text>
+        <Text style={{ color: locked ? c.textTertiary : c.text, fontSize: 15, fontWeight: '800', fontFamily: titleFont }}>{formatPts(card.pts)}</Text>
       </View>
       <View style={{ flex: 1, gap: 3 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
@@ -124,9 +124,9 @@ export function AscoPopup({ cards, rankUp, onClose, onOpenSummary }: { cards: Ea
             <Animated.View style={{ transform: [{ rotate: rot }] }}>
               <Icon name="chapa" size={64} color={DIAMOND} strokeWidth={1.6} />
             </Animated.View>
-            <Text style={{ color: c.text, fontSize: 40, fontWeight: '800', fontFamily: roundedFont, letterSpacing: -1 }}>{`+${formatPts(pts)}`}</Text>
+            <Text style={{ color: c.text, fontSize: 40, fontWeight: '800', fontFamily: titleFont, letterSpacing: -1 }}>{`+${formatPts(pts)}`}</Text>
             <Text style={{ color: c.textSecondary, fontSize: 14, fontWeight: '700', marginTop: -8 }}>chapas</Text>
-            <Text style={{ color: c.text, fontSize: 22, fontWeight: '800', textAlign: 'center', lineHeight: 27 }}>{top.card.name}</Text>
+            <Text style={{ color: c.text, fontSize: 22, fontWeight: '800', textAlign: 'center', lineHeight: 28, fontFamily: titleFont }}>{top.card.name}</Text>
             <View style={{ backgroundColor: cc + '2A', borderRadius: 999, paddingHorizontal: 11, paddingVertical: 3 }}>
               <Text style={{ color: cc, fontSize: 12.5, fontWeight: '700' }}>{top.card.category}</Text>
             </View>

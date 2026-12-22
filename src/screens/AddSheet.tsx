@@ -15,7 +15,7 @@ import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { ONLY_ALCOHOL, checkDrink, matchingFormat, packagedFormat, parseMl, parseNumber, servingMl } from '../limits';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
-import { MAX_WIDTH, TINTS, useTheme } from '../theme';
+import { MAX_WIDTH, TINTS, useTheme, titleFont } from '../theme';
 import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, parsePack, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
@@ -168,7 +168,7 @@ export default function AddSheet({
             <Icon name={t} size={26} color={color} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontSize: 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
+            <Text style={{ color: c.text, fontSize: 21, fontWeight: '800', fontFamily: titleFont }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
             <Text style={{ color: c.textSecondary, fontSize: 14 }}>{expanded ? 'Todo es opcional' : 'Lo rápido primero'}</Text>
           </View>
         </View>

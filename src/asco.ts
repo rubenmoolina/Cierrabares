@@ -68,7 +68,7 @@ export function nightFacts(key: string, drinks: Drink[]): NightFacts {
 export function nightLevel(score: number): string {
   if (score < 30) return 'Calentando';
   if (score < 60) return 'Alegre';
-  if (score < 90) return 'Perjudicao';
+  if (score < 90) return 'Con un buen pedal';
   if (score < 120) return 'Como una cuba';
   if (score < 200) return 'Vas como estopa';
   return 'Leyenda del suelo del baño';
@@ -98,19 +98,19 @@ const NIGHT: Def[] = [
   { id: 'litrona', name: 'Litrona en banco de parque', category: 'Formato', pts: 400, hint: 'Una litrona', test: (f) => has(f, (d) => fmt(d, 'Litrona', 'Litro')), line: 'Litrona. Un litro de cerveza templada y tres amigos que se hacen los dignos.' },
   { id: 'yonki', name: 'Yonkilata de madrugada', category: 'Formato', pts: 300, hint: 'Una yonkilata (lata de 50 cl)', test: (f) => has(f, (d) => fmt(d, 'Yonkilata 50')), line: 'Yonkilata: bebes de una lata de medio litro con la dignidad de quien bebe del grifo.' },
   { id: 'biberon', name: 'Biberón de adulto', category: 'Formato', pts: 200, hint: 'Un biberón (20 cl)', test: (f) => has(f, (d) => fmt(d, 'Biberón 20')), line: 'Biberón de cerveza. Sigues con la teta, pero de la buena.' },
-  { id: 'lata3', name: 'Latero de guardia', category: 'Formato', pts: 200, hint: '3 latas en una noche', test: (f) => min(3, has(f, (d) => fmt(d, 'Lata 33', 'Yonkilata 50'))), line: '{n} latas aplastadas contra tu frente de héroe.' },
+  { id: 'lata3', name: 'Chatarrería de guardia', category: 'Formato', pts: 200, hint: '3 latas en una noche', test: (f) => min(3, has(f, (d) => fmt(d, 'Lata 33', 'Yonkilata 50'))), line: '{n} latas aplastadas contra tu frente, con honores.' },
   // Cubata
   { id: 'cub3', name: 'Un cubata más y me voy', category: 'Cubata', pts: 200, hint: '3 cubatas en una noche', test: (f) => min(3, f.by.cubata), line: '{n} cubatas: tu «el último» tiene menos valor que un billete de Monopoly.' },
-  { id: 'cub5', name: 'La llave no entra', category: 'Cubata', pts: 700, hint: '5 cubatas en una noche', test: (f) => min(5, f.by.cubata), line: '{n} cubatas: no atinas con la llave, cabrón, y has despertao a tu madre y a la vecina.' },
+  { id: 'cub5', name: 'La llave no entra', category: 'Cubata', pts: 700, hint: '5 cubatas en una noche', test: (f) => min(5, f.by.cubata), line: '{n} cubatas: no atinas con la llave, ababol, y has despertao a tu madre y a la vecina.' },
   { id: 'cub10', name: 'Hueles a meao', category: 'Cubata', pts: 1500, hint: '10 cubatas en una noche', test: (f) => min(10, f.by.cubata), line: '{n} cubatas: hueles a meao y a bar de a euro, y lo peor es que te sientes poeta.' },
   { id: 'cub15', name: 'Garrafón con patas', category: 'Cubata', pts: 4000, hint: '15 cubatas en una noche', test: (f) => min(15, f.by.cubata), line: '{n} cubatas. Ni el hielo ha sobrevivido; tú, de milagro.' },
   { id: 'cargado3', name: 'Cargadito de querer', category: 'Cubata', pts: 400, hint: '3 cubatas «Cargado» o «Doble»', test: (f) => min(3, has(f, (d) => d.type === 'cubata' && fmt(d, 'Cargado', 'Doble'))), line: '{n} cubatas con más licor que refresco: eso no es un cubata, es una amenaza.' },
-  { id: 'redbull', name: 'Corazón en modo Fórmula 1', category: 'Mezcla', pts: 500, hint: '2 bebidas con Red Bull', test: (f) => min(2, has(f, (d) => normalize(d.mixer ?? '').includes('red bull'))), line: '{n} con Red Bull: bailas como un robot con tos y crees que eres un DJ.' },
+  { id: 'redbull', name: 'Corazón en modo Fórmula 1', category: 'Mezcla', pts: 500, hint: '2 bebidas con Red Bull', test: (f) => min(2, has(f, (d) => normalize(d.mixer ?? '').includes('red bull'))), line: '{n} con Red Bull: bailas como un robot con tos y crees que estás pinchando tú.' },
   { id: 'gintonic', name: 'Gintonic de sobremesa pretenciosa', category: 'Cubata', pts: 300, hint: '3 gintonics en una noche', test: (f) => min(3, has(f, (d) => d.type === 'cubata' && normalize(d.variety) === 'ginebra' && normalize(d.mixer ?? '').includes('tonica'))), line: '{n} gintonics. Hablas de botánicos y aún no sabes en qué calle estás.' },
   { id: 'calimocho', name: 'Calimocho de manual', category: 'Mezcla', pts: 400, hint: 'Vino y cubata de cola en la misma noche', test: (f) => (f.by.vino > 0 && has(f, (d) => d.type === 'cubata' && normalize(d.mixer ?? '').includes('cola')) > 0 ? f.by.vino : 0), line: 'Vino y cola: tienes más mezcla que un camión de reciclaje.' },
   // Chupitos
   { id: 'shot3', name: 'Ronda del camarero', category: 'Chupito', pts: 300, hint: '3 chupitos en una noche', test: (f) => min(3, f.by.chupito), line: '{n} chupitos: ya no pides, te los ponen por no oírte.' },
-  { id: 'shot6', name: 'Cierra el garito', category: 'Chupito', pts: 900, hint: '6 chupitos en una noche', test: (f) => min(6, f.by.chupito), line: '{n} chupitos: te has hecho amigo del suelo y del que friega.' },
+  { id: 'shot6', name: 'Cierra el garito', category: 'Chupito', pts: 900, hint: '6 chupitos en una noche', test: (f) => min(6, f.by.chupito), line: '{n} chupitos: el suelo ya te llama por tu nombre, y quien lo friega también.' },
   { id: 'shot10', name: 'Hígado en huelga', category: 'Chupito', pts: 3000, hint: '10 chupitos en una noche', test: (f) => min(10, f.by.chupito), line: '{n} chupitos: tu hígado ya ha pedido el finiquito y un abogado.' },
   // Mezcla
   { id: 'tri', name: 'El triángulo de las Bermudas', category: 'Mezcla', pts: 500, hint: 'Cerveza, cubata y chupito la misma noche', test: (f) => (f.by.cerveza > 0 && f.by.cubata > 0 && f.by.chupito > 0 ? f.n : 0), line: 'Cerveza, cubata y chupito: tu estómago ha pedido el traslado.' },
@@ -118,7 +118,7 @@ const NIGHT: Def[] = [
   { id: 'mix5', name: 'Mezcla de la perdición', category: 'Mezcla', pts: 1800, hint: '5 tipos de bebida distintos en una noche', test: (f) => min(5, f.types), line: '{n} tipos de bebida: eres un laboratorio sin supervisión.' },
   // Vino y vermut
   { id: 'vino3', name: 'Sumiller de barra', category: 'Vino', pts: 200, hint: '3 copas de vino en una noche', test: (f) => min(3, f.by.vino), line: '{n} copas: ya hueles el vino por teléfono.' },
-  { id: 'botella', name: 'Botella para ti solo', category: 'Vino', pts: 600, hint: 'Una botella de vino', test: (f) => has(f, (d) => d.type === 'vino' && fmt(d, 'Botella')), line: 'Una botella entera: nadie te la ha visto compartir, ni siquiera con el vaso.' },
+  { id: 'botella', name: 'Botella sin testigos', category: 'Vino', pts: 600, hint: 'Una botella de vino', test: (f) => has(f, (d) => d.type === 'vino' && fmt(d, 'Botella')), line: 'Una botella entera: nadie te la ha visto compartir, ni siquiera con el vaso.' },
   { id: 'vermut', name: 'Vermú-tazo', category: 'Vino', pts: 200, hint: '2 vermuts en una noche', test: (f) => min(2, has(f, (d) => text(d).includes('vermut'))), line: '{n} vermuts y una sobremesa que dura hasta el telediario del lunes.' },
   // Licor
   { id: 'caraj', name: 'Carajillo de las once', category: 'Licor', pts: 100, hint: 'Un carajillo', test: (f) => has(f, isCarajillo), line: 'Carajillo: el café sin culpa, con la culpa en el vaso de al lado.' },
@@ -148,10 +148,10 @@ const NIGHT: Def[] = [
   { id: 'nochevieja', name: 'Uvas con cava', category: 'Calendario', pts: 300, hint: 'Nochevieja con 3 bebidas o más', test: (f) => (f.key.endsWith('-12-31') ? min(3, f.n) : 0), line: '{n} bebidas en Nochevieja: te comes las uvas y las del vecino.' },
   { id: 'anonuevo', name: 'Año nuevo, hígado viejo', category: 'Calendario', pts: 200, hint: 'Una bebida de madrugada del 1 de enero', test: (f) => (f.key.endsWith('-12-31') && f.drinks.some((d) => d.date.endsWith('-01-01') && (timedHour(d) ?? 99) < 6) ? 1 : 0), line: 'Año nuevo y mismo hígado: el propósito de enero ha durado cinco minutos.' },
   { id: 'sanfermin', name: 'Chupinazo con patas', category: 'Calendario', pts: 300, hint: 'Del 6 al 14 de julio con 3 bebidas o más', test: (f) => { const [, m, dd] = f.key.split('-').map(Number); return m === 7 && dd >= 6 && dd <= 14 ? min(3, f.n) : 0; }, line: '{n} bebidas en San Fermín: el blanco de tu camisa es un recuerdo.' },
-  { id: 'supersticion', name: 'Qué mala suerte, hijo', category: 'Calendario', pts: 150, hint: 'Beber un martes 13 o un viernes 13', test: (f) => { const dd = Number(f.key.split('-')[2]); return dd === 13 && (f.weekday === 1 || f.weekday === 4) ? 1 : 0; }, line: 'Martes o viernes 13: ni la sal derramada te salva, sal con cuidado.' },
+  { id: 'supersticion', name: 'Qué mala pata', category: 'Calendario', pts: 150, hint: 'Beber un martes 13 o un viernes 13', test: (f) => { const dd = Number(f.key.split('-')[2]); return dd === 13 && (f.weekday === 1 || f.weekday === 4) ? 1 : 0; }, line: 'Martes o viernes 13: ni la sal derramada te salva, sal con cuidado.' },
   { id: 'agua', name: 'Tu abuela está orgullosa', category: 'Horario', pts: 100, hint: 'Apuntar un agua', test: (f) => has(f, isWater), line: 'Un agua. Apúntatelo en la nevera, que no pasa casi nunca.' },
-  { id: 'madre', name: 'Hijo ejemplar', category: 'Lugar', pts: 150, hint: 'Poner «casa de mi madre» como lugar', test: (f) => [...f.places.keys()].some((k) => /casa de (mi madre|mama|mi mama|mis padres)/.test(k)) ? 1 : 0, line: 'En casa de tu madre y bebiendo: ya sabes lo que te va a decir mañana.' },
-  { id: 'obrero', name: 'Desayuno de obrero', category: 'Horario', pts: 150, hint: 'Un carajillo antes de las 10:00', test: (f) => f.drinks.filter((d) => isCarajillo(d) && (timedHour(d) ?? 99) >= 6 && (timedHour(d) ?? 99) < 10).length, line: 'Carajillo antes de las 10: de obra, de bar o de perdido.' },
+  { id: 'madre', name: 'Ojito derecho de tu madre', category: 'Lugar', pts: 150, hint: 'Poner «casa de mi madre» como lugar', test: (f) => [...f.places.keys()].some((k) => /casa de (mi madre|mama|mi mama|mis padres)/.test(k)) ? 1 : 0, line: 'En casa de tu madre y bebiendo: ya sabes lo que te va a decir mañana.' },
+  { id: 'obrero', name: 'Desayuno de obrero', category: 'Horario', pts: 150, hint: 'Un carajillo antes de las 10:00', test: (f) => f.drinks.filter((d) => isCarajillo(d) && (timedHour(d) ?? 99) >= 6 && (timedHour(d) ?? 99) < 10).length, line: 'Carajillo antes de las 10: de obra, de bar o de perdición.' },
   { id: 'turno', name: 'Cambio de turno', category: 'Licor', pts: 150, hint: 'Una litrona y un carajillo el mismo día', test: (f) => (has(f, (d) => fmt(d, 'Litrona', 'Litro')) > 0 && has(f, isCarajillo) > 0 ? 1 : 0), line: 'Litrona y carajillo: eso no es una noche, es un turno doble.' },
 ];
 
@@ -161,9 +161,9 @@ const PERIOD: Def[] = [
   { id: 'racha3', name: 'Tres días seguidos', category: 'Constancia', pts: 400, scope: 'period', hint: '3 días seguidos con bebida', ptest: (ds) => min(3, longestStreak(ds)), line: '{n} días seguidos: tu hígado pregunta si tienes plan B.' } as Def,
   { id: 'racha7', name: 'Siete de siete', category: 'Constancia', pts: 1500, scope: 'period', hint: '7 días seguidos con bebida', ptest: (ds) => min(7, longestStreak(ds)), line: '{n} días seguidos: tu hígado ya ha pedido tu baja voluntaria.' } as Def,
   { id: 'finde', name: 'Finde sin descanso', category: 'Calendario', pts: 300, scope: 'period', hint: 'Viernes, sábado y domingo con bebida', ptest: (ds) => (fullWeekend(ds) ? 3 : 0), line: 'Viernes, sábado y domingo: el lunes te va a mirar mal, y con razón.' } as Def,
-  { id: 'fiel', name: 'Casado con la marca', category: 'Marca', pts: 600, scope: 'period', hint: 'Una misma marca 10 veces', ptest: (ds) => min(10, topBrandCount(ds)), line: '{n} veces la misma marca: la marca debería pagarte los hijos.' } as Def,
-  { id: 'probador', name: 'Probador oficial de barra', category: 'Marca', pts: 300, scope: 'period', hint: '8 marcas distintas', ptest: (ds) => min(8, new Set(ds.map((d) => normalize(d.brand)).filter(Boolean)).size), line: '{n} marcas distintas: no tienes gusto, tienes colección.' } as Def,
-  { id: 'abonado', name: 'Abonado a la barra', category: 'Constancia', pts: 2000, scope: 'period', hint: '50 bebidas en el periodo', ptest: (ds) => min(50, ds.length), line: '{n} bebidas: el bar nombra una tapa en tu honor, la de las aceitunas tristes.' } as Def,
+  { id: 'fiel', name: 'Matrimonio con la marca', category: 'Marca', pts: 600, scope: 'period', hint: 'Una misma marca 10 veces', ptest: (ds) => min(10, topBrandCount(ds)), line: '{n} veces la misma marca: la marca debería pagarte los hijos.' } as Def,
+  { id: 'probador', name: 'Control de calidad de barra', category: 'Marca', pts: 300, scope: 'period', hint: '8 marcas distintas', ptest: (ds) => min(8, new Set(ds.map((d) => normalize(d.brand)).filter(Boolean)).size), line: '{n} marcas distintas: no tienes gusto, tienes colección.' } as Def,
+  { id: 'abonado', name: 'Abono anual de barra', category: 'Constancia', pts: 2000, scope: 'period', hint: '50 bebidas en el periodo', ptest: (ds) => min(50, ds.length), line: '{n} bebidas: el bar nombra una tapa en tu honor, la de las aceitunas tristes.' } as Def,
 ];
 
 for (const d of NIGHT) d.scope = 'night';
@@ -245,10 +245,10 @@ export function cardsForPeriod(drinks: Drink[]): EarnedCard[] {
   return out;
 }
 
-/** Frase de la tarjeta; en las muy altas termina con un «agua y a casa, campeón». */
+/** Frase de la tarjeta; en las muy altas termina con un «agua y a casa, leyenda». */
 export function lineFor(e: EarnedCard): string {
   const base = e.card.line.replace('{n}', String(e.n));
-  return e.card.pts >= 750 ? base + ' Agua y a casa, campeón.' : base;
+  return e.card.pts >= 750 ? base + ' Agua y a casa, leyenda.' : base;
 }
 
 export function formatPts(n: number): string {
@@ -357,7 +357,7 @@ export function rankFor(points: number): { rank: Rank; index: number; next: Rank
 
 /** Aviso permanente: el Ascómetro es una broma y no anima a beber. */
 export const ASCO_WARNING =
-  'Esto no te anima a beber: es una pulla. Cada nivel que subes, tu abuela te da menos propina, la que te gusta se aleja un poco más y en casa ya van haciendo la maleta. Subir de rango es dar más asco, no ganar nada.';
+  'Esto no te anima a beber: es una pulla. Cada nivel que subes, tu abuela te da menos propina, tu crush se aleja un poco más y en casa ya van haciendo la maleta. Subir de rango es dar más asco, no ganar nada.';
 export const ASCO_WARNING_SHORT = 'No te animamos a beber: cada nivel que subes, tu abuela te da menos propina y en casa te miran peor.';
 
 /** Frases escondidas: salen al tocar la insignia de tu rango en el Resumen. */

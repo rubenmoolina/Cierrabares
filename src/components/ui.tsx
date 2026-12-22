@@ -125,7 +125,8 @@ export function Row({
 }) {
   const { c } = useTheme();
   const content = (pressed: boolean) => (
-    <View style={[styles.row, pressed && { backgroundColor: c.fill }]}>
+    // Las que despliegan algo no se aclaran al tocarlas: ya responden la flecha y el panel, y las tres cosas a la vez parecían un fallo.
+    <View style={[styles.row, pressed && open === undefined && { backgroundColor: c.fill }]}>
       {icon ? (
         <View style={[styles.rowIcon, { backgroundColor: (iconColor ?? c.accent) + '26' }]}>
           <Icon name={icon} size={20} color={destructive ? c.danger : iconColor ?? c.accent} />

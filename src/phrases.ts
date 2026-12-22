@@ -26,7 +26,7 @@ export const ADD_PHRASES: string[] = [
   'Registrada. Mañana, agua y tostada.',
   'Anotada. Esto no es un hábito, es una afición.',
   'Apuntada. La app te quiere, pero te lleva la cuenta.',
-  'Guardada. Tranquilo, nadie lleva la cuenta... salvo yo.',
+  'Guardada. Tranqui, nadie lleva la cuenta... salvo yo.',
   'Hecho. Cierrabares, el notario de tus excesos.',
   'Anotada. El informe de daños te espera.',
   'Una más. Tu yo de las 8 de la mañana, ya pensando.',
