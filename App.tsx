@@ -337,6 +337,8 @@ function Main() {
   const accent = sheetType ? TINTS[sheetType].main : c.accent;
 
   // Escáner del acceso directo: lee el código, lo busca y abre la ficha ya clasificada.
+  const openScan = useCallback(() => setScanOpen(true), []);
+
   const onScanned = useCallback(
     async (raw: string) => {
       setScanOpen(false);
@@ -397,7 +399,7 @@ function Main() {
         </View>
       </View>
 
-      <TabBar pos={pos} index={tabIndex} onChange={goTo} onScrubStart={stopPager} onScrubEnd={goTo} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} hidden={diarySheet} />
+      <TabBar pos={pos} index={tabIndex} onChange={goTo} onScrubStart={stopPager} onScrubEnd={goTo} onScan={openScan} accent={accent} badge={pending.length > 0 && tab !== 'summary' ? 'summary' : null} hidden={diarySheet} />
       <AddSheet
         type={sheetType}
         editing={editing}

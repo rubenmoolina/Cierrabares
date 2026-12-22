@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import type { ShareData } from '../components/Share';
 import { Bubble } from '../components/Bubble';
@@ -16,6 +16,7 @@ import { AscoCardView, DIAMOND, RankBadge, diamondText } from '../components/Asc
 import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
 import { kindTint, roundedFont, titleFont, TINTS, useTheme } from '../theme';
+import { reduceMotion, spring } from '../motion';
 import { kindIcon, kindLabel } from '../types';
 import type { Drink } from '../types';
 
@@ -138,20 +139,7 @@ export default function SummaryScreen({
       title="Resumen"
       right={
         stats.total > 0 ? (
-          <Pressable
-            onPress={() => {
-              onShare(shareData);
-            }}
-            accessibilityRole="button"
-            accessibilityLabel="Compartir resumen"
-            style={({ pressed }) => ({ height: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, transform: [{ scale: pressed ? 0.94 : 1 }] })}
-          >
-            <Bubble color={c.accent} radius={19} />
-            <View>
-              <Icon name="share" size={20} color={c.accentText} />
-            </View>
-            <Text style={{ color: c.accentText, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
-          </Pressable>
+          <ShareButton onPress={() => onShare(shareData)} />
         ) : undefined
       }
     >
@@ -331,5 +319,48 @@ export default function SummaryScreen({
         </>
       )}
     </Screen>
+  );
+}
+
+/** «Compartir»: una gota de cristal que se aplasta al tocarla y rebota al soltar. */
+function ShareButton({ onPress }: { onPress: () => void }) {
+  const { c } = useTheme();
+  const v = useRef(new Animated.Value(0)).current; // 0 en reposo, 1 apretada
+  const native = Platform.OS !== 'web';
+  const since = useRef(0);
+  const timer = useRef<any>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const press = () => {
+    clearTimeout(timer.current);
+    since.current = Date.now();
+    spring(v, { toValue: 1, stiffness: 620, damping: 26, mass: 0.6, useNativeDriver: native }).start();
+  };
+  const release = () => {
+    // En un toque rápido, primero termina de aplastarse; si no, no habría de dónde rebotar.
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => spring(v, { toValue: 0, stiffness: 340, damping: 9, mass: 0.7, useNativeDriver: native }).start(), Math.max(0, 90 - (Date.now() - since.current)));
+  };
+  const to = (a: number) => v.interpolate({ inputRange: [0, 1], outputRange: [1, a] });
+  return (
+    <Pressable
+      onTouchStart={press}
+      onTouchEnd={release}
+      onTouchCancel={release}
+      onPress={() => {
+        // Un instante para que se vea el rebote antes de que suba la hoja.
+        if (reduceMotion()) onPress();
+        else setTimeout(onPress, 170);
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Compartir resumen"
+    >
+      <Animated.View style={{ height: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, transform: [{ scaleX: to(0.93) }, { scaleY: to(0.86) }] }}>
+        <Bubble color={c.accent} radius={19} />
+        <View>
+          <Icon name="share" size={20} color={c.accentText} />
+        </View>
+        <Text style={{ color: c.accentText, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
+      </Animated.View>
+    </Pressable>
   );
 }

@@ -3,6 +3,7 @@ import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-n
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { useLens } from './Lupa';
+import { canScan } from './Scanner';
 import { GlyphFill, Pop, waitFor } from './TabGlyph';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
@@ -34,6 +35,7 @@ export function TabBar({
   onChange,
   onScrubStart,
   onScrubEnd,
+  onScan,
   accent,
   badge,
   hidden,
@@ -43,6 +45,8 @@ export function TabBar({
   onChange: (i: number) => void;
   onScrubStart: () => void;
   onScrubEnd: (target: number, velocity: number) => void;
+  /** Botón de escanear que sale a la derecha con la barra recogida. */
+  onScan: () => void;
   accent: string;
   badge?: Tab | null;
   /** Se esconde (con fundido) mientras hay una hoja abierta encima, para que no tape su contenido. */
@@ -298,6 +302,7 @@ export function TabBar({
           </View>
           {mini ? <Pressable onPress={() => setMini(false)} accessibilityRole="button" accessibilityLabel="Abrir la barra" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} /> : null}
         </Shell>
+        {WEB && canScan ? <ScanButton show={mini} onPress={onScan} /> : null}
         {lens.node}
       </View>
     </Animated.View>
@@ -342,6 +347,37 @@ function Shell({ full, mini, miniW, slide, dark, children }: { full: number; min
           <View style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, width: R * 2 }, edge]} />
         </View>
       </View>
+    </View>
+  );
+}
+
+/** Escanear, a mano mientras la barra está recogida: ocupa el hueco que deja a la derecha. */
+function ScanButton({ show, onPress }: { show: boolean; onPress: () => void }) {
+  const { c, isDark } = useTheme();
+  const D = R * 2;
+  const fill: any = { position: 'absolute', left: 0, top: 0, right: 0, bottom: 0, borderRadius: R };
+  const move: any = {
+    opacity: show ? 1 : 0,
+    transform: [{ translateX: show ? 0 : 18 }, { scale: show ? 1 : 0.7 }],
+    transitionProperty: 'transform, opacity',
+    transitionDuration: `${ms(show ? 340 : 160)}ms, ${ms(show ? 200 : 120)}ms`,
+    transitionDelay: `${ms(show ? 60 : 0)}ms`,
+    // Al salir se pasa un pelín y vuelve, como una gota que se desprende de la barra.
+    transitionTimingFunction: show ? 'cubic-bezier(0.3, 1.45, 0.5, 1), ease-out' : 'ease-in, ease-in',
+  };
+  return (
+    <View pointerEvents={show ? 'auto' : 'none'} style={[{ position: 'absolute', right: 18, bottom: 0, width: D, height: D }, move]}>
+      <Pressable onPress={onPress} focusable={show} aria-hidden={!show} accessibilityRole="button" accessibilityLabel="Escanear" style={({ pressed }) => ({ width: D, height: D, borderRadius: R, alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.92 : 1 }] })}>
+        <View pointerEvents="none" style={[fill, { overflow: 'hidden', boxShadow: `0 12px 32px ${c.shadow}` } as any]}>
+          <View style={[fill, { backdropFilter: 'blur(34px) saturate(1.8)', WebkitBackdropFilter: 'blur(34px) saturate(1.8)' } as any]} />
+          <View style={[fill, { backgroundColor: c.glassStrong }]} />
+          <View style={[fill, { backgroundColor: isDark ? 'rgba(24,24,38,0.4)' : 'rgba(255,255,255,0.4)' }]} />
+          <View style={[fill, { borderWidth: 1, borderColor: c.glassBorder, boxShadow: `inset 0 1px 0 ${c.glassHi}` } as any]} />
+        </View>
+        <View>
+          <Icon name="scan" size={27} color={c.accent} strokeWidth={2} />
+        </View>
+      </Pressable>
     </View>
   );
 }

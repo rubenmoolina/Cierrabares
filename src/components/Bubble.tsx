@@ -11,6 +11,12 @@ export function Bubble({ color, radius }: { color: string; radius: number }) {
   const fill = [StyleSheet.absoluteFill, { borderRadius: radius }];
   if (Platform.OS !== 'web') return <View pointerEvents="none" style={[fill, { backgroundColor: color + '2B', borderWidth: 1, borderColor: color + '66' }]} />;
   const a = (n: number) => color + Math.round(n * 255).toString(16).padStart(2, '0');
+  // Cuerpo casi opaco: el color mezclado con blanco (o con la noche), no transparente.
+  const mix = (n: number) => {
+    const base = isDark ? [18, 20, 38] : [255, 255, 255];
+    const rgb = [1, 3, 5].map((i, k) => Math.round(parseInt(color.slice(i, i + 2), 16) * n + base[k] * (1 - n)));
+    return `rgba(${rgb.join(',')},0.96)`;
+  };
   const light = (n: number) => `rgba(255,255,255,${n})`;
   return (
     <View pointerEvents="none" style={fill}>
@@ -20,8 +26,8 @@ export function Bubble({ color, radius }: { color: string; radius: number }) {
           fill,
           {
             backgroundImage: isDark
-              ? `radial-gradient(120% 90% at 50% 0%, ${light(0.2)}, ${light(0)} 60%), linear-gradient(${a(0.3)}, ${a(0.18)})`
-              : `radial-gradient(90% 80% at 50% 42%, ${light(0.75)}, ${light(0)} 100%), linear-gradient(${a(0.16)}, ${a(0.26)})`,
+              ? `radial-gradient(120% 90% at 50% 0%, ${light(0.2)}, ${light(0)} 60%), linear-gradient(${mix(0.42)}, ${mix(0.26)})`
+              : `radial-gradient(90% 80% at 50% 42%, ${light(0.45)}, ${light(0)} 100%), linear-gradient(${mix(0.2)}, ${mix(0.38)})`,
             boxShadow: [
               `inset 0 1.5px 1.5px ${light(isDark ? 0.55 : 0.95)}`,
               `inset 0 -1.5px 1.5px ${light(isDark ? 0.3 : 0.9)}`,

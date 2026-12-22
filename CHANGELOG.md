@@ -2,6 +2,7 @@
 
 ## 2.0.5 (en curso)
 
+- Con la barra recogida sale a la derecha un botón para escanear (web). El icono de repetir de «Repetir una reciente» lleva el color de la bebida y, al tocarlo, da una vuelta y se convierte en una marca de «apuntada». «Compartir» es más opaco y rebota al pulsarlo.
 - «Compartir» es una burbuja de cristal. Los interruptores recuperan el carril fino y el botón redondo, con el efecto de cristal al cambiarlos. La barra inferior baja 9 px en iPhone: 21 hasta el borde, como las de iOS 26.
 - Corregido (iPhone): al tocar un selector o un interruptor, el contenido de la página podía desaparecer un momento. El cristal va ahora en su propia capa.
 - Animaciones más cortas (la lupa, alrededor de un tercio de segundo) y la barra se recoge sin rehacer medidas. Varios toques seguidos ya no hacen saltar la marca atrás.
