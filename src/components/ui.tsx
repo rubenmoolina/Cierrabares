@@ -2,6 +2,7 @@ import React, { startTransition, useContext, useEffect, useMemo, useRef, useStat
 import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
+import { HapticTap } from './HapticTap';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
 import { keyboardOpen, onKeyboardChange, useInsets, visibleZone } from '../insets';
@@ -10,6 +11,9 @@ import { usePagerLock } from './Pager';
 import { EnterContext, Rise, flatten, useSwallowClicks } from './Rise';
 import { ms, spring } from '../motion';
 import { CURVE, SHEET_ID, SHEET_MOVE, shiftOf } from '../webMotion';
+
+/** La web no traduce `accessibilityState`: sin esto, VoiceOver no dice qué opción está elegida. */
+const pressed = (on: boolean): object => (Platform.OS === 'web' ? { 'aria-pressed': on } : {});
 
 /** Pantalla con título grande al estilo iOS. */
 export function Screen({
@@ -95,6 +99,7 @@ export function Row({
   destructive,
   chevron,
   subtitleLines,
+  haptic,
 }: {
   icon?: string;
   iconColor?: string;
@@ -106,6 +111,8 @@ export function Row({
   chevron?: boolean;
   /** Líneas máximas del subtítulo (por defecto 2). */
   subtitleLines?: number;
+  /** Da un golpecito al tocarla (en iPhone; en Android lo pide quien recibe el toque). */
+  haptic?: boolean;
 }) {
   const { c } = useTheme();
   const content = (pressed: boolean) => (
@@ -137,7 +144,12 @@ export function Row({
       }}
       accessibilityRole="button"
     >
-      {({ pressed }) => content(pressed)}
+      {({ pressed }) => (
+        <>
+          {content(pressed)}
+          {haptic ? <HapticTap /> : null}
+        </>
+      )}
     </Pressable>
   );
 }
@@ -296,6 +308,7 @@ export function Chip({
       }}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
+      {...pressed(!!active)}
       style={[styles.chip, grow && { flexGrow: 1, alignItems: 'center' }, small && { minHeight: 36, paddingHorizontal: 12 }, height ? { minHeight: height } : null, { maxWidth: '100%', backgroundColor: active ? bg : c.fill }]}
     >
       <Text numberOfLines={1} style={{ color: active ? '#fff' : c.text, fontSize: small ? 13.5 : 14.5, fontWeight: active ? '700' : '500' }}>{label}</Text>
@@ -535,7 +548,7 @@ export function Segmented({
           <Pressable key={o.key} onPress={() => {
               if (i !== sel) lens.tap(sel, i);
               choose(i);
-            }} accessibilityRole="button" accessibilityState={{ selected: i === sel }} style={styles.segmentItem}>
+            }} accessibilityRole="button" accessibilityState={{ selected: i === sel }} {...pressed(i === sel)} style={styles.segmentItem}>
             <Text style={{ color: active ? c.text : c.textSecondary, ...font, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );

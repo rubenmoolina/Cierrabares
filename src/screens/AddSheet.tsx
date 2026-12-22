@@ -12,7 +12,7 @@ import { useAppHeight, useKeyboardBox, useTyping, useWinWidth, useInsets as useI
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
-import { checkDrink, matchingFormat, packagedFormat, parseMl, parseNumber, servingMl } from '../limits';
+import { ONLY_ALCOHOL, checkDrink, matchingFormat, packagedFormat, parseMl, parseNumber, servingMl } from '../limits';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
 import { MAX_WIDTH, TINTS, useTheme } from '../theme';
@@ -20,6 +20,7 @@ import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, parsePack, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
+import { MARK_MS, RepeatMark } from '../components/RepeatMark';
 import { SAVED_MS, SaveButton } from '../components/SaveButton';
 import { ms } from '../motion';
 import { SHEET_MOVE } from '../webMotion';
@@ -315,6 +316,7 @@ function FormBody({
     const r = await lookupBarcode(raw);
     setBusy(false);
     if (r.status === 'found') {
+      if (r.soft) return setLookup({ ok: false, text: `${[r.brand, r.product].filter(Boolean).join(' ')}: ${ONLY_ALCOHOL}` });
       const serving = servingMl(type, r.ml);
       applyFill({ brand: r.brand, product: r.product, abv: r.abv, ml: serving.ml }, r.can);
       set('barcode', raw);
@@ -330,7 +332,7 @@ function FormBody({
     if (!isValidDate(f.date)) return 'La fecha debe tener formato DD/MM/AAAA, por ejemplo 22/11/2026.';
     const abv = parseNumber(f.abv);
     const ml = parseMl(f.ml);
-    const wrong = checkDrink({ type, variety: f.variety, abv, ml, date: f.date }, todayStr(), editing);
+    const wrong = checkDrink({ type, brand: f.brand, product: f.product, variety: f.variety, abv, ml, date: f.date }, todayStr(), editing);
     if (wrong) return wrong;
     return {
       id: editing?.id ?? makeId(),
@@ -354,8 +356,16 @@ function FormBody({
 
   const lastSave = useRef(0);
   const [saved, setSaved] = useState(false);
+  const [repeated, setRepeated] = useState(0);
   const pendingSave = useRef<(() => void) | null>(null);
   useEffect(() => () => pendingSave.current?.(), []);
+  const later = (save: () => void, wait: number) => {
+    pendingSave.current = () => {
+      pendingSave.current = null;
+      save();
+    };
+    setTimeout(() => pendingSave.current?.(), wait);
+  };
   function submit() {
     const d = draft();
     if (typeof d === 'string') {
@@ -369,11 +379,7 @@ function FormBody({
     success();
     // Primero se ve la marca en el botón; luego se guarda y la ficha baja. Si la ficha se va antes, se guarda en ese momento.
     setSaved(true);
-    pendingSave.current = () => {
-      pendingSave.current = null;
-      onSave(d);
-    };
-    setTimeout(() => pendingSave.current?.(), SAVED_MS);
+    later(() => onSave(d), SAVED_MS);
   }
 
   const preview = (() => {
@@ -500,7 +506,7 @@ function FormBody({
   const pickBase = (b: string) => setF((p) => (baseNow === b ? { ...p, brand: '', product: '', variety: '' } : { ...p, brand: b, product: '', variety: b }));
 
   // Todo lo que decide qué se ve en la lista. El teclado no está: al abrirse solo cambian el alto y los botones.
-  const seen = [type, editing, prefill, expanded, last, history, onRepeatLast, onChangeType, color, c, f, search, online, busy, lookup, quickBrands, mixersQuick, combos, baseChips, baseBrands];
+  const seen = [type, editing, prefill, expanded, last, history, onRepeatLast, onChangeType, color, c, f, search, online, busy, lookup, quickBrands, mixersQuick, combos, baseChips, baseBrands, repeated];
 
   if (!expanded) {
     // Cóctel: lo que se pide es la receta (con ella se conoce el tamaño); en el resto, primero el formato.
@@ -556,12 +562,22 @@ function FormBody({
             {last ? (
               <Group>
                 <Row
-                  icon="repeat"
+                  icon={last.type}
                   iconColor={color}
                   title="Repetir último"
                   subtitle={[drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join(' · ')}
                   subtitleLines={1}
-                  onPress={() => onRepeatLast(last)}
+                  right={<RepeatMark color={color} n={repeated} />}
+                  haptic
+                  onPress={() => {
+                    const now = Date.now();
+                    if (now - lastSave.current < 1500) return;
+                    lastSave.current = now;
+                    success();
+                    setRepeated((n) => n + 1);
+                    // Se ve la marca y luego se cierra. Además, si la fila desapareciera ya, el iPhone no daría el golpecito.
+                    later(() => onRepeatLast(last), MARK_MS);
+                  }}
                 />
               </Group>
             ) : null}
@@ -605,7 +621,7 @@ function FormBody({
 
   return (
     <>
-      <Animated.ScrollView ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'} onScrollBeginDrag={Platform.OS === 'web' ? dismissOnDrag : undefined} showsVerticalScrollIndicator={false}>
+      <Animated.ScrollView onContentSizeChange={late} ref={scrollRef} style={scrollSize} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 12 }} keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS === 'web' ? 'none' : 'on-drag'} onScrollBeginDrag={Platform.OS === 'web' ? dismissOnDrag : undefined} showsVerticalScrollIndicator={false}>
         <Frozen deps={seen}>{() => <TapAway><FadeIn>
         {pairRow}
         {prefill && !editing ? (
@@ -734,6 +750,9 @@ function FormBody({
     </>
   );
 }
+
+/** Al desplegar la ficha, la medida del menú rápido puede llegar tarde: aquí se recoge y se ignora (en la web, sin esto daba error). */
+const late = () => {};
 
 /** No vuelve a dibujar lo de dentro mientras `deps` no cambie (por ejemplo, cuando solo sale el teclado). */
 function Frozen({ deps, children }: { deps: unknown[]; children: () => React.ReactElement }) {

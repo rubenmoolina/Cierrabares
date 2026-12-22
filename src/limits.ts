@@ -1,7 +1,10 @@
 // Lectura de números y límites razonables de una bebida. Sin dependencias de React Native.
 import { FORMATS, formatMl, packLabel, parsePack } from './types';
 import type { Drink, DrinkType } from './types';
+import { notHere } from './drinkable';
 import { normalize } from './text';
+
+export { ONLY_ALCOHOL } from './drinkable';
 
 /** Graduación máxima creíble por categoría. */
 export const MAX_ABV: Record<DrinkType, number> = { cerveza: 20, vino: 25, sidra: 15, coctel: 60, chupito: 80, cubata: 80, licor: 80, otros: 80 };
@@ -9,6 +12,7 @@ export const MAX_ABV: Record<DrinkType, number> = { cerveza: 20, vino: 25, sidra
 export const MAX_ML: Record<DrinkType, number> = { cerveza: 5000, vino: 5000, sidra: 5000, coctel: 2000, chupito: 250, cubata: 700, licor: 5000, otros: 5000 };
 export const MIN_DATE = '2000-01-01';
 const NAME: Record<DrinkType, string> = { cerveza: 'una cerveza', vino: 'un vino', sidra: 'una sidra', coctel: 'un cóctel', chupito: 'un chupito', cubata: 'el licor de un cubata', licor: 'un licor', otros: 'una bebida' };
+const of = (t: DrinkType) => `de ${NAME[t]}`.replace(/^de el /, 'del ');
 
 /** «12,5» o «12.5» → 12.5. Vacío → undefined. Cualquier otra cosa («5abc», «5-6») → NaN. */
 export function parseNumber(s: string): number | undefined {
@@ -25,7 +29,7 @@ export function parseMl(s: string): number | undefined {
 
 const isFree = (variety: string) => normalize(variety).includes('sin alcohol');
 
-type Checked = Pick<Drink, 'type' | 'variety' | 'abv' | 'ml' | 'date'>;
+type Checked = Pick<Drink, 'type' | 'variety' | 'abv' | 'ml' | 'date'> & Partial<Pick<Drink, 'brand' | 'product'>>;
 
 /** Mensaje de error si algún dato es imposible, o null. Lo que ya estaba guardado así y no se cambia (`before`) no molesta. */
 export function checkDrink(d: Checked, today: string, before?: Checked | null): string | null {
@@ -38,14 +42,17 @@ export function checkDrink(d: Checked, today: string, before?: Checked | null): 
     if (Number.isNaN(d.abv)) return 'La graduación debe ser un número, por ejemplo 5 o 12,5.';
     if (!(same && before!.abv === d.abv && before!.variety === d.variety)) {
       const max = MAX_ABV[d.type];
-      if (d.abv < 0 || d.abv > max) return `La graduación de ${NAME[d.type]} debe estar entre 0 y ${max} %.`;
+      if (d.abv < 0 || d.abv > max) return `La graduación ${of(d.type)} debe estar entre 0 y ${max} %.`;
       if (isFree(d.variety) && d.abv > 1) return 'Has elegido «Sin alcohol»: la graduación no puede pasar de 1 %.';
     }
   }
+  const renamed = !same || before!.abv !== d.abv || before!.variety !== d.variety || (before!.brand ?? '') !== (d.brand ?? '') || (before!.product ?? '') !== (d.product ?? '');
+  const no = renamed ? notHere(d) : null;
+  if (no) return no;
   if (d.ml !== undefined) {
     if (Number.isNaN(d.ml)) return 'La cantidad debe ser un número de mililitros, por ejemplo 330.';
     const max = MAX_ML[d.type];
-    if (!(same && before!.ml === d.ml) && (d.ml < 1 || d.ml > max)) return `La cantidad de ${NAME[d.type]} debe estar entre 1 y ${max} ml.`;
+    if (!(same && before!.ml === d.ml) && (d.ml < 1 || d.ml > max)) return `La cantidad ${of(d.type)} debe estar entre 1 y ${max} ml.`;
   }
   return null;
 }

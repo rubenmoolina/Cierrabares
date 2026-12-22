@@ -100,3 +100,12 @@ test('no llames a tu ex: 4 bebidas con alguna de madrugada', () => {
   const early = [at('2026-12-12', 20), at('2026-12-12', 21), at('2026-12-12', 22), at('2026-12-12', 23)];
   assert.ok(!cardsForNight(nightFacts('2026-12-12', early)).map((e) => e.card.id).includes('ex'));
 });
+
+test('el agua da su tarjeta sin sumar alcohol ni bebidas; «Agua de Valencia» sí lleva', () => {
+  const w = at('2026-12-12', 21, { type: 'otros', brand: 'Agua' });
+  const r = summarize([w]);
+  assert.deepEqual(r.tally.map((t) => t.card.id), ['agua']);
+  assert.equal(r.nights[0].facts.ube, 0);
+  assert.equal(r.nights[0].facts.n, 0);
+  assert.ok(summarize([at('2026-12-12', 21, { type: 'otros', brand: 'Agua de Valencia' })]).nights[0].facts.ube > 0);
+});

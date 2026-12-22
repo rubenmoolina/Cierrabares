@@ -257,10 +257,11 @@ function CountUp({ to, style }: { to: number; style: any }) {
 
 const SLIDE_MS = 4200;
 
-/** Recap a pantalla completa: historias que avanzan solas, con toque para saltar y cerrar con la X. */
+/** Recap a pantalla completa: historias que avanzan solas. Tocar salta, mantener pausa y la X cierra. */
 export function StoryViewer({ open, data, onClose }: { open: boolean; data: ShareData | null; onClose: () => void }) {
   const [i, setI] = useState(0);
   const progress = useRef(new Animated.Value(0)).current;
+  const hold = useRef<(on: boolean) => void>(() => {});
 
   const slides = useMemo(() => {
     if (!data) return [] as { tint: { main: string; alt: string }; node: React.ReactNode }[];
@@ -368,26 +369,28 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
 
     const rowsT = data.byType.slice(0, 6);
     const maxT = Math.max(1, ...rowsT.map((t) => t.count));
+    // Con muchas filas, letra más pequeña: si no cabe, unas filas se montan sobre otras.
+    const tight = rowsT.length > 4;
     const sumT = Math.max(1, rowsT.reduce((a, t) => a + t.count, 0));
     out.push({
       tint: heroTint(data),
       node: (
-        <View style={{ flex: 1, paddingTop: 30, paddingBottom: 8, gap: 18 }}>
-          <Rise index={0}><Text style={{ color: white, fontSize: 44, fontWeight: '800', letterSpacing: -1.5 }}>Cómo se ha repartido</Text></Rise>
+        <View style={{ flex: 1, paddingTop: 30, paddingBottom: 8, gap: 22 }}>
+          <Rise index={0}><Text style={{ color: white, fontSize: tight ? 34 : 44, lineHeight: tight ? 40 : 52, fontWeight: '800', letterSpacing: tight ? -1.2 : -1.5 }}>Cómo se ha repartido</Text></Rise>
           <View style={{ flex: 1, gap: 12, justifyContent: 'center' }}>
             {rowsT.map((t, n) => {
               const cc = col(t.type);
               return (
                 <View key={t.type} style={{ flex: 1, maxHeight: 128 }}>
-                  <Rise index={n + 1}>
-                    <View style={{ height: '100%', borderRadius: 28, overflow: 'hidden', backgroundColor: cc + '3A', justifyContent: 'center' }}>
+                  <Rise index={n + 1} style={{ flex: 1 }}>
+                    <View style={{ flex: 1, borderRadius: 28, overflow: 'hidden', backgroundColor: cc + '3A', justifyContent: 'center' }}>
                       <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: `${Math.max(24, (t.count / maxT) * 100)}%`, backgroundColor: cc, borderRadius: 28 }} />
                       <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 24 }}>
                         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap' }}>
-                          <Text style={{ color: white, fontSize: 36, fontWeight: '800', letterSpacing: -0.8 }}>{kindLabel(t.type)}</Text>
-                          <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: 24, fontWeight: '700', marginLeft: 12 }}>{`${Math.round((t.count / sumT) * 100)}%`}</Text>
+                          <Text style={{ color: white, fontSize: tight ? 26 : 36, lineHeight: tight ? 32 : 44, fontWeight: '800', letterSpacing: tight ? -0.5 : -0.8 }}>{kindLabel(t.type)}</Text>
+                          <Text style={{ color: 'rgba(255,255,255,0.92)', fontSize: tight ? 18 : 24, fontWeight: '700', marginLeft: tight ? 9 : 12 }}>{`${Math.round((t.count / sumT) * 100)}%`}</Text>
                         </View>
-                        <Text style={{ color: white, fontSize: 60, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: -2 }}>{t.count}</Text>
+                        <Text style={{ color: white, fontSize: tight ? 40 : 60, lineHeight: tight ? 46 : 68, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: tight ? -1.2 : -2 }}>{t.count}</Text>
                       </View>
                     </View>
                   </Rise>
@@ -409,17 +412,29 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
   useEffect(() => {
     if (!open || slides.length === 0) return;
     progress.setValue(0);
-    const anim = Animated.timing(progress, { toValue: 1, duration: SLIDE_MS, easing: Easing.linear, useNativeDriver: false });
-    anim.start(({ finished }) => {
-      if (!finished) return;
-      if (i >= slides.length - 1) onClose();
-      else setI(i + 1);
-    });
-    return () => anim.stop();
+    let at = 0;
+    const id = progress.addListener(({ value }) => (at = value));
+    const run = () =>
+      Animated.timing(progress, { toValue: 1, duration: SLIDE_MS * (1 - at), easing: Easing.linear, useNativeDriver: false }).start(({ finished }) => {
+        if (!finished) return;
+        if (i >= slides.length - 1) onClose();
+        else setI(i + 1);
+      });
+    // Con el dedo puesto se para donde está; al soltar sigue desde ahí.
+    hold.current = (on) => (on ? progress.stopAnimation() : run());
+    run();
+    return () => {
+      hold.current = () => {};
+      progress.removeListener(id);
+      progress.stopAnimation();
+    };
   }, [open, i, slides.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const cur = slides[Math.min(i, slides.length - 1)];
   const { pt } = useInsets();
+  // `onLongPress` aunque no haga nada: así, al soltar después de mantener, no cuenta como toque y no salta de historia.
+  const holdable = { onPressIn: () => hold.current(true), onPressOut: () => hold.current(false), onLongPress: () => {}, delayLongPress: 220 };
+  const noSelect: any = Platform.OS === 'web' ? { userSelect: 'none', WebkitTouchCallout: 'none' } : null;
 
   return (
     <Modal visible={open && !!data} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
@@ -450,8 +465,8 @@ export function StoryViewer({ open, data, onClose }: { open: boolean; data: Shar
           </EnterContext.Provider>
         </View>
         <View style={[StyleSheet.absoluteFill, { flexDirection: 'row', top: pt(96) as any }]}>
-          <Pressable style={{ flex: 1 }} onPress={() => { setI((n) => Math.max(0, n - 1)); }} accessibilityLabel="Anterior" />
-          <Pressable style={{ flex: 2 }} onPress={() => { if (i >= slides.length - 1) onClose(); else setI(i + 1); }} accessibilityLabel="Siguiente" />
+          <Pressable {...holdable} style={[{ flex: 1 }, noSelect]} onPress={() => { setI((n) => Math.max(0, n - 1)); }} accessibilityLabel="Anterior" />
+          <Pressable {...holdable} style={[{ flex: 2 }, noSelect]} onPress={() => { if (i >= slides.length - 1) onClose(); else setI(i + 1); }} accessibilityLabel="Siguiente" />
         </View>
       </View>
     </Modal>

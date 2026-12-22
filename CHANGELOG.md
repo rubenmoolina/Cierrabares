@@ -2,6 +2,14 @@
 
 ## 2.0.5 (en curso)
 
+- Solo se apuntan bebidas con alcohol y agua: los refrescos, zumos, cafés e infusiones ya no se guardan, ni escritos ni escaneados. La cerveza, el vino y la sidra «sin» siguen valiendo.
+- «Repetir último» da la misma confirmación que «Repetir una reciente»: vuelta, color y marca, y luego se cierra la ficha.
+- Corregido: si al abrir la app fallaba la lectura de las bebidas, se guardaba una lista vacía encima. Ahora avisa y no toca lo guardado.
+- Corregido: un «Agua» apuntada en Otros contaba como si llevara un 10 % de alcohol. Ahora cuenta 0 y mantiene su chapa.
+- Corregido: añadir dos bebidas distintas muy seguidas podía perder la segunda.
+- Corregido (web): VoiceOver no decía qué pestaña u opción estaba elegida.
+- Recap: mantener el dedo pausa la historia y al soltar sigue donde estaba. La última pantalla ya no monta unas filas sobre otras cuando hay cinco o seis tipos de bebida.
+- Vibran también «Repetir una reciente», «Repetir último» y «Compartir», en iPhone y en Android.
 - Corregido (web): con la barra recogida, en modo oscuro, el borde tenía trozos más brillantes.
 - Al añadir una bebida desde su ficha, el botón se hunde, sale «✓ Añadida» y la ficha se cierra. Vibra también en iPhone con iOS 26.5 o posterior, donde Apple había anulado el método anterior.
 - La lupa recupera el color del canto: 20 % quieta y hasta 60 % en movimiento.

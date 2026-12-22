@@ -5,7 +5,7 @@ import { normalize } from './text';
 import type { DrinkType } from './types';
 
 export type BarcodeResult =
-  | { status: 'found'; brand: string; product: string; abv?: number; ml?: number; type: DrinkType; variety?: string; can?: boolean }
+  | { status: 'found'; brand: string; product: string; abv?: number; ml?: number; type: DrinkType; variety?: string; can?: boolean; /** Refresco, zumo, café…: no se apunta. */ soft?: boolean }
   | { status: 'not-found' }
   | { status: 'error' };
 
@@ -28,6 +28,7 @@ export function cleanBarcode(raw: string): string {
 export interface Classified {
   type: DrinkType;
   variety?: string;
+  soft?: boolean;
 }
 
 const rx = new Map<string, RegExp>();
@@ -74,6 +75,11 @@ export function classifyProduct(categoryTags: string[], name: string, abv?: numb
     if (has(both, 'amber', 'tostada', 'dark')) return { type: 'cerveza', variety: 'Tostada' };
     return { type: 'cerveza', variety: 'Lager' };
   }
+
+  // Refrescos, zumos, cafés, lácteos… y agua. Los que declaran alcohol (seltzers) siguen adelante.
+  const strong = (abv ?? 0) >= 1 || has(tags.replace(/non-alcoholic[a-z-]*/g, ''), 'alcoholic-beverages', 'spirits?', 'liqueurs?', 'licor(es)?', 'distilled');
+  if (!strong && has(tags, 'sodas?', 'colas?', 'soft-drinks', 'carbonated-drinks', 'energy-drinks', 'juices?', 'fruit-juices', 'nectars', 'teas?', 'iced-teas', 'herbal-teas', 'coffees?', 'milks?', 'dairies', 'tonic-water', 'tonics', 'flavou?red-waters')) return { type: 'otros', soft: true };
+  if (!strong && has(tags, 'waters', 'spring-waters', 'mineral-waters')) return { type: 'otros', variety: 'Agua' };
 
   if (has(both, 'cocktails?', 'coctel', 'combinado')) return { type: 'coctel' };
 
@@ -127,7 +133,7 @@ export async function lookupBarcode(raw: string): Promise<BarcodeResult> {
     if (!brand && !product) return { status: 'not-found' };
     const tags = Array.isArray(p.categories_tags) ? p.categories_tags.map(String) : [];
     const cls = classifyProduct(tags, `${product} ${String(p.generic_name ?? '')}`, abv);
-    return { status: 'found', brand, product, abv, ml: parseQuantity(p.quantity), type: cls.type, variety: cls.variety, can: isCan(`${p.packaging ?? ''} ${Array.isArray(p.packaging_tags) ? p.packaging_tags.join(' ') : ''} ${JSON.stringify(p.packagings ?? '')} ${product} ${p.quantity ?? ''}`) };
+    return { status: 'found', brand, product, abv, ml: parseQuantity(p.quantity), type: cls.type, variety: cls.variety, soft: cls.soft, can: isCan(`${p.packaging ?? ''} ${Array.isArray(p.packaging_tags) ? p.packaging_tags.join(' ') : ''} ${JSON.stringify(p.packagings ?? '')} ${product} ${p.quantity ?? ''}`) };
   } catch {
     return { status: 'error' };
   } finally {

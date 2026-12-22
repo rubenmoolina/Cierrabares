@@ -17,7 +17,7 @@ import SettingsScreen from './src/screens/SettingsScreen';
 import SummaryScreen from './src/screens/SummaryScreen';
 import type { SummaryFocus } from './src/screens/SummaryScreen';
 import { lookupBarcode } from './src/barcode';
-import { servingMl } from './src/limits';
+import { ONLY_ALCOHOL, servingMl } from './src/limits';
 import { loadExtraCatalog } from './src/catalog/remote';
 import { shouldAskBackup, unsavedDrinks } from './src/backup';
 import type { BackupState } from './src/backup';
@@ -140,6 +140,7 @@ function Main() {
     () =>
       onStorageIssue((issue) => {
         const text = {
+          'read-failed': ['No he podido abrir tus bebidas', 'Siguen guardadas. Cierra la app y vuelve a abrirla. Lo que apuntes ahora no se guardará, para no pisar lo que tenías.'],
           corrupt: ['No he podido leer tus datos guardados', 'Se ha guardado una copia en este dispositivo. Si faltan bebidas, no añadas más y pásasela a quien te ayuda con la app.'],
           'unreadable-entries': ['Algunas bebidas no se han podido leer', 'Se ha guardado una copia por si hace falta recuperarlas.'],
           'save-failed': ['No se está guardando', 'El almacenamiento está lleno o bloqueado. Exporta una copia desde Ajustes para no perder tus bebidas.'],
@@ -255,15 +256,8 @@ function Main() {
     [showToast],
   );
 
-  const lastSheetAdd = useRef(0);
   const saveFromSheet = useCallback(
     (d: Drink) => {
-      if (!editing) {
-        // Un doble toque rápido en «Añadir» no debe guardar la bebida dos veces.
-        const now = Date.now();
-        if (now - lastSheetAdd.current < 1500) return;
-        lastSheetAdd.current = now;
-      }
       if (editing) {
         setDrinks((prev) => prev.map((x) => (x.id === d.id ? d : x)));
         showToast({ title: 'Guardado', text: drinkTitle(d), icon: d.type, color: TINTS[d.type].main });
@@ -345,6 +339,10 @@ function Main() {
       const code = raw.replace(/\D/g, '');
       showToast({ title: 'Buscando el código…', text: code, icon: 'scan', color: c.accent });
       const r = await lookupBarcode(code);
+      if (r.status === 'found' && r.soft) {
+        showToast({ title: 'Eso no se apunta', text: `${[r.brand, r.product].filter(Boolean).join(' ')}: ${ONLY_ALCOHOL}`, icon: 'info', color: c.accent });
+        return;
+      }
       setEditing(null);
       if (r.status === 'found') {
         const serving = servingMl(r.type, r.ml);

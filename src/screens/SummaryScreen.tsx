@@ -3,6 +3,7 @@ import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import type { ShareData } from '../components/Share';
 import { Bubble } from '../components/Bubble';
+import { HapticTap } from '../components/HapticTap';
 import { Icon } from '../components/Icon';
 import { BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
@@ -17,6 +18,7 @@ import type { Settings } from '../storage';
 import type { PeriodKind } from '../summaries';
 import { kindTint, roundedFont, titleFont, TINTS, useTheme } from '../theme';
 import { reduceMotion, spring } from '../motion';
+import { tapFeedback } from '../haptics';
 import { kindIcon, kindLabel } from '../types';
 import type { Drink } from '../types';
 
@@ -324,7 +326,6 @@ export default function SummaryScreen({
 
 /** «Compartir»: una gota de cristal que se aplasta al tocarla y rebota al soltar. */
 function ShareButton({ onPress }: { onPress: () => void }) {
-  const { c } = useTheme();
   const v = useRef(new Animated.Value(0)).current; // 0 en reposo, 1 apretada
   const native = Platform.OS !== 'web';
   const since = useRef(0);
@@ -348,6 +349,7 @@ function ShareButton({ onPress }: { onPress: () => void }) {
       onTouchEnd={release}
       onTouchCancel={release}
       onPress={() => {
+        tapFeedback();
         // Un instante para que se vea el rebote antes de que suba la hoja.
         if (reduceMotion()) onPress();
         else setTimeout(onPress, 300);
@@ -362,6 +364,7 @@ function ShareButton({ onPress }: { onPress: () => void }) {
         </View>
         <Text style={{ color: '#fff', fontSize: 16, fontWeight: '800' }}>Compartir</Text>
       </Animated.View>
+      <HapticTap />
     </Pressable>
   );
 }

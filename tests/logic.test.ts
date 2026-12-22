@@ -655,3 +655,37 @@ test('recuerda la copia solo cuando hace falta y sin insistir', () => {
   assert.match(backupLine(many(1, now), never), /Nunca.*1 bebida sin guardar/);
   assert.match(backupLine(many(3, now - day), { at: now, askedAt: 0 }), /todo guardado/);
 });
+
+test('Solo alcohol y agua: refrescos, cafés e infusiones no entran en ninguna categoría', () => {
+  const chk = (over: Partial<Drink>) => checkDrink({ type: 'licor', variety: '', date: '2026-01-01', ...over } as Drink, '2026-12-22');
+  for (const type of ['cerveza', 'vino', 'chupito', 'cubata', 'licor', 'otros'] as const)
+    for (const brand of ['Coca-Cola', 'Coca Cola Zero', 'Fanta', 'Aquarius limón', 'Zumo de piña', 'Café con leche', 'Té verde', 'Red Bull', 'Mosto']) assert.match(chk({ type, brand }) ?? '', /alcohol/, `${type} ${brand}`);
+  assert.ok(chk({ type: 'otros', brand: 'Manzanilla' }));
+  assert.ok(chk({ type: 'licor', brand: 'Manzanilla' }));
+  assert.equal(chk({ type: 'vino', brand: 'Manzanilla' }), null); // la de Sanlúcar
+  assert.equal(chk({ type: 'vino', brand: 'La Guita', product: 'Manzanilla' }), null);
+  assert.ok(chk({ type: 'otros', brand: 'Algo raro' })); // pide la graduación
+  assert.equal(chk({ type: 'otros', brand: 'Algo raro', abv: 7 }), null);
+  assert.ok(chk({ type: 'licor', brand: 'Algo raro', abv: 0 }));
+  for (const brand of ['Agua', 'Agua con gas', 'Bezoya']) assert.equal(chk({ type: 'otros', brand }), null);
+  assert.equal(chk({ type: 'cerveza', brand: 'Ámbar', variety: 'Sin alcohol', abv: 0 }), null);
+  for (const over of [{ type: 'otros', variety: 'Sake' }, { type: 'coctel', variety: 'Café irlandés' }, { type: 'licor', brand: 'Licor de café' }, { type: 'coctel', variety: 'Agua de Valencia' }, { type: 'coctel', variety: 'Limonada con vodka' }] as Partial<Drink>[]) assert.equal(chk(over), null, JSON.stringify(over));
+});
+
+test('Solo alcohol y agua: todo el catálogo se puede apuntar', () => {
+  for (const { key } of DRINK_TYPES)
+    for (const q of ['', ...'abcdefghijklmnopqrstuvwxyz0123456789'])
+      for (const s of searchCatalog(key, q, 5000)) {
+        const f = s.fill;
+        assert.equal(checkDrink({ type: key, brand: f.brand, product: f.product, variety: f.variety ?? '', abv: f.abv, ml: undefined, date: '2026-01-01' }, '2026-12-22'), null, `${key}: ${s.title}`);
+      }
+});
+
+test('Escáner: los refrescos no se apuntan, el agua sí y los seltzers también', () => {
+  assert.equal(classifyProduct(['en:beverages', 'en:carbonated-drinks', 'en:sodas', 'en:colas'], 'Coca-Cola').soft, true);
+  assert.equal(classifyProduct(['en:beverages', 'en:non-alcoholic-beverages', 'en:fruit-juices'], 'Zumo de naranja').soft, true);
+  assert.deepEqual(classifyProduct(['en:beverages', 'en:waters', 'en:spring-waters'], 'Bezoya'), { type: 'otros', variety: 'Agua' });
+  assert.equal(classifyProduct(['en:alcoholic-beverages', 'en:carbonated-drinks'], 'Hard Seltzer', 5).soft, undefined);
+  assert.equal(classifyProduct(['en:beverages', 'en:beers', 'en:non-alcoholic-beers'], 'Free Damm', 0).type, 'cerveza');
+  assert.equal(classifyProduct(['en:alcoholic-beverages', 'en:gins'], 'Beefeater', 40).variety, 'Ginebra');
+});

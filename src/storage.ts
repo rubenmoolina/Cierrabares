@@ -21,11 +21,13 @@ export interface Settings {
   haptics: boolean;
 }
 
-export type StorageIssue = 'corrupt' | 'unreadable-entries' | 'save-failed';
+export type StorageIssue = 'read-failed' | 'corrupt' | 'unreadable-entries' | 'save-failed';
 
 const listeners = new Set<(issue: StorageIssue) => void>();
 const queued: StorageIssue[] = [];
 let saveFailedReported = false;
+/** Falso si al abrir no se pudieron leer las bebidas: hasta reabrir la app no se guarda nada encima. */
+let readable = true;
 
 /** Avisos sobre el almacenamiento. Los que ocurren antes de suscribirse se entregan al suscribirse. */
 export function onStorageIssue(fn: (issue: StorageIssue) => void): () => void {
@@ -76,8 +78,11 @@ async function writeJson(key: string, value: unknown): Promise<void> {
 export async function loadDrinks(): Promise<Drink[]> {
   let raw: string | null = null;
   try {
-    raw = await AsyncStorage.getItem(KEY);
+    raw = await AsyncStorage.getItem(KEY).catch(() => AsyncStorage.getItem(KEY)); // un segundo intento
   } catch {
+    // Las bebidas pueden seguir ahí aunque ahora no se lean: guardar la lista vacía las borraría.
+    readable = false;
+    report('read-failed');
     return [];
   }
   if (!raw) return [];
@@ -115,7 +120,9 @@ export async function loadDrinks(): Promise<Drink[]> {
   return out;
 }
 
-export const saveDrinks = (drinks: Drink[]) => writeJson(KEY, drinks);
+export const saveDrinks = async (drinks: Drink[]) => {
+  if (readable) await writeJson(KEY, drinks);
+};
 
 export async function loadSeen(): Promise<string[]> {
   const v = await readJson(SEEN_KEY);

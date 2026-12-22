@@ -287,7 +287,7 @@ export function TabBar({
                 onFocus={() => mini && setMini(false)}
                 accessibilityRole="tab"
                 accessibilityLabel={t.label}
-                accessibilityState={{ selected: i === active }}
+                aria-selected={i === active} // la web no traduce accessibilityState
                 style={{ flex: 1, alignItems: 'center', paddingVertical: PAD, ...(WEB ? ({ opacity: mini && i !== active ? 0 : 1, transitionProperty: 'opacity', transitionDuration: `${ms(140)}ms` } as any) : null) }}
               >
                 <Pop on={lit && i === active} wait={byLens.current ? 0 : wait.current}>

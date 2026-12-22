@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { Animated, Easing, Platform } from 'react-native';
+import type { StyleProp, ViewStyle } from 'react-native';
 import { ms } from '../motion';
 
 const useNative = Platform.OS !== 'web';
@@ -8,7 +9,7 @@ const useNative = Platform.OS !== 'web';
 export const EnterContext = createContext(0);
 
 /** Entrada suave: sube unos píxeles y aparece. Se repite cada vez que se entra en la pestaña. */
-export function Rise({ index = 0, children }: { index?: number; children: React.ReactNode }) {
+export function Rise({ index = 0, children, style }: { index?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   const key = useContext(EnterContext);
   const v = useRef(new Animated.Value(1)).current;
   const first = useRef(true);
@@ -35,13 +36,13 @@ export function Rise({ index = 0, children }: { index?: number; children: React.
 
   return (
     <Animated.View
-      style={{
+      style={[style, {
         opacity: v,
         transform: [
           { translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) },
           { scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) },
         ],
-      }}
+      }]}
     >
       {children}
     </Animated.View>

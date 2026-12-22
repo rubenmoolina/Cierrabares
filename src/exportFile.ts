@@ -27,6 +27,7 @@ export async function exportCsv(csv: string, filename: string): Promise<boolean>
   document.body.appendChild(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  // Safari puede cancelar la descarga si la dirección desaparece en el acto.
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
   return true;
 }

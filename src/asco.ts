@@ -3,6 +3,7 @@
 import { isCarajillo } from './types';
 import type { Drink, DrinkType } from './types';
 import { drinkMetrics, hasAlcohol } from './nutrition';
+import { isWater } from './drinkable';
 import { normalize } from './text';
 import { groupNights, nightOf, timedHour } from './nights';
 import { weekdayIndex } from './stats';
@@ -45,7 +46,9 @@ export function nightFacts(key: string, drinks: Drink[]): NightFacts {
   let weighted = 0;
   const hours: number[] = [];
   const places = new Map<string, number>();
-  for (const d of drinks) {
+  // El agua tiene su tarjeta, pero ni suma bebidas ni alcohol.
+  const real = drinks.filter((d) => !isWater(d));
+  for (const d of real) {
     by[d.type] += 1;
     const u = drinkMetrics(d).ube;
     ube += u;
@@ -58,7 +61,7 @@ export function nightFacts(key: string, drinks: Drink[]): NightFacts {
   const types = Object.values(by).filter((x) => x > 0).length;
   const bonus = 1 + Math.min(0.4, Math.max(0, types - 2) * 0.1);
   const [y, m, d] = key.split('-').map(Number);
-  return { key, drinks, n: drinks.length, by, types, ube, score: weighted * 10 * bonus, weekday: weekdayIndex(dateToStr(new Date(y, m - 1, d))), hours, places };
+  return { key, drinks, n: real.length, by, types, ube, score: weighted * 10 * bonus, weekday: weekdayIndex(dateToStr(new Date(y, m - 1, d))), hours, places };
 }
 
 /** Nombre de la noche según lo cargada que ha ido. */
@@ -146,7 +149,7 @@ const NIGHT: Def[] = [
   { id: 'anonuevo', name: 'Año nuevo, hígado viejo', category: 'Calendario', pts: 200, hint: 'Una bebida de madrugada del 1 de enero', test: (f) => (f.key.endsWith('-12-31') && f.drinks.some((d) => d.date.endsWith('-01-01') && (timedHour(d) ?? 99) < 6) ? 1 : 0), line: 'Año nuevo y mismo hígado: el propósito de enero ha durado cinco minutos.' },
   { id: 'sanfermin', name: 'Chupinazo con patas', category: 'Calendario', pts: 300, hint: 'Del 6 al 14 de julio con 3 bebidas o más', test: (f) => { const [, m, dd] = f.key.split('-').map(Number); return m === 7 && dd >= 6 && dd <= 14 ? min(3, f.n) : 0; }, line: '{n} bebidas en San Fermín: el blanco de tu camisa es un recuerdo.' },
   { id: 'supersticion', name: 'Qué mala suerte, hijo', category: 'Calendario', pts: 150, hint: 'Beber un martes 13 o un viernes 13', test: (f) => { const dd = Number(f.key.split('-')[2]); return dd === 13 && (f.weekday === 1 || f.weekday === 4) ? 1 : 0; }, line: 'Martes o viernes 13: ni la sal derramada te salva, sal con cuidado.' },
-  { id: 'agua', name: 'Tu abuela está orgullosa', category: 'Horario', pts: 100, hint: 'Apuntar un agua', test: (f) => has(f, (d) => d.type === 'otros' && /\bagua\b/.test(text(d))), line: 'Un agua. Apúntatelo en la nevera, que no pasa casi nunca.' },
+  { id: 'agua', name: 'Tu abuela está orgullosa', category: 'Horario', pts: 100, hint: 'Apuntar un agua', test: (f) => has(f, isWater), line: 'Un agua. Apúntatelo en la nevera, que no pasa casi nunca.' },
   { id: 'madre', name: 'Hijo ejemplar', category: 'Lugar', pts: 150, hint: 'Poner «casa de mi madre» como lugar', test: (f) => [...f.places.keys()].some((k) => /casa de (mi madre|mama|mi mama|mis padres)/.test(k)) ? 1 : 0, line: 'En casa de tu madre y bebiendo: ya sabes lo que te va a decir mañana.' },
   { id: 'obrero', name: 'Desayuno de obrero', category: 'Horario', pts: 150, hint: 'Un carajillo antes de las 10:00', test: (f) => f.drinks.filter((d) => isCarajillo(d) && (timedHour(d) ?? 99) >= 6 && (timedHour(d) ?? 99) < 10).length, line: 'Carajillo antes de las 10: de obra, de bar o de perdido.' },
   { id: 'turno', name: 'Cambio de turno', category: 'Licor', pts: 150, hint: 'Una litrona y un carajillo el mismo día', test: (f) => (has(f, (d) => fmt(d, 'Litrona', 'Litro')) > 0 && has(f, isCarajillo) > 0 ? 1 : 0), line: 'Litrona y carajillo: eso no es una noche, es un turno doble.' },
@@ -263,15 +266,18 @@ export interface AscoSummary {
   top: EarnedCard | null;
 }
 
+/** Las bebidas sin alcohol no dan chapas; el agua sí, la suya. */
+const counts = (d: Drink) => hasAlcohol(d) || isWater(d);
+
 export function summarize(all_: Drink[]): AscoSummary {
-  const drinks = all_.filter(hasAlcohol); // las bebidas sin alcohol no dan chapas
+  const drinks = all_.filter(counts);
   const nights = [...groupNights(drinks).entries()]
     .sort((a, b) => a[0].localeCompare(b[0]))
     .map(([key, ds]) => {
       const facts = nightFacts(key, ds);
       return { key, facts, level: nightLevel(facts.score), cards: cardsForNight(facts) };
     });
-  const periodCards = cardsForPeriod(drinks);
+  const periodCards = cardsForPeriod(drinks.filter(hasAlcohol));
   const all = [...nights.flatMap((n) => n.cards), ...periodCards];
   const map = new Map<string, { card: AscoCard; times: number; sample: EarnedCard }>();
   for (const e of all) {
@@ -295,7 +301,7 @@ export function summarize(all_: Drink[]): AscoSummary {
 
 /** Tarjetas de la noche que aún no se habían avisado. `seen` guarda «noche:id». */
 export function freshCards(drinks: Drink[], night: string, seen: string[]): EarnedCard[] {
-  const ds = drinks.filter((d) => hasAlcohol(d) && nightOf(d) === night);
+  const ds = drinks.filter((d) => counts(d) && nightOf(d) === night);
   if (ds.length === 0) return [];
   return cardsForNight(nightFacts(night, ds))
     .filter((e) => !seen.includes(`${night}:${e.card.id}`))
@@ -308,7 +314,7 @@ export function freshCards(drinks: Drink[], night: string, seen: string[]): Earn
  */
 export function pruneSeen(drinks: Drink[], seen: string[]): string[] {
   const earned = new Map<string, Set<string>>();
-  for (const [key, ds] of groupNights(drinks.filter(hasAlcohol))) earned.set(key, new Set(cardsForNight(nightFacts(key, ds)).map((e) => e.card.id)));
+  for (const [key, ds] of groupNights(drinks.filter(counts))) earned.set(key, new Set(cardsForNight(nightFacts(key, ds)).map((e) => e.card.id)));
   return seen.filter((k) => {
     const i = k.indexOf(':');
     return i > 0 && !!earned.get(k.slice(0, i))?.has(k.slice(i + 1));

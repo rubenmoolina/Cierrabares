@@ -1,19 +1,18 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { canScan } from '../components/Scanner';
 import { Glass } from '../components/Glass';
 import { Icon } from '../components/Icon';
+import { DONE_MS, RepeatMark } from '../components/RepeatMark';
 import { Group, Row, Screen } from '../components/ui';
 import { dayHeader } from '../dates';
-import { ms, spring } from '../motion';
+import { success } from '../haptics';
 import { TINTS, useTheme } from '../theme';
 import { ADD_TYPES, drinkMeta, drinkTitle, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 
 /** Dos bebidas iguales (tipo y nombre) son la misma fila en «Repetir una reciente». */
 const sameRow = (d: Drink) => `${d.type}|${drinkTitle(d)}`;
-/** Lo que dura la confirmación al repetir. */
-const DONE_MS = 1100;
 
 /** Fase 1: elegir qué te has tomado. La fase 2 es la hoja AddSheet. */
 export default function AddScreen({
@@ -53,6 +52,7 @@ export default function AddScreen({
     setHit((h) => ({ row: sameRow(d), n: h.n + 1 }));
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setHeld(null), DONE_MS + 100);
+    success();
     onRepeat(d);
   };
 
@@ -119,44 +119,12 @@ export default function AddScreen({
               title={drinkTitle(d)}
               subtitle={[typeInfo(d.type).label, ...drinkMeta(d).slice(0, 2), dayHeader(d.date)].join(' · ')}
               right={<RepeatMark color={TINTS[d.type].main} n={hit.row === sameRow(d) ? hit.n : 0} />}
+              haptic
               onPress={() => again(d)}
             />
           ))}
         </Group>
       )}
     </Screen>
-  );
-}
-
-/** Flechas de repetir. Al usarlas dan una vuelta, el círculo se llena del color de la bebida y sale una marca: apuntada. */
-function RepeatMark({ color, n }: { color: string; n: number }) {
-  const v = useRef(new Animated.Value(0)).current; // 0 flechas, 1 marca
-  const pop = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!n) return;
-    const native = Platform.OS !== 'web';
-    v.setValue(0);
-    pop.setValue(0.82);
-    spring(pop, { toValue: 1, stiffness: 300, damping: 9, mass: 0.7, useNativeDriver: native }).start();
-    const run = Animated.sequence([
-      Animated.timing(v, { toValue: 1, duration: ms(380), easing: Easing.bezier(0.3, 0.7, 0.2, 1), useNativeDriver: native }),
-      Animated.delay(DONE_MS - 380 - 240),
-      Animated.timing(v, { toValue: 0, duration: ms(240), easing: Easing.out(Easing.quad), useNativeDriver: native }),
-    ]);
-    run.start();
-    return () => run.stop();
-  }, [n, v, pop]);
-  const to = (inputRange: number[], outputRange: any[]) => v.interpolate({ inputRange, outputRange });
-  const center: any = [StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }];
-  return (
-    <Animated.View style={{ width: 36, height: 36, borderRadius: 18, overflow: 'hidden', backgroundColor: color + '26', transform: [{ scale: pop }] }}>
-      <Animated.View style={[center, { backgroundColor: color, opacity: to([0, 0.6, 1], [0, 1, 1]) }]} />
-      <Animated.View style={[center, { opacity: to([0, 0.5, 0.75], [1, 1, 0]), transform: [{ rotate: to([0, 1], ['0deg', '360deg']) }] }]}>
-        <Icon name="repeat" size={20} color={color} strokeWidth={2.1} />
-      </Animated.View>
-      <Animated.View style={[center, { opacity: to([0, 0.55, 0.8], [0, 0, 1]), transform: [{ scale: to([0, 0.55, 0.9, 1], [0.4, 0.4, 1.15, 1]) }] }]}>
-        <Icon name="check" size={21} color="#fff" strokeWidth={2.8} />
-      </Animated.View>
-    </Animated.View>
   );
 }

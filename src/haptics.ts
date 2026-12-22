@@ -52,6 +52,13 @@ function webVibrate(pattern: number | number[]) {
   }
 }
 
+/** Toque corto al pulsar un botón que abre algo. En iPhone lo da el propio botón (HapticTap). */
+export function tapFeedback(): void {
+  if (!enabled) return;
+  if (Platform.OS !== 'web') void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
+  else if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') webVibrate(14);
+}
+
 /** Bebida guardada. */
 export function success(): void {
   if (!enabled) return;

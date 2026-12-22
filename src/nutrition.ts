@@ -1,6 +1,7 @@
 // Estimaciones orientativas de alcohol y calorías. No son datos médicos.
 import { FORMATS, formatMl, isCarajillo } from './types';
 import type { Drink } from './types';
+import { isWater } from './drinkable';
 import { normalize } from './text';
 
 /** Graduación típica por categoría, usada solo cuando el usuario no la ha indicado. */
@@ -48,6 +49,7 @@ export interface Metrics {
 }
 
 export function defaultAbv(d: Pick<Drink, 'type' | 'variety'> & Partial<Pick<Drink, 'format' | 'product' | 'brand'>>): number {
+  if (isWater(d)) return 0;
   const v = normalize(d.variety);
   // Mismo criterio de carajillo que en el resto de la app, aunque la variedad no lo diga.
   if (d.type === 'licor' && isCarajillo({ type: d.type, variety: d.variety, format: d.format, product: d.product, brand: d.brand ?? '' })) return TYPICAL_ABV.carajillo;
