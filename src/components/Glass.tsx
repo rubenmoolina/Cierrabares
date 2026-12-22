@@ -110,21 +110,30 @@ export function GlassBackground({ tint }: { tint: DrinkType | null }) {
       return;
     }
     setLayers((l) => ({ prev: l.cur, cur: target, n: l.n + 1 }));
+    if (isWeb) return;
     fade.setValue(0);
     Animated.timing(fade, { toValue: 1, duration: ms(700), easing: Easing.out(Easing.cubic), useNativeDriver: !isWeb }).start();
   }, [tint]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Capa un poco más grande que la pantalla, fija: moverla sin parar obligaba a repintar todo cada fotograma.
-  const movement = { position: 'absolute' as const, left: -0.06 * W, top: -0.06 * H, width: 1.12 * W, height: 1.12 * H };
+  // En la web, en porcentaje: las medidas de la ventana encogen con el teclado abierto y el fondo se quedaba cortado.
+  const movement: any = isWeb ? { position: 'absolute', left: '-6%', top: '-6%', width: '112%', height: '112%' } : { position: 'absolute', left: -0.06 * W, top: -0.06 * H, width: 1.12 * W, height: 1.12 * H };
 
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.bg, overflow: 'hidden' }]}>
       {layers.prev ? (
-        <Animated.View style={movement}>
+        // La capa anterior se va a la vez que entra la nueva; si se queda debajo, su color ensucia el fondo para siempre.
+        <Animated.View
+          key={`p${layers.n}`}
+          style={[movement, isWeb ? ({ animationKeyframes: [{ from: { opacity: 1 }, to: { opacity: 0 } }], animationDuration: `${ms(600)}ms`, animationTimingFunction: 'ease-out', animationFillMode: 'forwards', opacity: 0 } as any) : { opacity: fade.interpolate({ inputRange: [0, 1], outputRange: [1, 0] }) }]}
+        >
           <GradientLayer tint={layers.prev} id={`p${layers.n}`} dark={isDark} topSoft={0} topUp={-0.12} />
         </Animated.View>
       ) : null}
-      <Animated.View style={[movement, { opacity: layers.prev ? fade : 1 }]}>
+      <Animated.View
+        key={isWeb ? `c${layers.n}` : 'cur'}
+        style={[movement, isWeb ? (layers.prev && ({ animationKeyframes: [{ from: { opacity: 0 }, to: { opacity: 1 } }], animationDuration: `${ms(600)}ms`, animationTimingFunction: 'ease-out' } as any)) : { opacity: layers.prev ? fade : 1 }]}
+      >
         <GradientLayer tint={layers.cur} id={`c${layers.n}`} dark={isDark} topSoft={0} topUp={-0.12} />
       </Animated.View>
       {isWeb ? <View style={[StyleSheet.absoluteFill, { opacity: isDark ? 0.035 : 0.025, backgroundImage: GRAIN } as any]} /> : null}

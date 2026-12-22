@@ -12,6 +12,8 @@ export interface Palette {
   glassBorder: string;
   /** Brillo del borde superior del cristal. */
   glassHi: string;
+  /** Fondo macizo de las hojas en la web. */
+  sheet: string;
   separator: string;
   /** Relleno de campos, chips y pistas de barras. */
   fill: string;
@@ -33,6 +35,7 @@ const light: Palette = {
   glassStrong: 'rgba(255,255,255,0.74)',
   glassBorder: 'rgba(255,255,255,0.75)',
   glassHi: 'rgba(255,255,255,0.9)',
+  sheet: '#F4F4FA',
   separator: 'rgba(60,60,75,0.16)',
   fill: 'rgba(120,120,140,0.14)',
   shadow: 'rgba(30,30,70,0.14)',
@@ -52,6 +55,7 @@ const dark: Palette = {
   glassStrong: 'rgba(44,44,62,0.84)',
   glassBorder: 'rgba(255,255,255,0.12)',
   glassHi: 'rgba(255,255,255,0.22)',
+  sheet: '#232138',
   separator: 'rgba(255,255,255,0.12)',
   fill: 'rgba(150,150,180,0.22)',
   shadow: 'rgba(0,0,0,0.5)',

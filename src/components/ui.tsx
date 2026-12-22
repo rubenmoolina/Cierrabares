@@ -4,7 +4,7 @@ import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
-import { useInsets } from '../insets';
+import { onKeyboardChange, useInsets } from '../insets';
 import { EnterContext, Rise, flatten } from './Rise';
 import { ms } from '../motion';
 
@@ -146,9 +146,11 @@ export function dismissKeyboard(): void {
     Keyboard.dismiss();
     if (Platform.OS === 'web') {
       (document.activeElement as HTMLElement | null)?.blur?.();
-      // En iPhone, al cerrar el teclado la pantalla puede quedarse desplazada enseñando una franja negra: se vuelve arriba.
-      setTimeout(() => window.scrollTo(0, 0), 60);
-      setTimeout(() => window.scrollTo(0, 0), 350);
+      // En iPhone la pantalla puede quedarse desplazada tras cerrar el teclado: se corrige al final y solo si hace falta.
+      setTimeout(() => {
+        const vv = window.visualViewport;
+        if (!/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName ?? '') && (window.scrollY > 0 || (vv?.offsetTop ?? 0) > 0)) window.scrollTo(0, 0);
+      }, 420);
     }
   } catch {
     /* nada */
@@ -167,14 +169,44 @@ export function dismissOnDrag(): void {
   dismissKeyboard();
 }
 
+/**
+ * Web: coloca el campo a la vista moviendo solo la lista que lo contiene. `scrollIntoView` movía además la hoja y la
+ * página cuando el campo no podía centrarse (Notas, el último), y descolocaba los botones de abajo.
+ */
+function revealWeb(node: HTMLElement) {
+  let box = node.parentElement;
+  while (box && !(/(auto|scroll)/.test(getComputedStyle(box).overflowY) && box.scrollHeight > box.clientHeight + 1)) box = box.parentElement;
+  if (!box) return;
+  const b = box.getBoundingClientRect();
+  const f = node.getBoundingClientRect();
+  const vv = window.visualViewport;
+  const top = Math.max(b.top, vv?.offsetTop ?? 0);
+  const bottom = Math.min(b.bottom, (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight));
+  const by = f.top + f.height / 2 - (top + (bottom - top) * 0.45);
+  if (Math.abs(by) > 6) {
+    // react-native-web cambia `scrollTo` en sus listas por el suyo: se usa el del navegador.
+    (Element.prototype.scrollTo as (o: ScrollToOptions) => void).call(box, { top: box.scrollTop + by, behavior: 'smooth' });
+  }
+}
+
 function revealField(e: any) {
   lastFocusAt = Date.now();
   const node = e?.target;
+  if (Platform.OS === 'web') {
+    // Al abrirse el teclado cambia el hueco disponible: se coloca entonces, y si no cambia, pasado un momento.
+    const go = () => document.activeElement === node && revealWeb(node);
+    let off = () => {};
+    off = onKeyboardChange(() => {
+      off();
+      requestAnimationFrame(() => requestAnimationFrame(go));
+    });
+    setTimeout(go, 320);
+    setTimeout(off, 1500);
+    return;
+  }
   setTimeout(() => {
     try {
-      if (Platform.OS === 'web') {
-        node?.scrollIntoView?.({ block: 'center', behavior: 'smooth' });
-      } else if (node && fieldScroll.ref?.current) {
+      if (node && fieldScroll.ref?.current) {
         UIManager.measureLayout(
           node,
           findNodeHandle(fieldScroll.ref.current) as number,

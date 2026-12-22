@@ -2,6 +2,9 @@
 
 ## 2.0.5 (en curso)
 
+- Fichas: abrir, desplegar, sacar el teclado, «Listo» y cerrar son ahora un solo movimiento continuo. Al cerrar una ficha desplegada ya no se encoge antes de bajar.
+- Fichas: al escribir en Notas los botones «Listo» y «Añadir» quedan enteros encima del teclado. Sin botón X, tampoco en «Compartir informe»: se cierran deslizando hacia abajo, tocando fuera o tocando la rayita.
+- El fondo ya no se corta con el teclado abierto ni se queda teñido con el color de la última bebida.
 - La copia (CSV) guarda también la hora en que apuntaste cada bebida: al importarla, la madrugada sigue en su noche y no se pierden chapas. Las copias antiguas se importan igual.
 - Los avisos de resumen semanal, mensual y anual ya no se pierden por haber mirado el Resumen antes de que acabe el periodo.
 - Ficha: topes de graduación y cantidad según la bebida, sin fechas futuras ni anteriores a 2000, «1.000» ml son mil y no uno, y no deja guardar «Sin alcohol» con graduación. Un formato que no cuadra con la cantidad no se guarda.

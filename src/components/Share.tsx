@@ -210,9 +210,6 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
       header={
         <View style={{ flexDirection: 'row', alignItems: 'center', paddingHorizontal: 18, paddingBottom: 10 }}>
           <Text style={{ color: c.text, fontSize: 21, fontWeight: '800', flex: 1, fontFamily: titleFont ?? roundedFont }}>Compartir informe</Text>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="x" size={18} color={c.textSecondary} />
-          </Pressable>
         </View>
       }
     >

@@ -107,42 +107,102 @@ function webSafeTop(): number {
  *   por eso se usa la posición real de la zona visible (offsetTop) y no solo el alto.
  * - Móvil: eventos del teclado; en Android se mide contra la ventana real por si el sistema ya la redimensiona.
  */
-export function useKeyboardBox(): KeyboardBox {
+/** Alto de la app sin contar el teclado. En la web, el de la ventana encoge mientras se escribe y no sirve para medir. */
+export function useAppHeight(): number {
+  const win = useWindowDimensions().height;
+  if (Platform.OS !== 'web') return win;
+  return (globalThis as any).document?.getElementById('root')?.clientHeight || win;
+}
+
+const NONE: KeyboardBox & { typing: boolean } = { kb: 0, top: 0, height: 0, typing: false };
+let web = NONE;
+const watchers = new Set<() => void>();
+let started = false;
+
+const focusedField = (): HTMLElement | null => {
+  const ae = (globalThis as any).document?.activeElement as HTMLElement | null;
+  return ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && (ae as HTMLInputElement).type !== 'checkbox' ? ae : null;
+};
+
+function publish(next: typeof NONE) {
+  if (next.kb === web.kb && next.top === web.top && next.height === web.height && next.typing === web.typing) return;
+  web = next;
+  watchers.forEach((fn) => fn());
+}
+
+/** Se mide una sola vez para toda la app: la hoja, sus botones y su altura cambian en el mismo instante, no uno detrás de otro. */
+function startWatching() {
+  if (started) return;
+  started = true;
+  const g = globalThis as any;
+  const vv = g.visualViewport;
+  const doc = g.document;
+  // Altura de la ventana sin teclado. En iPhone `innerHeight` puede venir ya encogida cuando el campo es el último de la
+  // ficha (Notas) y Safari sube la página: restar con ella daba 0 y parecía que no había teclado.
+  let full = g.innerHeight as number;
+  let width = g.innerWidth as number;
+  let lastVisible = 0;
+  const measure = () => {
+    if (g.innerWidth !== width) {
+      width = g.innerWidth;
+      full = g.innerHeight; // se ha girado la pantalla
+      lastVisible = 0;
+    }
+    // Sin un campo enfocado no hay teclado: al pulsar «Listo» la hoja se recoloca ya, sin esperar a que termine de bajar.
+    if (!focusedField()) {
+      full = Math.max(full, g.innerHeight);
+      return publish(NONE);
+    }
+    if (!vv) return;
+    full = Math.max(full, g.innerHeight);
+    // Cuánto ha subido Safari la página, medido sobre la propia app (vale tanto si mueve la vista como la página).
+    const base = doc.getElementById('root')?.getBoundingClientRect().top ?? 0;
+    const shift = Math.round(vv.offsetTop - base);
+    let visible = Math.round(vv.height);
+    // Página subida sin que la vista diga que ha encogido: el teclado está, así que se usa la última altura conocida.
+    if (full - visible <= 120 && shift > 60) visible = lastVisible || Math.round(full * 0.54);
+    if (full - visible > 120) {
+      lastVisible = visible;
+      // La altura visible ya descuenta la barra de autorrelleno. La hoja empieza por debajo de la barra de estado.
+      const safe = webSafeTop();
+      publish({ kb: Math.round(full - visible), top: shift + safe, height: visible - safe, typing: true });
+    } else if (web.kb) publish({ ...NONE, typing: web.typing });
+  };
+  let late: any;
+  doc?.addEventListener?.('focusin', () => {
+    // Safari tarda en encoger la zona visible tras enfocar: se vuelve a mirar varias veces.
+    [60, 250, 600, 1200].forEach((ms) => setTimeout(measure, ms));
+    clearTimeout(late);
+    // Teclado que no se detecta (o uno físico): pasado un momento se enseña «Listo» igualmente.
+    late = setTimeout(() => focusedField() && !web.typing && publish({ ...web, typing: true }), 700);
+  });
+  // Al pasar de un campo a otro hay un instante sin foco: se espera un poco antes de darlo por cerrado.
+  doc?.addEventListener?.('focusout', () => setTimeout(measure, 40));
+  vv?.addEventListener('resize', measure);
+  vv?.addEventListener('scroll', measure);
+}
+
+function useWebKeyboard() {
+  return React.useSyncExternalStore(
+    (fn) => {
+      startWatching();
+      watchers.add(fn);
+      return () => watchers.delete(fn);
+    },
+    () => web,
+    () => web,
+  );
+}
+
+/** Avisa la próxima vez que cambie el teclado (web). Devuelve cómo dejar de escuchar. */
+export function onKeyboardChange(fn: () => void): () => void {
+  watchers.add(fn);
+  return () => watchers.delete(fn);
+}
+
+function useNativeKeyboard(): KeyboardBox {
   const [box, setBox] = React.useState<KeyboardBox>({ kb: 0, top: 0, height: 0 });
   React.useEffect(() => {
-    if (Platform.OS === 'web') {
-      const vv = (globalThis as any).visualViewport;
-      if (!vv) return;
-      const update = () => {
-        const inner = (globalThis as any).innerHeight;
-        const rawPlain = Math.round(inner - vv.height - vv.offsetTop);
-        // En iPhone, al abrirse el teclado Safari desplaza la pantalla (offsetTop sube) y la cuenta de arriba da 0:
-        // si hay un campo de texto enfocado se mira solo cuánto se ha encogido la zona visible.
-        const ae = (globalThis as any).document?.activeElement as HTMLElement | null;
-        const typing = !!ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName);
-        const raw = typing ? Math.max(rawPlain, Math.round(inner - vv.height)) : rawPlain;
-        if (raw > 120) {
-          // En iPhone la altura visible ya descuenta la barra de autorrelleno (medido en un iPhone real).
-          // La hoja no debe invadir la barra de estado: se empieza por debajo de ella.
-          const safe = webSafeTop();
-          setBox({ kb: raw, top: Math.round(vv.offsetTop) + safe, height: Math.round(vv.height) - safe });
-        } else setBox((b) => (b.kb === 0 ? b : { kb: 0, top: 0, height: 0 }));
-      };
-      update();
-      const doc = (globalThis as any).document;
-      // Safari tarda en encoger la zona visible tras enfocar: se vuelve a mirar varias veces.
-      const onFocus = () => [60, 250, 600, 1200].forEach((ms) => setTimeout(update, ms));
-      doc?.addEventListener?.('focusin', onFocus);
-      doc?.addEventListener?.('focusout', onFocus);
-      vv.addEventListener('resize', update);
-      vv.addEventListener('scroll', update);
-      return () => {
-        vv.removeEventListener('resize', update);
-        vv.removeEventListener('scroll', update);
-        doc?.removeEventListener?.('focusin', onFocus);
-        doc?.removeEventListener?.('focusout', onFocus);
-      };
-    }
     const show = Keyboard.addListener(Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow', (e) => {
       const win = Dimensions.get('window').height;
       const kb = Platform.OS === 'ios' ? e.endCoordinates.height : Math.max(0, Math.round(win - e.endCoordinates.screenY));
@@ -157,28 +217,7 @@ export function useKeyboardBox(): KeyboardBox {
   return box;
 }
 
-/** En la web: ¿hay un campo de texto enfocado? (con un pequeño margen al pasar de un campo a otro). */
-export function useTyping(): boolean {
-  const [typing, setTyping] = React.useState(false);
-  React.useEffect(() => {
-    if (Platform.OS !== 'web') return;
-    const doc = (globalThis as any).document;
-    if (!doc?.addEventListener) return;
-    let t: any;
-    const check = () => {
-      clearTimeout(t);
-      t = setTimeout(() => {
-        const ae = doc.activeElement as HTMLElement | null;
-        setTyping(!!ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName) && (ae as HTMLInputElement).type !== 'checkbox');
-      }, 120);
-    };
-    doc.addEventListener('focusin', check);
-    doc.addEventListener('focusout', check);
-    return () => {
-      clearTimeout(t);
-      doc.removeEventListener('focusin', check);
-      doc.removeEventListener('focusout', check);
-    };
-  }, []);
-  return typing;
-}
+export const useKeyboardBox: () => KeyboardBox = Platform.OS === 'web' ? useWebKeyboard : useNativeKeyboard;
+
+/** En la web: ¿se está escribiendo en un campo? */
+export const useTyping: () => boolean = Platform.OS === 'web' ? () => useWebKeyboard().typing : () => false;

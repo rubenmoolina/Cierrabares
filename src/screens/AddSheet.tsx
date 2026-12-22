@@ -2,13 +2,13 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Easing, Platform, Pressable, Text, useWindowDimensions, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
-import { Sheet } from '../components/Sheet';
+import { Sheet, SHEET_FOOTER } from '../components/Sheet';
 import { Button, ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from '../catalog';
 import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
-import { useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets';
+import { useAppHeight, useKeyboardBox, useTyping, useInsets as useInsetsHook } from '../insets';
 import type { Fill } from '../catalog';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
@@ -92,8 +92,8 @@ const SEARCH_HINT: Record<DrinkType, string> = {
 /** Fase 2: los campos de cada tipo de bebida. Todo es opcional; el catálogo y el código de barras rellenan por ti. */
 export default function AddSheet({
   type,
-  editing,
-  prefill,
+  editing: editingNow,
+  prefill: prefillNow,
   lastOfType,
   history,
   onChangeType,
@@ -114,23 +114,32 @@ export default function AddSheet({
   onRepeatLast: (d: Drink) => void;
 }) {
   const open = type !== null;
-  // Mantiene el último tipo mientras la hoja se cierra, para que no parpadee el contenido.
-  const [lastType, setLastType] = useState<DrinkType>('cerveza');
-  if (type && type !== lastType) setLastType(type);
-  const t = type ?? lastType;
+  // Mientras la hoja se cierra se sigue viendo exactamente lo que había (tipo, ficha y tamaño). Antes volvía al menú
+  // rápido al empezar a cerrarse, y la tarjeta se iba en dos pasos: encoger y bajar.
+  const shown = useRef<{ type: DrinkType; editing: Drink | null; prefill?: Prefill; expanded: boolean }>({ type: 'cerveza', editing: null, expanded: false });
+  if (type) shown.current = { ...shown.current, type, editing: editingNow, prefill: prefillNow };
+  const { type: t, editing, prefill } = shown.current;
   const color = TINTS[t].main;
   const info = typeInfo(t);
   const { c } = useTheme();
-  const { height } = useWindowDimensions();
+  const height = useAppHeight();
   const kbBox = useKeyboardBox();
   const typing = useTyping();
   const kb = kbBox.kb;
-  const visibleH = kb ? (Platform.OS === 'web' ? kbBox.height : height - kb) - 8 : height * 0.94;
+  // Tarjeta quieta mientras se cierra, aunque el teclado baje a la vez.
+  const size = useRef(0);
+  if (open || !size.current) size.current = kb ? (Platform.OS === 'web' ? kbBox.height : height - kb) - 8 : height * 0.94;
+  const visibleH = size.current;
+  const wasKb = useRef(false);
+  if (open) wasKb.current = kb > 0;
+  const wasTyping = useRef(false);
+  if (open) wasTyping.current = typing;
   const ins = useInsetsHook();
 
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
   // Con datos del escáner el formulario se conserva al cambiar de categoría; si no, cada tipo empieza limpio.
-  const key = `${open ? 'o' : 'c'}:${prefill ? prefill.barcode : t}:${editing?.id ?? 'new'}`;
+  const [session, setSession] = useState(0);
+  const key = `${session}:${prefill ? prefill.barcode : t}:${editing?.id ?? 'new'}`;
   // Dos pasos: al elegir una categoría sale lo rápido a media pantalla; deslizando hacia arriba, el formulario completo.
   // Editar una bebida o venir del escáner abre directamente el formulario completo.
   const [expandedKey, setExpandedKey] = useState<string | null>(null);
@@ -138,7 +147,10 @@ export default function AddSheet({
   const [wasOpen, setWasOpen] = useState(open);
   if (open !== wasOpen) {
     setWasOpen(open);
-    if (open) setExpandedKey(null);
+    if (open) {
+      setExpandedKey(null);
+      setSession((n) => n + 1);
+    }
   }
   const expanded = !!editing || !!prefill || expandedKey === key;
 
@@ -148,21 +160,18 @@ export default function AddSheet({
       onClose={onClose}
       onExpand={expanded ? undefined : () => setExpandedKey(key)}
       header={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: kb ? 6 : 12 }}>
-          <View style={{ width: kb ? 32 : 44, height: kb ? 32 : 44, borderRadius: kb ? 11 : 15, backgroundColor: color + '30', alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={t} size={kb ? 20 : 26} color={color} />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 18, paddingBottom: 12 }}>
+          <View style={{ width: 44, height: 44, borderRadius: 15, backgroundColor: color + '30', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={t} size={26} color={color} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={{ color: c.text, fontSize: kb ? 18 : 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
-            {kb ? null : <Text style={{ color: c.textSecondary, fontSize: 14 }}>{expanded ? 'Todo es opcional' : 'Lo rápido primero'}</Text>}
+            <Text style={{ color: c.text, fontSize: 21, fontWeight: '800' }}>{editing ? `Editar ${info.label.toLowerCase()}` : info.label}</Text>
+            <Text style={{ color: c.textSecondary, fontSize: 14 }}>{expanded ? 'Todo es opcional' : 'Lo rápido primero'}</Text>
           </View>
-          <Pressable onPress={onClose} hitSlop={10} accessibilityLabel="Cerrar" style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: c.fill, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="x" size={18} color={c.textSecondary} />
-          </Pressable>
         </View>
       }
     >
-      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, kb ? visibleH - 62 - 82 : visibleH - 101 - 112 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={kb > 0} typing={typing} onSave={onSave} />
+      <FormBody key={key} type={t} editing={editing} prefill={prefill} expanded={expanded} onExpand={() => setExpandedKey(key)} onCollapse={() => setExpandedKey(null)} last={lastOfType} history={history} onRepeatLast={onRepeatLast} onChangeType={onChangeType} color={color} maxHeight={Math.max(180, wasKb.current ? visibleH - 83 - 60 : visibleH - 101 - 112 - (Platform.OS === 'web' ? 34 : ins.bottom))} keyboard={wasKb.current} typing={wasTyping.current} onSave={onSave} />
     </Sheet>
   );
 }
@@ -234,7 +243,7 @@ function FormBody({
   const quickTarget = quickH <= 460 || !blockH ? Math.min(quickH, 460) : Math.min(blockH, maxHeight);
   const target = expanded ? maxHeight : quickH ? Math.min(quickTarget, maxHeight) : 0;
   useEffect(() => {
-    if (!target) return;
+    if (!target || Platform.OS === 'web') return;
     if (!ready) {
       hAnim.setValue(target);
       setReady(true);
@@ -247,7 +256,8 @@ function FormBody({
   useEffect(() => {
     scrollRef.current?.scrollTo?.({ y: 0, animated: false });
   }, [expanded]);
-  const scrollSize = ready ? { height: hAnim } : { maxHeight: Math.min(maxHeight, 460) };
+  // Web: tamaño final de golpe; la hoja (Sheet) desliza de uno a otro sin recalcular alturas en cada fotograma.
+  const scrollSize: any = Platform.OS === 'web' ? (target ? { height: target } : { maxHeight: Math.min(maxHeight, 460) }) : ready ? { height: hAnim } : { maxHeight: Math.min(maxHeight, 460) };
   const [f, setF] = useState<Form>(() => formFrom(editing, prefill, prefill?.ml !== undefined ? packagedFormat(type, prefill.ml, prefill.can) : undefined));
   const [search, setSearch] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -412,7 +422,7 @@ function FormBody({
     ) : null;
 
   const footer = (showToggle: 'more' | 'less' | null) => (
-    <View style={{ paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(-4)) as any, gap: 8 }}>
+    <View id={SHEET_FOOTER} style={{ backgroundColor: Platform.OS === 'web' ? c.sheet : undefined, paddingHorizontal: 16, paddingTop: keyboard ? 4 : 8, paddingBottom: (keyboard ? 8 : pb(-4)) as any, gap: 8 }}>
       {error ? <Text accessibilityRole="alert" accessibilityLiveRegion="polite" style={{ color: c.danger, fontSize: 14, lineHeight: 19, fontWeight: '600', marginHorizontal: 6 }}>{error}</Text> : null}
       {keyboard || typing ? (
         <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -733,7 +743,8 @@ function TapAway({ children }: { children: React.ReactNode }) {
 function FadeIn({ children }: { children: React.ReactNode }) {
   const o = useRef(new Animated.Value(0)).current;
   useEffect(() => {
-    Animated.timing(o, { toValue: 1, duration: ms(220), useNativeDriver: Platform.OS !== 'web' }).start();
+    if (Platform.OS !== 'web') Animated.timing(o, { toValue: 1, duration: ms(220), useNativeDriver: true }).start();
   }, [o]);
+  if (Platform.OS === 'web') return <View style={{ animationKeyframes: [{ from: { opacity: 0 }, to: { opacity: 1 } }], animationDuration: `${ms(200)}ms`, animationTimingFunction: 'ease-out' } as any}>{children}</View>;
   return <Animated.View style={{ opacity: o }}>{children}</Animated.View>;
 }
