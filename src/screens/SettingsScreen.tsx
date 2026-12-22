@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Platform, Pressable, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
 import { Toggle } from '../components/Toggle';
@@ -30,6 +30,9 @@ interface Props {
   onImported: (r: ImportReport) => void;
   onClear: () => void;
 }
+
+/** En iPhone solo puede vibrar lo que nace de un toque: las chapas salen solas. */
+const tapOnly = Platform.OS === 'web' && typeof navigator !== 'undefined' && typeof navigator.vibrate !== 'function';
 
 export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, backup, onExport, onImported, onClear }: Props) {
   const { c, isDark } = useTheme();
@@ -70,11 +73,11 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         </View>
       </Group>
 
-      <Group header="Opciones" footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y Nochebuena (recap del año). Estos dos ajustes son solo para la app de Android (APK).' : 'Estos dos ajustes son solo para la app de Android (APK): en la web del iPhone no funcionan.'}>
+      <Group header="Opciones" footer={notificationsSupported ? 'Avisos: lunes (semana), día 1 (mes) y Nochebuena (recap del año).' : undefined}>
         <Row
           icon="bell"
           title="Avisos de resumen"
-          subtitle={notificationsSupported ? 'Semanal, mensual y recap anual' : 'Solo en la app'}
+          subtitle={notificationsSupported ? 'Semanal, mensual y recap anual' : 'Solo en APK'}
           right={
             <Toggle label="Avisos de resumen" value={notificationsOn} disabled={!notificationsSupported} onValueChange={(v) => void onToggleNotifications(v)} />
           }
@@ -82,7 +85,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
         <Row
           icon="vibrate"
           title="Vibración"
-          subtitle="Vibra al guardar y al ganar una chapa"
+          subtitle={tapOnly ? 'Al añadir y repetir (chapas: APK)' : 'Al añadir, repetir y ganar chapas'}
           right={<Toggle label="Vibración" value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} />}
         />
       </Group>

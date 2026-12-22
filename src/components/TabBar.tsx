@@ -338,7 +338,8 @@ function Shell({ full, mini, miniW, slide, dark, children }: { full: number; min
       <View pointerEvents="none" style={[fill, { right: undefined, width: miniW, borderRadius: R }, shadow as any, show(mini)]} />
       <View pointerEvents="box-none" style={{ borderRadius: R, overflow: 'hidden', ...({ isolation: 'isolate' } as any) }}>
         <View style={[{ borderRadius: R, overflow: 'hidden' }, move(-hidden)]}>
-          <View pointerEvents="none" style={[fill, { backdropFilter: 'blur(34px) saturate(1.8)', WebkitBackdropFilter: 'blur(34px) saturate(1.8)' } as any]} />
+          {/* Con su propio radio: el desenfoque no siempre respeta el recorte del contenedor y asomaba en cuadrado. */}
+          <View pointerEvents="none" style={[fill, { borderRadius: R, backdropFilter: 'blur(34px) saturate(1.8)', WebkitBackdropFilter: 'blur(34px) saturate(1.8)' } as any]} />
           <View pointerEvents="none" style={[fill, { backgroundColor: c.glassStrong }]} />
           <View pointerEvents="none" style={[fill, { backgroundColor: tint }]} />
           <View style={[{ padding: 5 }, move(mini ? hidden + slide : 0)]}>{children}</View>

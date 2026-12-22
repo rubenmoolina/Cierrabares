@@ -5,7 +5,7 @@ import type { ShareData } from '../components/Share';
 import { Bubble } from '../components/Bubble';
 import { HapticTap } from '../components/HapticTap';
 import { Icon } from '../components/Icon';
-import { BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
+import { Chevron, BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
 import { computeBeerStats, computeStats } from '../stats';
@@ -209,7 +209,7 @@ export default function SummaryScreen({
                         <RankBadge icon={life.rank.icon} size={56} />
                       </Pressable>
                       <Text style={{ color: c.text, fontSize: 17, fontWeight: '800', lineHeight: 22, flex: 1 }}>{`Has alcanzado al ilustre ${life.rank.title}`}</Text>
-                      <Text style={{ color: c.textTertiary, fontSize: 18 }}>{showRanks ? '▴' : '▾'}</Text>
+                      <Chevron open={showRanks} color={c.textTertiary} />
                     </View>
                     <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 19 }}>{secret > 0 ? SECRET_LINES[(secret - 1) % SECRET_LINES.length] : life.rank.line}</Text>
                     {life.next ? <Text style={{ color: c.textTertiary, fontSize: 14, marginTop: 2 }}>{`Siguiente: ${life.next.title}, a ${formatPts(life.next.from)} chapas`}</Text> : null}
@@ -236,7 +236,7 @@ export default function SummaryScreen({
               ))}
               {showAllCards &&
                 ALL_CARDS.filter((cd) => !asco.tally.some((t) => t.card.id === cd.id)).map((cd) => <AscoCardView key={cd.id} card={cd} locked />)}
-              <Row title={showAllCards ? 'Ver menos' : 'Ver colección completa'} subtitle={showAllCards ? undefined : `${ALL_CARDS.length} tarjetas, con las que aún te faltan`} onPress={() => setShowAllCards((v) => !v)} chevron />
+              <Row title={showAllCards ? 'Ver menos' : 'Ver colección completa'} subtitle={showAllCards ? undefined : `${ALL_CARDS.length} tarjetas, con las que aún te faltan`} onPress={() => setShowAllCards((v) => !v)} chevron open={showAllCards} />
             </Group>
           )}
 
@@ -272,8 +272,8 @@ export default function SummaryScreen({
                 </View>
                 <View style={{ paddingHorizontal: 16, paddingBottom: 16, gap: 4 }}>
                   <Text style={{ color: c.textSecondary, fontSize: 14, lineHeight: 20 }}>
-                    {`${fmt(beer.perActiveDay)} por día con cerveza · ≈ ${fmt(beer.ube)} UBE · ≈ ${Math.round(beer.kcal)} kcal`}
-                    {beer.topWeekday ? ` · Más cervezas los ${WEEKDAYS[beer.topWeekday.index]} (${beer.topWeekday.count})` : ''}
+                    {`${fmt(beer.perActiveDay)} por día con cerveza\u00a0· ≈\u00a0${fmt(beer.ube)} UBE\u00a0· ≈\u00a0${Math.round(beer.kcal)} kcal`}
+                    {beer.topWeekday ? `\u00a0· Más cervezas los ${WEEKDAYS[beer.topWeekday.index]} (${beer.topWeekday.count})` : ''}
                   </Text>
                 </View>
               </Group>
@@ -285,7 +285,7 @@ export default function SummaryScreen({
                     <View key={x.key} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                       <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: SERVE_COLOR[x.key] }} />
                       <Text style={{ color: c.text, fontSize: 15, flex: 1 }}>{SERVE_LABEL[x.key]}</Text>
-                      <Text style={{ color: c.textSecondary, fontSize: 14 }}>{`${fmt(x.ml / 1000)} l`}</Text>
+                      <Text style={{ color: c.textSecondary, fontSize: 14 }}>{`${fmt(x.ml / 1000)} L`}</Text>
                       <Text style={{ color: c.text, fontSize: 15, fontWeight: '700', minWidth: 28, textAlign: 'right' }}>{x.count}</Text>
                     </View>
                   ))}
@@ -294,7 +294,7 @@ export default function SummaryScreen({
 
               {europe && (
                 <Group header="Tu cerveza frente a Europa" footer="Lo que le tocaría en estos mismos días a un habitante medio de cada país (litros por persona y año, repartidos por días). Cifras aproximadas de Kirin y de asociaciones cerveceras, 2019-2024: cada fuente cuenta distinto, así que es solo para hacerse una idea.">
-                  <BarList rows={europe.rows.map((r) => ({ label: r.you ? 'Tú' : r.name, value: r.litres, valueLabel: `${fmt(r.litres)} l` }))} color={beerColor} />
+                  <BarList rows={europe.rows.map((r) => ({ label: r.you ? 'Tú' : r.name, value: r.litres, valueLabel: `${fmt(r.litres)} L` }))} color={beerColor} />
                   <View style={{ paddingHorizontal: 16, paddingBottom: 16 }}>
                     <Text style={{ color: c.text, fontSize: 14.5, fontWeight: '600', lineHeight: 20 }}>{europe.line}</Text>
                   </View>

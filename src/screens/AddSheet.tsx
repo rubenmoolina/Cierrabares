@@ -20,6 +20,7 @@ import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, parsePack, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
+import { diamondText } from '../components/Asco';
 import { MARK_MS, RepeatMark } from '../components/RepeatMark';
 import { SAVED_MS, SaveButton } from '../components/SaveButton';
 import { ms } from '../motion';
@@ -235,7 +236,7 @@ function FormBody({
   typing?: boolean;
   onSave: (d: Drink) => void;
 }) {
-  const { c } = useTheme();
+  const { c, isDark } = useTheme();
   const { pb } = useInsets();
   // Altura animada de la zona desplazable: al pasar de rápido a completo (y al revés) crece o se encoge sin saltos.
   const hAnim = useRef(new Animated.Value(0)).current;
@@ -515,7 +516,7 @@ function FormBody({
     const brandGroup = (
       <Group
         header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}
-        headerRight={type === 'cerveza' && !brandLine ? <Text style={{ color: '#F5B83D', fontSize: 12.5, fontWeight: '700' }}>👑 Ámbar: top 1 inamovible</Text> : undefined}
+        headerRight={type === 'cerveza' && !brandLine ? <Text style={{ color: diamondText(isDark), fontSize: 12.5, fontWeight: '700' }}>👑 Ámbar: top 1 inamovible</Text> : undefined}
       >
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, padding: 12 }}>
           {quickBrands.map((p) => {

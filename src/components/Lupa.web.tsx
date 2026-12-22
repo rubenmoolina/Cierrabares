@@ -16,6 +16,10 @@ const STEP = 1000 / 60;
 /** Color de los costados: un 20 % con la lupa quieta y hasta un 60 % en movimiento. */
 const REST = 0.2;
 const MOVING = 0.4;
+/** Alto de la lupa de la barra, para el que están pensados los valores de arriba. En una más baja, el mismo canto abulta más y parece pintado. */
+const FULL_H = 57;
+const small = (h: number) => Math.min(1, h / FULL_H);
+const fine = (h: number) => (small(h) < 0.95 ? 0.62 : 1);
 /** Lo que conserva del color de la marca cuando es cristal. */
 const GLASS_TINT = 0.35;
 /** Lo que tarda en irse, ya con la forma y el sitio de la marca normal. */
@@ -56,6 +60,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
   const paint = useRef<HTMLDivElement>(null);
   const s = useRef({ box: null as Box | null, p: 0, anims: [] as Animation[], timer: 0 as any, calm: 0 as any, raf: 0, follow: false, last: 0 }).current;
 
+  const rimK = () => (s.box ? fine(s.box.itemH + out * 2) : 1);
   const W = (b: Box) => b.itemW + extra;
   const lensX = (b: Box, p: number) => `translateX(${p * b.itemW - extra / 2}px)`;
   /**
@@ -159,7 +164,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
       f.lens.push({ transform: lensX(b, p) });
       f.inner.push({ transform: innerT(b, p, sx, sy, 1 + (ZOOM - 1) * Math.min(1, g)) });
       f.shape.push({ transform: `scale(${sx}, ${sy})` });
-      f.rim.push({ opacity: REST * g + MOVING * Math.min(1, Math.abs(front.v + back.v) / 12) });
+      f.rim.push({ opacity: (REST * g + MOVING * Math.min(1, Math.abs(front.v + back.v) / 12)) * fine(H) });
       f.gloss.push({ opacity: Math.min(1, g) });
       f.paint.push({ opacity: 1 - (1 - GLASS_TINT) * Math.min(1, g) });
       if (t >= land) size.to = 0;
@@ -245,11 +250,11 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
       place(p);
       // Se estira al ir deprisa y vuelve sola a su forma.
       if (shape.current) shape.current.style.transform = `scale(${1 + v * 0.1}, ${1 - v * 0.03})`;
-      if (rim.current) rim.current.style.opacity = String(REST + v * MOVING);
+      if (rim.current) rim.current.style.opacity = String((REST + v * MOVING) * rimK());
       clearTimeout(s.calm);
       s.calm = setTimeout(() => {
         if (shape.current) shape.current.style.transform = 'none';
-        if (rim.current) rim.current.style.opacity = String(REST);
+        if (rim.current) rim.current.style.opacity = String(REST * rimK());
       }, 60);
     },
     end: (to) => {
@@ -286,7 +291,7 @@ export function useLens({ row, count, pad = 0, out, extra, tint, render }: LensO
             <div
               ref={rim}
               style={{
-                ...abs, padding: 3, opacity: REST, transition: 'opacity 180ms linear',
+                ...abs, padding: 3 * small(h), opacity: REST * fine(h), transition: 'opacity 180ms linear',
                 WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude',
                 background: 'conic-gradient(from 0deg, #ffffff00 0 16%, #ffc07a 21%, #ffffff00 26%, #ffffff00 29%, #7db4ff 33%, #ffffff00 38% 64%, #ffc07a 69%, #ffffff00 73% 77%, #7db4ff 81%, #ffffff00 86%)',
               }}

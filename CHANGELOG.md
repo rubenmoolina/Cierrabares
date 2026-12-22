@@ -2,6 +2,9 @@
 
 ## 2.0.5 (en curso)
 
+- Cristal: el color del canto se ajusta al tamaño, para que en los selectores pequeños no parezca pintado. Con la barra recogida, el desenfoque ya no asoma en cuadrado.
+- De noche, el botón de añadir lleva el texto oscuro en cerveza, chupito y cóctel, que en blanco casi no se leía.
+- Ajustes explica bien la vibración: también funciona en iPhone. Los litros llevan siempre «L», los meses de la gráfica salen enteros y las flechas que despliegan giran todas igual.
 - Ascómetro: las frases valen para cualquiera, sin dar por hecho que quien usa la app es un hombre. Las chapas ya ganadas se conservan.
 - Tipografía: los títulos del recap, el nombre de la bebida en las fichas y los puntos de las chapas usan la misma letra que los demás títulos y cifras.
 - El botón «Compartir» de la tarjeta lleva el mismo icono que los demás.

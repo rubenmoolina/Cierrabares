@@ -1,5 +1,5 @@
 import React, { startTransition, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle } from 'react-native';
+import { Animated, Easing, PanResponder, Pressable, ScrollView, StyleSheet, Text, TextInput, View, Keyboard, Platform, UIManager, findNodeHandle, useWindowDimensions } from 'react-native';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Glass } from './Glass';
 import { HapticTap } from './HapticTap';
@@ -235,7 +235,7 @@ export function Fold({ open, children }: { open: boolean; children: React.ReactN
 }
 
 /** Flecha de una fila: a la derecha en reposo, hacia abajo cuando lo suyo está desplegado. */
-function Chevron({ open, color }: { open: boolean; color: string }) {
+export function Chevron({ open, color }: { open: boolean; color: string }) {
   const v = useRef(new Animated.Value(open ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(v, { toValue: open ? 1 : 0, duration: ms(220), easing: Easing.bezier(0.3, 0.7, 0.2, 1), useNativeDriver: Platform.OS !== 'web' }).start();
@@ -757,9 +757,11 @@ export function ColumnChart({
   const enter = useContext(EnterContext);
   const max = Math.max(1, ...data.map((d) => d.value));
   const dense = data.length > 14;
+  const narrow = useWindowDimensions().width < 360;
+  const many = !dense && data.length > 7; // doce meses: «may» no cabía y salía «m…»
   const sig = `${enter}|${data.map((d) => d.value).join(',')}`;
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: dense ? 2 : 6, height: height + 36 }}>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: dense ? 2 : 6, height: height + 40 }}>
       {data.map((d, i) => {
         const h = Math.max(d.value > 0 ? 6 : 3, (d.value / max) * height);
         return (
@@ -770,8 +772,8 @@ export function ColumnChart({
             ) : (
               <View style={{ width: '100%', maxWidth: 34, height: h, borderRadius: dense ? 3 : 8, backgroundColor: c.fill }} />
             )}
-            <Text style={{ color: c.textTertiary, fontSize: 12, marginTop: 6, height: 14 }} numberOfLines={1}>
-              {d.show === false ? '' : d.label}
+            <Text style={{ color: c.textTertiary, fontSize: many ? 11 : 12, letterSpacing: many ? -0.2 : 0, marginTop: 6, height: 14, marginHorizontal: many ? -4 : 0 }} numberOfLines={1} ellipsizeMode="clip">
+              {d.show === false ? '' : many && narrow ? d.label[0].toUpperCase() : d.label}
             </Text>
           </View>
         );
@@ -782,9 +784,10 @@ export function ColumnChart({
 
 export function BigNumber({ value, label, color }: { value: string; label: string; color?: string }) {
   const { c } = useTheme();
+  const narrow = useWindowDimensions().width < 360;
   return (
     <View style={{ flex: 1, minWidth: 0 }}>
-      <Text style={{ color: color ?? c.text, fontSize: 25, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: -0.5 }} numberOfLines={1} adjustsFontSizeToFit>
+      <Text style={{ color: color ?? c.text, fontSize: narrow ? 20 : 25, fontWeight: '800', fontFamily: titleFont ?? roundedFont, letterSpacing: -0.5 }} numberOfLines={1} adjustsFontSizeToFit>
         {value}
       </Text>
       <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={2}>
