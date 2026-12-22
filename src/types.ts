@@ -76,7 +76,7 @@ export function typeInfo(key: DrinkType) {
   return DRINK_TYPES.find((t) => t.key === key) ?? DRINK_TYPES[0];
 }
 
-export function isDrinkType(value: unknown): value is DrinkType {
+function isDrinkType(value: unknown): value is DrinkType {
   return DRINK_TYPES.some((t) => t.key === value);
 }
 
@@ -102,7 +102,7 @@ export interface FormatOption {
 }
 
 /** Formatos que ya no se ofrecen pero que pueden estar en bebidas guardadas: siguen contando bien. */
-export const LEGACY_FORMATS: Partial<Record<DrinkType, Record<string, number>>> = {
+const LEGACY_FORMATS: Partial<Record<DrinkType, Record<string, number>>> = {
   cerveza: { Doble: 400, Litro: 1000 },
   licor: { Chupito: 40, Copa: 60, Botella: 700 },
 };

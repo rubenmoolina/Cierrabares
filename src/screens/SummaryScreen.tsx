@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import type { ShareData } from '../components/Share';
@@ -41,8 +41,7 @@ const rows = (counts: Count[], limit = 6): BarRow[] =>
   counts.slice(0, limit).map((x) => ({ label: x.name, value: x.count, sub: x.avgRating !== null ? `★ ${fmt(x.avgRating)}` : undefined }));
 
 /** Cada barra con el color de su bebida. */
-const tinted = (counts: Count[]): BarRow[] =>
-  rows(counts).map((r, i) => ({ ...r, color: kindTint(/^carajillo\b/i.test(r.label) ? 'carajillo' : counts[i].type ?? 'otros').main }));
+const tinted = (counts: Count[]): BarRow[] => rows(counts).map((r, i) => ({ ...r, color: kindTint(counts[i].type ?? 'otros').main }));
 
 export interface SummaryFocus {
   kind: PeriodKind;
@@ -96,8 +95,8 @@ export default function SummaryScreen({
   }, [beer, kind, range, list]);
   const cols = useMemo(() => buckets(kind, range, list), [kind, range, list]);
   const asco = useMemo(() => (settings.asco ? summarize(list) : null), [settings.asco, list]);
-  const life = useMemo(() => (settings.asco ? rankFor(summarize(drinks).points) : null), [settings.asco, drinks]);
   const lifePts = useMemo(() => (settings.asco ? summarize(drinks).points : 0), [settings.asco, drinks]);
+  const life = settings.asco ? rankFor(lifePts) : null;
 
   // Abrir un periodo cerrado cuenta como haber visto su resumen.
   useEffect(() => {
@@ -267,7 +266,6 @@ export default function SummaryScreen({
               ))}
             </View>
           </Group>
-
 
           {stats.topProducts.length > 0 && <Group header="Productos favoritos"><BarList rows={tinted(stats.topProducts.slice(0, 5))} color={color} /></Group>}
 

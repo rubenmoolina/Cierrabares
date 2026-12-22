@@ -4,7 +4,7 @@ import type { Drink } from './types';
 import { dateToStr, isValidDate } from './dates';
 import { MIN_DATE, parseMl, parseNumber } from './limits';
 
-export const CSV_HEADER = [
+const CSV_HEADER = [
   'fecha', 'tipo', 'marca', 'referencia', 'variedad', 'formato', 'ml', 'graduacion',
   'mezcla', 'region', 'codigo_barras', 'valoracion', 'lugar', 'notas', 'apuntada',
 ];
@@ -68,7 +68,7 @@ export function mergeImported(existing: Drink[], imported: Drink[]): { fresh: Dr
 }
 
 /** Parser CSV mínimo con soporte de comillas, comas y saltos de línea dentro de celdas. */
-export function parseRows(text: string, delimiter: string): string[][] {
+function parseRows(text: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let cell = '';

@@ -1,4 +1,4 @@
-import React, { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, Platform, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { GlassBackground } from './src/components/Glass';
@@ -31,8 +31,7 @@ import { AscoPopup } from './src/components/Asco';
 import { IMPORT_PHRASES, addPhrase, pickPhrase } from './src/phrases';
 import type { ImportReport } from './src/importReport';
 import { freshCards, pruneSeen, rankFor, summarize } from './src/asco';
-import type { Rank } from './src/asco';
-import type { EarnedCard } from './src/asco';
+import type { EarnedCard, Rank } from './src/asco';
 import { currentNight } from './src/nights';
 import { dropEarlySeen, pendingSummaries } from './src/summaries';
 import type { PendingSummary } from './src/summaries';
@@ -40,7 +39,6 @@ import { TINTS, MAX_WIDTH, useTheme } from './src/theme';
 import { drinkTitle, makeId } from './src/types';
 import type { Drink, DrinkType } from './src/types';
 import { notify } from './src/dialog';
-
 import { InsetsProvider } from './src/insets';
 
 export default function App() {
@@ -91,7 +89,6 @@ function Main() {
   const stopPager = useCallback(() => pos.stopAnimation(), [pos]);
   const [toast, setToast] = useState<ToastData | null>(null);
   const [seen, setSeen] = useState<string[]>([]);
-  const [notificationsOn, setNotificationsOn] = useState(false);
   const [settings, setSettings] = useState<Settings>({ notifications: false, asco: true, weekendStart: 4, haptics: true });
   const ascoSeen = useRef<string[]>([]);
   const [popup, setPopup] = useState<EarnedCard[] | null>(null);
@@ -111,7 +108,6 @@ function Main() {
       setBackup(bk);
       setDrinks(d);
       setSeen(dropEarlySeen(s, new Date()));
-      setNotificationsOn(st.notifications);
       setSettings(st);
       ascoSeen.current = as;
       setLoaded(true);
@@ -329,15 +325,10 @@ function Main() {
       } else {
         await disableSummaryNotifications();
       }
-      setNotificationsOn(on);
-      setSettings((cur) => {
-        const n = { ...cur, notifications: on };
-        void saveSettings(n);
-        return n;
-      });
+      changeSettings({ notifications: on });
       return true;
     },
-    [],
+    [changeSettings],
   );
 
   // Última bebida de la categoría abierta, para «Repetir último».
@@ -385,13 +376,12 @@ function Main() {
       !loaded
     ? []
     : [
-        <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeatPlain} onScan={() => setScanOpen(true)} />,
+        <AddScreen key="add" drinks={drinks} onPick={(t) => { setEditing(null); setSheet({ type: t }); }} onRepeat={repeatPlain} onScan={openScan} />,
         <HistoryScreen key="history" drinks={drinks} onEdit={(d) => { setEditing(d); setSheet({ type: d.type }); }} onRepeat={repeat} onDelete={remove} onSheet={setDiarySheet} />,
         <SummaryScreen key="summary" drinks={drinks} focus={focus} settings={settings} onViewed={markSeen} onShare={(data) => setShare({ data, open: true, story: false })} />,
         <SettingsScreen
           key="settings"
           drinks={drinks}
-          notificationsOn={notificationsOn}
           settings={settings}
           onSettings={changeSettings}
           onToggleNotifications={toggleNotifications}
@@ -402,7 +392,7 @@ function Main() {
         />,
       ],
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [loaded, drinks, focus, notificationsOn, settings, backup, saveCopy, patchBackup, changeSettings, repeat, repeatPlain, remove, markSeen, toggleNotifications, onImported],
+    [loaded, drinks, focus, settings, backup, saveCopy, patchBackup, changeSettings, repeat, repeatPlain, remove, markSeen, toggleNotifications, onImported],
   );
 
   return (

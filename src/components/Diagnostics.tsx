@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Dimensions, PixelRatio, Platform, Pressable, StatusBar, Text, View } from 'react-native';
 import { useTheme } from '../theme';
 import { APP_VERSION } from '../version';

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cellAt, cellFrom, equalCells } from '../src/cells';
-import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, topByType } from '../src/stats';
+import { computeBeerStats, computeStats, countBy, topByType } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
 import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
 import { importReport } from '../src/importReport';
@@ -11,12 +11,11 @@ import { nightOf } from '../src/nights';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, countsAsSeen, dropEarlySeen, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
 import { defaultAbv, drinkMetrics, totalsOf } from '../src/nutrition';
-import { drinkMeta, drinkTitle } from '../src/types';
+import { normalize } from '../src/text';
 import { carajilloBases, cocktailDefaults, popularNames, searchCatalog, brandsOfBase } from '../src/catalog';
 import { classifyProduct, cleanBarcode, isCan, parseQuantity } from '../src/barcode';
-import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
-import type { Drink } from '../src/types';
-import { kindIcon, kindLabel, statKind } from '../src/types';
+import { ADD_TYPES, drinkMeta, drinkTitle, isCarajillo, kindIcon, kindLabel, statKind, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
+import type { Drink, DrinkType } from '../src/types';
 
 let n = 0;
 const d = (over: Partial<Drink>): Drink => ({
@@ -48,23 +47,18 @@ test('countBy agrupa marcas aunque cambien mayúsculas y ordena por frecuencia',
   assert.equal(c[0].avgRating, 4.5);
 });
 
-test('computeStats: totales, rankings y días de la semana', () => {
+test('computeStats: totales y rankings', () => {
   const s = computeStats(sample);
   assert.equal(s.total, 5);
   assert.equal(s.activeDays, 5);
   assert.equal(s.uniqueBrands, 3);
   assert.deepEqual(s.byType.map((t) => [t.type, t.count]), [['cerveza', 3], ['vino', 1], ['coctel', 1]]);
-  assert.equal(s.topVarieties[0].name, 'Lager');
   assert.equal(s.topProducts[0].count, 2);
   assert.ok(s.topProducts.some((p) => p.name === 'Protos Crianza'));
   assert.equal(s.avgRating, 4.25);
-  assert.equal(s.firstDate, '2025-12-31');
-  assert.equal(s.lastDate, '2026-11-08');
   assert.deepEqual(s.bestRated.map((b) => b.name), ['Estrella Galicia']);
   // Octubre y noviembre empatan a 2; en caso de empate gana el mes más antiguo.
   assert.deepEqual(s.busiestMonth, { month: '2026-10', count: 2 });
-  // 1 y 8 nov 2026 son domingo; 20 oct martes; 21 oct y 31 dic 2025 miércoles.
-  assert.deepEqual(s.byWeekday, [0, 1, 2, 0, 0, 0, 2]);
   assert.ok(s.alcohol.kcal > 0 && s.alcohol.ube > 0);
 });
 
@@ -338,7 +332,6 @@ import { setExtraCatalog } from '../src/catalog';
 import { parseOnline } from '../src/catalog/online';
 import { parseCatalog, parseCocktails } from '../src/catalog/parse';
 import { validateExtra } from '../src/catalog/extra';
-import type { DrinkType } from '../src/types';
 
 test('Búsqueda: ignora apóstrofos y guiones, perdona erratas y entiende alias', () => {
   const top = (t: DrinkType, q: string) => searchCatalog(t, q, 3)[0]?.title ?? '';

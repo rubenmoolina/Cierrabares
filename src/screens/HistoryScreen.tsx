@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ScrollView, Text, View } from 'react-native';
 import { Icon } from '../components/Icon';
 import { Sheet } from '../components/Sheet';
@@ -7,7 +7,7 @@ import { Chip, EmptyState, Group, Row, SearchBar, Screen, Stars } from '../compo
 import { dayHeader, dayLabel } from '../dates';
 import { confirmAsync } from '../dialog';
 import { drinkMetrics } from '../nutrition';
-import { normalize } from '../stats';
+import { normalize } from '../text';
 import { kindTint, TINTS, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { DRINK_TYPES, drinkMeta, drinkTitle, kindIcon, kindLabel, statKind, typeInfo } from '../types';

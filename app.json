@@ -10,11 +10,7 @@
     "backgroundColor": "#EEF0F6",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.cierrabares.app",
-      "icon": {
-        "light": "./assets/icon-light.png",
-        "dark": "./assets/icon-dark.png"
-      }
+      "bundleIdentifier": "com.cierrabares.app"
     },
     "android": {
       "package": "com.cierrabares.app",

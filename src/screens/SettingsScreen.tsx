@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Platform, Pressable, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
@@ -19,7 +19,6 @@ import type { Drink } from '../types';
 
 interface Props {
   drinks: Drink[];
-  notificationsOn: boolean;
   settings: Settings;
   onSettings: (patch: Partial<Settings>) => void;
   onToggleNotifications: (on: boolean) => Promise<boolean>;
@@ -34,7 +33,7 @@ interface Props {
 /** En iPhone solo puede vibrar lo que nace de un toque: las chapas salen solas. */
 const tapOnly = Platform.OS === 'web' && typeof navigator !== 'undefined' && typeof navigator.vibrate !== 'function';
 
-export default function SettingsScreen({ drinks, notificationsOn, settings, onSettings, onToggleNotifications, backup, onExport, onImported, onClear }: Props) {
+export default function SettingsScreen({ drinks, settings, onSettings, onToggleNotifications, backup, onExport, onImported, onClear }: Props) {
   const { c, isDark } = useTheme();
   const [importOpen, setImportOpen] = useState(false);
   const [abuela, setAbuela] = useState(false);
@@ -79,7 +78,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           title="Avisos de resumen"
           subtitle={notificationsSupported ? 'Semanal, mensual y recap anual' : 'Solo en APK'}
           right={
-            <Toggle label="Avisos de resumen" value={notificationsOn} disabled={!notificationsSupported} onValueChange={(v) => void onToggleNotifications(v)} />
+            <Toggle label="Avisos de resumen" value={settings.notifications} disabled={!notificationsSupported} onValueChange={(v) => void onToggleNotifications(v)} />
           }
         />
         <Row

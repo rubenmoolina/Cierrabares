@@ -11,7 +11,7 @@ export interface BackupState {
 
 const DAY = 86400000;
 /** Con estas bebidas sin copia se avisa siempre. */
-export const MANY = 20;
+const MANY = 20;
 /** Con pocas, solo si además ha pasado un mes. */
 const FEW = 5;
 const OLD_DAYS = 30;

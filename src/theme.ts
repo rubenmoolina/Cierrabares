@@ -84,7 +84,7 @@ export const TINTS: Record<DrinkType, Tint> = {
 };
 
 /** El carajillo cuenta aparte del licor, con su propio color (café). */
-export const KIND_TINTS: Record<StatKind, Tint> = { ...TINTS, carajillo: { main: '#B07A4F', alt: '#E0A66B' } };
+const KIND_TINTS: Record<StatKind, Tint> = { ...TINTS, carajillo: { main: '#B07A4F', alt: '#E0A66B' } };
 export const kindTint = (k: StatKind): Tint => KIND_TINTS[k];
 
 export const NEUTRAL_TINT: Tint = { main: '#2F6FD0', alt: '#7C4AE0' };

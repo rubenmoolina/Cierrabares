@@ -1,10 +1,9 @@
-import { useInsets } from '../insets';
 import React, { useEffect, useRef, useState } from 'react';
-import { Modal, Platform, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Button } from './ui';
 import { Icon } from './Icon';
-import { Pressable } from 'react-native';
+import { useInsets } from '../insets';
 
 /** En la web hace falta acceso a la cámara. */
 export const canScan: boolean =

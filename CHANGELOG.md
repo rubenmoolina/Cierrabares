@@ -1,135 +1,62 @@
 # Cambios
 
-## 2.1.0 (en curso)
+## 2.1.0
 
-- Carajillo: se elige de qué es (Licor 43, Baileys, brandy, ron…), se llama «Carajillo de Baileys» y los de crema cuentan 17 % en vez de 33 %.
-- Cervezas Ordio, con toda su gama. Al buscar una marca por su nombre salen todas sus referencias.
-- Resumen: en Noche, Finde, Semana, Mes, Año y Todo, la misma distancia entre palabras.
-- Resumen: de la cerveza quedan a la vista el ranking europeo y tus marcas; el resto va en «Más datos de cerveza». Vinos, cócteles, chupitos y licores (con los carajillos) tienen su propia lista, y los cubatas, sus mezclas; sustituyen a «Marcas más repetidas» y «Variedades». «Productos favoritos» pasa arriba, con el color de cada bebida y también con los cócteles.
-- Resumen: se quita el aviso de la abuela, que ya está en Ajustes.
-- Cristal: el color del canto se ajusta al tamaño, para que en los selectores pequeños no parezca pintado. Con la barra recogida, el desenfoque ya no asoma en cuadrado.
-- De noche, el botón de añadir lleva el texto oscuro en cerveza, chupito y cóctel, que en blanco casi no se leía.
-- Ajustes explica bien la vibración: también funciona en iPhone. Los litros llevan siempre «L», los meses de la gráfica salen enteros y las flechas que despliegan giran todas igual.
-- Ascómetro: las frases valen para cualquiera, sin dar por hecho que quien usa la app es un hombre. Las chapas ya ganadas se conservan.
-- Tipografía: los títulos del recap, el nombre de la bebida en las fichas y los puntos de las chapas usan la misma letra que los demás títulos y cifras.
-- El botón «Compartir» de la tarjeta lleva el mismo icono que los demás.
-- La flecha de «Importar copia» gira hacia abajo al desplegar y vuelve al recoger, y el panel se abre a la vez, sin destellos ni la fila aclarándose. La página baja lo justo para que se vea entero.
-- Importar copia: el resultado sale como aviso arriba, con cuántas bebidas han entrado, de qué fechas, cuántas ya tenías, qué ha fallado y una frase. Ya no se queda un texto fijo en Ajustes. Pegar el texto queda como segunda opción.
-- «Repetir una reciente» copia solo la bebida, sin notas, valoración ni lugar. «Repetir último» lo sigue copiando todo. Cada título dice lo que copia, y en «Repetir último» lo que más se lee es la bebida.
-- El botón pequeño de escanear, junto a la barra recogida, sale solo en Diario y Resumen: en Añadir ya está la tarjeta grande.
-- Catálogo de cócteles: café irlandés, asiático, belmonte, barraquito, cremaet, trifásico, queimada y vino caliente. «Orujo blanco» ya no sale repetido y todos los orujos cuentan 40 %.
-- Iconos que dicen lo que son: «play» en el recap, calendario en el día más movido y marcador en el lugar favorito. El buscador se marca en azul al escribir.
-- «Repetir último» se queda con un solo icono.
-- Solo se apuntan bebidas con alcohol y agua: los refrescos, zumos, cafés e infusiones ya no se guardan, ni escritos ni escaneados. La cerveza, el vino y la sidra «sin» siguen valiendo.
-- «Repetir último» da la misma confirmación que «Repetir una reciente»: vuelta, color y marca, y luego se cierra la ficha.
-- Corregido: si al abrir la app fallaba la lectura de las bebidas, se guardaba una lista vacía encima. Ahora avisa y no toca lo guardado.
-- Corregido: un «Agua» apuntada en Otros contaba como si llevara un 10 % de alcohol. Ahora cuenta 0 y mantiene su chapa.
-- Corregido: añadir dos bebidas distintas muy seguidas podía perder la segunda.
-- Corregido (web): VoiceOver no decía qué pestaña u opción estaba elegida.
-- Recap: mantener el dedo pausa la historia y al soltar sigue donde estaba. La última pantalla ya no monta unas filas sobre otras cuando hay cinco o seis tipos de bebida.
-- Vibran también «Repetir una reciente», «Repetir último» y «Compartir», en iPhone y en Android.
-- Corregido (web): con la barra recogida, en modo oscuro, el borde tenía trozos más brillantes.
-- Al añadir una bebida desde su ficha, el botón se hunde, sale «✓ Añadida» y la ficha se cierra. Vibra también en iPhone con iOS 26.5 o posterior, donde Apple había anulado el método anterior.
-- La lupa recupera el color del canto: 20 % quieta y hasta 60 % en movimiento.
-- La lupa es más discreta: la píldora se vuelve cristal, apenas crece, se estira un poco al viajar y vuelve a ser píldora al llegar.
-- Con la barra recogida sale a la derecha un botón para escanear (web). El icono de repetir de «Repetir una reciente» lleva el color de la bebida y, al tocarlo, da una vuelta y se convierte en una marca de «apuntada». «Compartir» es de cristal azul macizo y se aplasta y rebota al pulsarlo.
-- «Compartir» es una burbuja de cristal. Los interruptores recuperan el carril fino y el botón redondo, con el efecto de cristal al cambiarlos. La barra inferior baja 9 px en iPhone: 21 hasta el borde, como las de iOS 26.
-- Corregido (iPhone): al tocar un selector o un interruptor, el contenido de la página podía desaparecer un momento. El cristal va ahora en su propia capa.
-- Animaciones más cortas (la lupa, alrededor de un tercio de segundo) y la barra se recoge sin rehacer medidas. Varios toques seguidos ya no hacen saltar la marca atrás.
-- Cristal también al tocar (web): en la barra inferior y en los selectores, la lupa viaja hasta lo que tocas y se deshace. El canto tiene un poco más de color. Los interruptores de Ajustes se vuelven de cristal al cambiarlos.
-- Barra inferior: 62 px de alto (antes 59). En la web, al bajar por Añadir, Diario o Resumen se recoge y deja solo la pestaña actual; al subir o tocarla se abre.
-- Selectores (periodo del Resumen, inicio del finde y Vino/Sidra): la píldora se desliza al elegir y, en la web, se puede arrastrar con la lupa de cristal.
-- Barra inferior (web): al mantener el dedo o arrastrar, la píldora se convierte en una lupa de cristal que marca los iconos por donde pasa. Con «Reducir movimiento» no sale.
-- Copia de seguridad: la app avisa cuando hay muchas bebidas sin copia (como mucho una vez por semana) y la guarda con un toque. Ajustes dice cuándo fue la última y cuántas faltan. En la web, para importar basta con elegir el archivo.
-- Fichas: abrir, desplegar, sacar el teclado, «Listo» y cerrar son ahora un solo movimiento continuo. Al cerrar una ficha desplegada ya no se encoge antes de bajar.
-- Fichas: al escribir en Notas los botones «Listo» y «Añadir» quedan enteros encima del teclado. Sin botón X, tampoco en «Compartir informe»: se cierran deslizando hacia abajo, tocando fuera o tocando la rayita.
-- El fondo ya no se corta con el teclado abierto ni se queda teñido con el color de la última bebida.
-- La copia (CSV) guarda también la hora en que apuntaste cada bebida: al importarla, la madrugada sigue en su noche y no se pierden chapas. Las copias antiguas se importan igual.
-- Los avisos de resumen semanal, mensual y anual ya no se pierden por haber mirado el Resumen antes de que acabe el periodo.
-- Ficha: topes de graduación y cantidad según la bebida, sin fechas futuras ni anteriores a 2000, «1.000» ml son mil y no uno, y no deja guardar «Sin alcohol» con graduación. Un formato que no cuadra con la cantidad no se guarda.
-- Cálculos: los refrescos de limón cuentan su azúcar, la copa sola no suma refresco, la sidra sin alcohol cuenta 0 % y las bebidas sin alcohol no dan chapas. Al cambiar «Carajillo» por otro formato deja de contar como carajillo.
-- Escáner: al leer una botella de vino o de licor propone una copa, no la botella entera, y lo avisa. Las cervezas se apuntan como lata o como botella según su envase, y ya no como copa de grifo; si el tamaño es raro se guardan envase y cantidad («Lata 44 cl»).
-- Importar avisa de las líneas ignoradas y de los datos imposibles que deja en blanco.
-- Logo nuevo: vaso de cristal con luna, palotes y barras. El icono va sobre fondo negro y la pantalla de arranque usa el mismo dibujo recortado, con la animación de siempre.
-- Arranque (web): el logo aparece desde el primer instante sobre el fondo de la app (claro u oscuro, según el móvil), encoge un poco y se funde con la pantalla. Si el móvil tiene «Reducir movimiento», entra directo.
-- Barra inferior: la pestaña seleccionada resalta con el icono y el texto en blanco (modo oscuro) o casi negro (modo claro).
-- Barra inferior: al tocar una pestaña, primero se desliza la píldora y, al llegar, el icono se colorea línea a línea con un pequeño salto (unos 0,7 s en total); el nombre cambia de color sin animación. La pestaña que dejas se apaga enseguida. Al abrir la app, la barra ya no se ve desplazada hasta medirse.
-- Resumen: las columnas de las gráficas crecen de abajo arriba, una tras otra y con calma, cada vez que entras en la pestaña o cambias de periodo.
+Sustituye a la 2.0.5, que no llegó a publicarse como APK.
 
-- Añadir: los avisos de error (graduación, cantidad, fecha) ahora se ven encima del botón «Añadir», en vez de quedar fuera de pantalla, y desaparecen al corregir el campo. El aviso de la cantidad indica el rango (1 a 5000 ml).
-- Añadir: un doble toque rápido en «Añadir» ya no guarda la bebida dos veces.
+### Tus datos
+- Si falla la lectura al abrir la app, avisa y no guarda una lista vacía encima. Si los datos están dañados, guarda antes una copia en el dispositivo. Avisa también si no puede guardar.
+- Añadir dos bebidas muy seguidas ya no pierde la segunda, y un doble toque no la guarda dos veces.
+- Recuerda hacer copia (como mucho una vez por semana). Ajustes dice cuándo fue la última y cuántas bebidas faltan.
+- La copia (CSV) guarda la hora de cada bebida. Las antiguas se importan igual.
+- Importar: basta con elegir el archivo, no duplica y el resultado sale como aviso, con lo que ha entrado y lo que ha fallado.
 
-- La tarjeta de compartir y el recap usan ahora la misma tipografía de títulos y cifras grandes que el resto de la app (versión web).
+### Cálculos
+- El agua cuenta 0 de alcohol y mantiene su chapa. Solo se apuntan bebidas con alcohol, agua y las versiones «sin» de cerveza, vino y sidra, que no dan chapas.
+- Topes de graduación y cantidad por bebida, sin fechas futuras ni anteriores a 2000. «1.000» ml son mil.
+- Los refrescos de limón cuentan su azúcar, la copa sola no suma refresco y todos los orujos cuentan 40 %.
+- Los carajillos de Baileys y otras cremas cuentan 17 % en vez de 33 %.
 
-- Resumen: el botón «Compartir» baja de 44 a 38 px de alto y de 141,8 a 137,8 px de ancho.
+### Añadir
+- Menús rápidos rediseñados, con las marcas que más usas. Cubata tiene «Mezcla predilecta» y «Haz tu mezcla».
+- Carajillo: se elige de qué es y se llama, por ejemplo, «Carajillo de Baileys».
+- «Repetir último» lo copia todo; «Repetir una reciente», solo la bebida. Cada título lo dice.
+- Al guardar, el botón se hunde, sale «Añadida» y vibra. El aviso trae una frase y «Deshacer».
+- Los errores se ven encima del botón. La fecha va en DD/MM/AAAA.
+- Las fichas se abren, se despliegan y se cierran en un solo movimiento, y con el teclado abierto los botones quedan a la vista.
+- De noche, texto oscuro en el botón de cerveza, chupito y cóctel.
 
-- Añadir: el menú rápido de Cerveza y Cubata enseña entero el último bloque (marca rápida y refrescos); la línea de UBE queda debajo. La cabecera de la hoja es más corta, «Repetir último» ocupa una sola línea y un botón con un nombre muy largo acaba en «…» en vez de cortarse.
+### Catálogo y escáner
+- Nuevos: cervezas Ordio, café irlandés, asiático, belmonte, barraquito, cremaet, trifásico, queimada y vino caliente. Monster sustituye a Ginger beer.
+- Al buscar una marca por su nombre sale toda su gama.
+- El escáner propone una copa y no la botella entera, y distingue lata y botella. Botón pequeño junto a la barra recogida, en Diario y Resumen.
 
-- Añadir: el botón «Más detalles» pasa a ser una pastilla con borde fino y, junto con «Añadir», baja hasta la altura de la barra inferior. Con el teclado abierto, «Listo» y «Añadir» miden 44 px de alto.
+### Resumen y recap
+- «Productos favoritos» arriba, con el color de cada bebida y también con los cócteles.
+- De la cerveza quedan a la vista el ranking europeo y tus marcas; el resto va en «Más datos de cerveza».
+- Vinos, cócteles, chupitos y licores (con los carajillos) tienen su propia lista, y los cubatas, sus mezclas. Se quitan «Marcas más repetidas» y «Variedades».
+- Las columnas crecen al entrar, los meses salen enteros y los litros llevan siempre «L».
+- La tarjeta y el recap se llaman «Informe de daños», con litros y equivalencias. La tarjeta se ajusta para que nada se corte y se comparte solo la imagen.
+- En el recap, mantener el dedo pausa la historia. El recap anual sale en Nochebuena y dura hasta el 31 de enero.
 
-- Añadir: la fecha se escribe y se ve como DD/MM/AAAA. El texto del código de barras es más claro. Los campos piden al sistema que no ofrezca autorrelleno de contactos.
+### Ascómetro
+- Un solo tono, «sin piedad», con frases que valen para cualquiera. Las chapas ganadas se conservan.
+- Al borrar bebidas y volver a apuntarlas, sus tarjetas vuelven a salir.
 
-- Títulos y cifras grandes en Poppins (versión web).
+### Aspecto y movimiento
+- Logo, icono y arranque nuevos. Poppins en títulos y cifras grandes (web).
+- Barra inferior nueva, que se recoge al bajar. Lupa de cristal en la barra, los selectores y los interruptores (web).
+- La misma distancia entre palabras en Noche, Finde, Semana, Mes, Año y Todo.
+- Más contraste de día y de noche, y tarjetas más opacas.
+- Respeta «Reducir movimiento». VoiceOver dice qué opción está elegida.
+- La web abre más rápido con mala cobertura.
 
-- Barra de pestañas de abajo: más opaca y oscura en modo oscuro (más blanca en claro), más estrecha, más baja de alto y más pegada al borde, con iconos de 22 px.
+### Ajustes y vibración
+- Vibra al añadir, repetir y compartir, también en iPhone con iOS 26.5 o posterior. Las chapas vibran donde el navegador lo permite y en la APK.
+- Bloque «Opciones», textos más cortos e iconos que no se confunden.
 
-- Colores y cristal: en modo oscuro las tarjetas y hojas son más opacas y el texto gris se lee mejor; el botón azul lleva texto azul marino en oscuro (contraste de 3,03 a 6,07); el azul y el rojo de peligro se ajustan para que se lean en claro y en oscuro.
-
-- Modo claro: «Compartir», el número grande ámbar y las etiquetas «Volumen», «Constancia» y «Mezcla» del Ascómetro se leen mejor. Los campos de texto muestran un aro de foco al usar el teclado, y el buscador del Diario tiene nombre propio para lectores de pantalla.
-
-- Diario: las burbujas de filtro bajan de 44 a 38 px de alto.
-
-- Ajustes: «Vibración» lleva un icono de móvil vibrando, «Exporta y pregunta a tu IA» el de compartir e «Importar copia» una flecha hacia abajo, para que no se confundan.
-
-- Quitada la franja negra de arriba que intentaba tapar el difuminado del iPhone (no funcionaba y quedaba peor). Los títulos siguen con el margen nuevo de 28 px.
-
-- Compartir la tarjeta (WhatsApp, etc.): ahora va solo la imagen, sin el texto «Cierrabares» añadido.
-
-- Tarjeta de compartir: se acaba la fina línea blanca de abajo en la imagen (el alto de la tarjeta sale siempre en píxeles enteros) y el Ascómetro queda simétrico: «ASCÓMETRO / rango» a la izquierda y «CHAPAS / puntos» a la derecha, con el mismo tamaño.
-
-- Tarjeta de compartir y «Productos favoritos»: los nombres salen como en el Diario («Ron con Coca-Cola», «Pacharán», «Barceló Añejo»), sin el «Ron · Ron» de antes.
-
-- Los títulos de cada pantalla suben un poco (28 px de margen, igual en iPhone y Android) para ganar sitio, sobre todo en móviles pequeños.
-
-- Ajustes: el bloque de avisos y vibración ahora tiene su título, «Opciones».
-
-- Aviso «Añadida»: el icono queda centrado respecto a las dos primeras filas de texto y «Deshacer» va debajo. Limpieza interna del código (restos de la vibración al tocar y código sin usar).
-
-- Cubata, menú rápido rediseñado: «Mezcla predilecta» (3 combinaciones en una línea que aprenden de lo que pides; por defecto Ron cola, Vodka limón y Gin tonic) y «Haz tu mezcla» (Licor, Refresco y, al elegir licor, sus marcas). El menú normal (Más detalles) sigue igual, con todo.
-
-- Sprite vuelve a salir en los refrescos del cubata (mejor cálculo de cuántas burbujas caben). «Ginger beer» se cambia por «Monster». Al desplegar «Más detalles», las burbujas tienen el mismo tamaño que en el menú rápido.
-
-- El aviso de resumen al abrir la app sale una sola vez por resumen (antes volvía cada vez). El recap del año llega en Nochebuena (24 de diciembre) y dura hasta el 31 de enero.
-
-- La vibración ya no se activa al tocar: solo al guardar una bebida y al ganar una chapa.
-
-- Aviso «Añadida» más estrecho: la categoría a la derecha de «Añadida».
-
-- Aviso de «Añadida»: «Deshacer» abajo a la derecha y la frase siempre completa (probado con las 43 frases, 5 nombres y 4 anchos). Desenfoque del cristal en capa aparte (arregla el borroso de arriba del texto en iPhone). Easter egg: «👑 Ámbar: top 1 inamovible» junto a «Marca rápida» en cerveza.
-
-- Quitado del todo el velo de color de arriba detrás de los títulos. Ámbar bloqueada como primera marca de cerveza.
-
-- Con el teclado abierto solo salen «Listo» y «Añadir» (sin «Más detalles»). Botones del Resumen con la misma separación. «Compartir» más discreto. Velo superior más suave. Aviso de «Añadida» con la frase completa y «Deshacer» debajo. Importar copia explicado mejor.
-
-- Tarjeta de compartir: se ajusta sola (tamaños, leyenda, nº de bebidas) para que nada se corte con ninguna frase, nombre largo o total de 5 cifras. Probada con 4.048 combinaciones simuladas sin fallos.
-- Marcas rápidas adaptativas: se llenan con tus marcas más usadas respetando las filas (3; 4 en vino y cóctel; refrescos 2).
-- **Ascómetro simplificado:** solo frases «sin piedad» (se quitan Suave y Normal y el ajuste de intensidad).
-- **Informe de daños:** equivalencias de humor ácido (WC de obra, potas, aperitivo del cuñado…).
-- **Añadir:** 10 marcas rápidas más pequeñas (Ámbar siempre la primera en cerveza) y formatos en dos filas; «Litrona» pasa a «Más detalles».
-- **Teclado:** botón «Listo» junto a Añadir, se esconde al tocar fuera o desplazar, y la pantalla se ajusta al campo tocado.
-- **Informe de daños:** la tarjeta de compartir y el recap pasan a llamarse «Informe de daños» y añaden los litros totales, con una equivalencia graciosa («más o menos lo que bebe un perro en 7 días»). La lista admite hasta 5 bebidas y el Ascómetro es más pequeño para que no se solape.
-- **Recap animado:** litros, UBE y kcal van en tres barras, una debajo de otra.
-- **Legibilidad:** textos grises más grandes (12–14 px) y con más contraste, chips del Diario de 44 px, pestaña activa más gruesa.
-- **Vibración** (Ajustes la apaga): al guardar y al ganar una chapa. En iPhone la web no puede vibrar.
-- **Aviso «Añadida»:** se quita deslizando hacia arriba y trae una frase rotatoria nueva (30 frases). El botón «Compartir» del Resumen es más vistoso.
-- **Logros tras borrar datos:** corregido. Si borrabas todo y volvías a apuntar, las tarjetas de esa noche no volvían a salir.
-- **Destacadas en los campos rápidos:** Pacharán, Whisky, Vermut, Aperol, Orujo y Anís en Licor; Pacharán, Orujo, Whisky y Tequila en Chupito; Whisky, Ginebra, Ron y Vodka en Cubata.
-- **Abrir más rápido con mala cobertura:** el servicio de la web guarda los archivos del código (llevan la versión en el nombre) y los abre directamente, sin esperar a la red. Solo consulta si hay una versión nueva, con un máximo de 1,5 s de espera.
-- **Importar CSV sin duplicados:** al importar, se omiten las bebidas que ya están (misma fecha, tipo, marca, referencia, formato, mililitros, graduación, lugar y notas), respetando las repetidas de verdad (dos cañas el mismo día). Se avisa de cuántas eran nuevas y cuántas ya estaban.
-- **Datos más seguros:** si los datos guardados están dañados o hay entradas ilegibles, se guarda antes una copia de seguridad en el propio dispositivo y la app avisa. Si no se puede guardar (almacenamiento lleno o bloqueado), avisa una vez para exportar una copia.
-- **«Reducir movimiento»:** la app respeta el ajuste del móvil o del navegador; las animaciones decorativas pasan a ser instantáneas.
-- **Cascada de entrada más corta** al cambiar de pestaña (320 ms en vez de 620, menos desplazamiento).
-- **Contraste en modo claro:** textos secundarios más oscuros y el amarillo del Ascómetro y del aviso de la abuela pasa a un ámbar oscuro sobre fondo claro.
+### Por dentro
+- Fuera el código, los iconos y los cálculos que ya no se usaban. Librerías de compilación al día. Documentación revisada.
 
 ## 2.0.4 (cerrada)
 - Carajillo con un solo criterio: Resumen, compartir, Diario, filtros, Ascómetro (tarjetas del carajillo) y graduación por defecto usan la misma regla (licor o cóctel con «carajillo» en formato, variedad, referencia o marca). Antes el Ascómetro miraba cualquier texto, de cualquier tipo de bebida.

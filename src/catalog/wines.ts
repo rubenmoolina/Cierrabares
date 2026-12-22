@@ -220,34 +220,3 @@ Maeloc: Sidra Seca
 Zapiain: Sidra Natural
 Isastegi: Sidra Natural
 `);
-
-/** Denominaciones de origen para sugerir en el formulario. */
-export const WINE_REGIONS: string[] = [
-  'Rioja',
-  'Ribera del Duero',
-  'Rueda',
-  'Rías Baixas',
-  'La Mancha',
-  'Valdepeñas',
-  'Penedès',
-  'Cava',
-  'Navarra',
-  'Somontano',
-  'Toro',
-  'Jumilla',
-  'Jerez-Xérès-Sherry',
-  'Priorat',
-  'Bierzo',
-  'Cariñena',
-  'Campo de Borja',
-  'Utiel-Requena',
-  'Catalunya',
-  'Valdeorras',
-  'Montsant',
-  'Empordà',
-  'Cigales',
-  'Yecla',
-  'Alicante',
-  'Málaga',
-];
-

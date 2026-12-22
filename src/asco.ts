@@ -31,7 +31,6 @@ export interface AscoCard {
   category: string;
   /** Chapas por conseguirla. */
   pts: number;
-  scope: 'night' | 'period';
   /** Frase de la tarjeta, sin piedad. {n} = el número que dispara la tarjeta. */
   line: string;
   /** Cómo se consigue, para la colección. */
@@ -74,11 +73,10 @@ export function nightLevel(score: number): string {
   return 'Leyenda del suelo del baño';
 }
 
-// ---- Tarjetas ----------------------------------------------------------------------------------------------
+// Tarjetas
 
 type Test = (f: NightFacts) => number; // devuelve el número que dispara la tarjeta (0 = no se consigue)
-interface Def extends Omit<AscoCard, 'scope'> {
-  scope?: 'night' | 'period';
+interface Def extends AscoCard {
   test?: Test;
   ptest?: (drinks: Drink[]) => number;
 }
@@ -156,17 +154,16 @@ const NIGHT: Def[] = [
 ];
 
 const PERIOD: Def[] = [
-  { id: 'placa', name: 'Te han puesto una placa', category: 'Lugar', pts: 500, scope: 'period', hint: '10 noches en el mismo sitio', ptest: (ds) => min(10, topPlaceNights(ds)), line: '{n} noches en el mismo bar: te van a poner una placa. O una orden de alejamiento.' } as Def,
-  { id: 'cien', name: 'Centenario', category: 'Constancia', pts: 1000, scope: 'period', hint: '100 bebidas en el periodo', ptest: (ds) => min(100, ds.length), line: '{n} bebidas apuntadas: ¿y si les damos un respiro al hígado y a la app?' } as Def,
-  { id: 'racha3', name: 'Tres días seguidos', category: 'Constancia', pts: 400, scope: 'period', hint: '3 días seguidos con bebida', ptest: (ds) => min(3, longestStreak(ds)), line: '{n} días seguidos: tu hígado pregunta si tienes plan B.' } as Def,
-  { id: 'racha7', name: 'Siete de siete', category: 'Constancia', pts: 1500, scope: 'period', hint: '7 días seguidos con bebida', ptest: (ds) => min(7, longestStreak(ds)), line: '{n} días seguidos: tu hígado ya ha pedido tu baja voluntaria.' } as Def,
-  { id: 'finde', name: 'Finde sin descanso', category: 'Calendario', pts: 300, scope: 'period', hint: 'Viernes, sábado y domingo con bebida', ptest: (ds) => (fullWeekend(ds) ? 3 : 0), line: 'Viernes, sábado y domingo: el lunes te va a mirar mal, y con razón.' } as Def,
-  { id: 'fiel', name: 'Matrimonio con la marca', category: 'Marca', pts: 600, scope: 'period', hint: 'Una misma marca 10 veces', ptest: (ds) => min(10, topBrandCount(ds)), line: '{n} veces la misma marca: la marca debería pagarte los hijos.' } as Def,
-  { id: 'probador', name: 'Control de calidad de barra', category: 'Marca', pts: 300, scope: 'period', hint: '8 marcas distintas', ptest: (ds) => min(8, new Set(ds.map((d) => normalize(d.brand)).filter(Boolean)).size), line: '{n} marcas distintas: no tienes gusto, tienes colección.' } as Def,
-  { id: 'abonado', name: 'Abono anual de barra', category: 'Constancia', pts: 2000, scope: 'period', hint: '50 bebidas en el periodo', ptest: (ds) => min(50, ds.length), line: '{n} bebidas: el bar nombra una tapa en tu honor, la de las aceitunas tristes.' } as Def,
+  { id: 'placa', name: 'Te han puesto una placa', category: 'Lugar', pts: 500, hint: '10 noches en el mismo sitio', ptest: (ds) => min(10, topPlaceNights(ds)), line: '{n} noches en el mismo bar: te van a poner una placa. O una orden de alejamiento.' } as Def,
+  { id: 'cien', name: 'Centenario', category: 'Constancia', pts: 1000, hint: '100 bebidas en el periodo', ptest: (ds) => min(100, ds.length), line: '{n} bebidas apuntadas: ¿y si les damos un respiro al hígado y a la app?' } as Def,
+  { id: 'racha3', name: 'Tres días seguidos', category: 'Constancia', pts: 400, hint: '3 días seguidos con bebida', ptest: (ds) => min(3, longestStreak(ds)), line: '{n} días seguidos: tu hígado pregunta si tienes plan B.' } as Def,
+  { id: 'racha7', name: 'Siete de siete', category: 'Constancia', pts: 1500, hint: '7 días seguidos con bebida', ptest: (ds) => min(7, longestStreak(ds)), line: '{n} días seguidos: tu hígado ya ha pedido tu baja voluntaria.' } as Def,
+  { id: 'finde', name: 'Finde sin descanso', category: 'Calendario', pts: 300, hint: 'Viernes, sábado y domingo con bebida', ptest: (ds) => (fullWeekend(ds) ? 3 : 0), line: 'Viernes, sábado y domingo: el lunes te va a mirar mal, y con razón.' } as Def,
+  { id: 'fiel', name: 'Matrimonio con la marca', category: 'Marca', pts: 600, hint: 'Una misma marca 10 veces', ptest: (ds) => min(10, topBrandCount(ds)), line: '{n} veces la misma marca: la marca debería pagarte los hijos.' } as Def,
+  { id: 'probador', name: 'Control de calidad de barra', category: 'Marca', pts: 300, hint: '8 marcas distintas', ptest: (ds) => min(8, new Set(ds.map((d) => normalize(d.brand)).filter(Boolean)).size), line: '{n} marcas distintas: no tienes gusto, tienes colección.' } as Def,
+  { id: 'abonado', name: 'Abono anual de barra', category: 'Constancia', pts: 2000, hint: '50 bebidas en el periodo', ptest: (ds) => min(50, ds.length), line: '{n} bebidas: el bar nombra una tapa en tu honor, la de las aceitunas tristes.' } as Def,
 ];
 
-for (const d of NIGHT) d.scope = 'night';
 // Cuesta llegar arriba: las tarjetas valen la mitad (redondeado a 50).
 for (const d of [...NIGHT, ...PERIOD]) d.pts = Math.max(50, Math.round((d.pts * 0.5) / 50) * 50);
 export const ALL_CARDS: AscoCard[] = [...NIGHT, ...PERIOD].map(({ test: _t, ptest: _p, ...c }) => c as AscoCard);
@@ -223,20 +220,18 @@ export interface EarnedCard {
   card: AscoCard;
   /** Número que dispara la tarjeta ({n} en la frase). */
   n: number;
-  /** Noche en la que se ganó (las de periodo, no tienen). */
-  night?: string;
 }
 
 export function cardsForNight(f: NightFacts): EarnedCard[] {
   const out: EarnedCard[] = [];
   for (const def of NIGHT) {
     const n = def.test!(f);
-    if (n > 0) out.push({ card: def as AscoCard, n, night: f.key });
+    if (n > 0) out.push({ card: def as AscoCard, n });
   }
   return out;
 }
 
-export function cardsForPeriod(drinks: Drink[]): EarnedCard[] {
+function cardsForPeriod(drinks: Drink[]): EarnedCard[] {
   const out: EarnedCard[] = [];
   for (const def of PERIOD) {
     const n = def.ptest!(drinks);
@@ -262,8 +257,7 @@ export interface AscoSummary {
   periodCards: EarnedCard[];
   /** Tarjetas agrupadas: id → veces conseguida. */
   tally: { card: AscoCard; times: number; sample: EarnedCard }[];
-  worst: { key: string; level: string; ube: number } | null;
-  top: EarnedCard | null;
+  worst: { key: string; level: string } | null;
 }
 
 /** Las bebidas sin alcohol no dan chapas; el agua sí, la suya. */
@@ -294,8 +288,7 @@ export function summarize(all_: Drink[]): AscoSummary {
     nights,
     periodCards,
     tally,
-    worst: worstN ? { key: worstN.key, level: worstN.level, ube: worstN.facts.ube } : null,
-    top: tally[0]?.sample ?? null,
+    worst: worstN ? { key: worstN.key, level: worstN.level } : null,
   };
 }
 
@@ -321,7 +314,7 @@ export function pruneSeen(drinks: Drink[], seen: string[]): string[] {
   });
 }
 
-// ---- Rangos --------------------------------------------------------------------------------------------------
+// Rangos
 // Según las chapas de toda tu vida. Solo personajes de ficción: la sátira, sin personas reales.
 
 export interface Rank {

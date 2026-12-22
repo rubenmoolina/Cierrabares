@@ -75,7 +75,7 @@ const TYPICAL_FORMAT: Record<Drink['type'], string> = {
   otros: 'Normal',
 };
 
-export function defaultMl(d: Pick<Drink, 'type' | 'format'>): number {
+function defaultMl(d: Pick<Drink, 'type' | 'format'>): number {
   const old = formatMl(d.type, d.format);
   if (old !== undefined) return old;
   const list = FORMATS[d.type];

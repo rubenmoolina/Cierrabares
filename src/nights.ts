@@ -3,7 +3,7 @@
 import type { Drink } from './types';
 import { dateToStr } from './dates';
 
-export const NIGHT_CUT_HOUR = 6;
+const NIGHT_CUT_HOUR = 6;
 
 /** Hora (0-23) a la que se apuntó la bebida, solo si se apuntó el mismo día que indica su fecha. Si se añadió con retraso, no se sabe. */
 export function timedHour(d: Pick<Drink, 'date' | 'createdAt'>): number | null {

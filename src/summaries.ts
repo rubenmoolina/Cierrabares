@@ -34,7 +34,7 @@ const SHORT = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'o
 const pad = (n: number) => String(n).padStart(2, '0');
 
 /** Lunes de la semana de `d` (en España la semana empieza en lunes). */
-export function mondayOf(d: Date): Date {
+function mondayOf(d: Date): Date {
   const r = new Date(d.getFullYear(), d.getMonth(), d.getDate());
   r.setDate(r.getDate() - ((r.getDay() + 6) % 7));
   return r;

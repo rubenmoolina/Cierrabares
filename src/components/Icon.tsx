@@ -1,4 +1,3 @@
-import React from 'react';
 import Svg, { Circle, Path } from 'react-native-svg';
 
 type Part = string | { c: [number, number, number] };

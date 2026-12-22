@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Animated, Easing, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';

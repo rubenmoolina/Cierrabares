@@ -5,18 +5,16 @@ import { Scanner, canScan } from '../components/Scanner';
 import { Sheet, SHEET_FOOTER } from '../components/Sheet';
 import { ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
 import { carajilloBases, CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from '../catalog';
+import type { Fill, Suggestion } from '../catalog';
 import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
-import type { Suggestion } from '../catalog';
-import { useAppHeight, useKeyboardBox, useTyping, useWinWidth, useInsets as useInsetsHook } from '../insets';
-import type { Fill } from '../catalog';
+import { useAppHeight, useKeyboardBox, useTyping, useInsets, useWinWidth } from '../insets';
 import { lookupBarcode } from '../barcode';
 import { isValidDate, todayStr, yesterdayStr } from '../dates';
 import { ONLY_ALCOHOL, checkDrink, matchingFormat, packagedFormat, parseMl, parseNumber, servingMl } from '../limits';
 import { drinkMetrics } from '../nutrition';
 import { normalize } from '../text';
 import { MAX_WIDTH, TINTS, useTheme, titleFont } from '../theme';
-import { useInsets } from '../insets';
 import { DRINK_TYPES, FORMATS, TYPE_PAIRS, VARIETY_CHIPS, drinkMeta, drinkTitle, makeId, parsePack, typeInfo } from '../types';
 import type { Drink, DrinkType } from '../types';
 import { success } from '../haptics';
@@ -138,7 +136,7 @@ export default function AddSheet({
   if (open) wasKb.current = kb > 0;
   const wasTyping = useRef(false);
   if (open) wasTyping.current = typing;
-  const ins = useInsetsHook();
+  const ins = useInsets();
 
   // La hoja se vuelve a montar con la clave, así cada apertura empieza con el formulario correcto.
   // Con datos del escáner el formulario se conserva al cambiar de categoría; si no, cada tipo empieza limpio.
@@ -486,7 +484,7 @@ function FormBody({
     </View>
   );
 
-  // --- Cubata, menú rápido: mezcla predilecta + «haz tu mezcla» ---
+  // Cubata, menú rápido: mezcla predilecta + «haz tu mezcla»
   const baseNow = CUBATA_BASES.find((b) => [f.variety, f.brand].some((x) => x.trim() && normalize(x) === normalize(b)));
   const combos = useMemo(() => {
     const n = new Map<string, { base: string; mixer: string; n: number }>();

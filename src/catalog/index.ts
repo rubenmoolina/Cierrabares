@@ -5,10 +5,10 @@ import { countBy } from '../stats';
 import { normalize } from '../text';
 import type { CatalogItem } from './types';
 import { BEERS } from './beers';
-import { CIDERS, WINES, WINE_REGIONS } from './wines';
+import { CIDERS, WINES } from './wines';
 import { COCKTAILS, CUBATA_BASES, MIXERS, SHOTS, SHOT_FIRST, SPIRITS } from './spirits';
 
-export { CUBATA_BASES, MIXERS, WINE_REGIONS };
+export { CUBATA_BASES, MIXERS };
 
 /** Campos que rellena una sugerencia del catálogo. */
 export interface Fill {
@@ -163,7 +163,7 @@ function personalPool(type: DrinkType, history: Drink[]): Suggestion[] {
 }
 
 /** Como normalize, y además ignora apóstrofos, guiones y signos: «Jack Daniel's» = «jack daniels», «Voll-Damm» = «voll damm». */
-export function fold(s: string): string {
+function fold(s: string): string {
   return normalize(s)
     .replace(/['’`´]/g, '')
     .replace(/[^a-z0-9ñ ]+/g, ' ')

@@ -44,9 +44,9 @@ export interface Insets {
  * Se descarta lo que sea solo la barra de estado y lo que no tenga sentido (menos de 20 o más de 80 dp).
  */
 /** Margen inferior mínimo en Android (dp): la altura típica de la barra de gestos. */
-export const ANDROID_MIN_BOTTOM = 16;
+const ANDROID_MIN_BOTTOM = 16;
 
-export function androidNavGuess(screenH: number, windowH: number): number {
+function androidNavGuess(screenH: number, windowH: number): number {
   if (Platform.OS !== 'android') return 0;
   const diff = Math.round(screenH - windowH);
   const sb = Math.round(StatusBar.currentHeight ?? 0);
@@ -153,7 +153,7 @@ const focusedField = (): HTMLElement | null => {
  * Cuánto ha subido Safari la app al abrir el teclado. Puede contarlo la vista (`offsetTop`), la posición de la app o,
  * como en el iPhone, las dos cosas a la vez con el mismo valor: por eso se coge el mayor y no se suman.
  */
-export function pageShift(): number {
+function pageShift(): number {
   const g = globalThis as any;
   const base = g.document?.getElementById('root')?.getBoundingClientRect().top ?? 0;
   return Math.max(0, g.visualViewport?.offsetTop ?? 0, -base);

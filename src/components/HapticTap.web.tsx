@@ -1,4 +1,3 @@
-import React from 'react';
 import { hapticsOn } from '../haptics';
 
 /**

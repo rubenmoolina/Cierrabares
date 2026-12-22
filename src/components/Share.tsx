@@ -11,7 +11,7 @@ import { Button } from './ui';
 import { NEUTRAL_TINT, kindTint, roundedFont, titleFont, useTheme } from '../theme';
 import { useInsets } from '../insets';
 import { kindLabel } from '../types';
-import type { DrinkType, StatKind } from '../types';
+import type { StatKind } from '../types';
 import { ms } from '../motion';
 import { equivalence, litresLabel } from '../equivalences';
 
@@ -26,13 +26,13 @@ export interface ShareData {
   ml?: number;
   ube: number;
   kcal: number;
-  top: { name: string; count: number; type?: DrinkType }[];
-  star?: { name: string; count: number; type?: DrinkType };
+  top: { name: string; count: number; type?: StatKind }[];
+  star?: { name: string; count: number; type?: StatKind };
   busiest?: { label: string; count: number };
   byType: { type: StatKind; count: number }[];
-  /** Ascómetro del periodo (si está activado). */
   /** Rango de toda la vida (Ascómetro). */
   rank?: { title: string; icon: string };
+  /** Ascómetro del periodo (si está activado). */
   asco?: { points: number; worst?: string; cards: { name: string; pts: number; line: string }[] };
 }
 
@@ -51,7 +51,7 @@ const big = (base: number, n: number | string) => { const d = String(n).length; 
 /** Tamaño para que la palabra más larga quepa en una línea del recap («Jägermeister»). */
 const word = (base: number, t: string) => Math.min(base, Math.floor(530 / Math.max(...t.split(' ').map((w) => w.length))));
 
-export function ShareCard({ data, width = 240, flat }: { data: ShareData; width?: number; flat?: boolean }) {
+function ShareCard({ data, width = 240, flat }: { data: ShareData; width?: number; flat?: boolean }) {
   const s = width / 270;
   const hero = col(data.byType[0]?.type);
   const sum = Math.max(1, data.byType.reduce((a, t) => a + t.count, 0));

@@ -7,9 +7,9 @@ import { normalize } from './text';
 export { ONLY_ALCOHOL } from './drinkable';
 
 /** Graduación máxima creíble por categoría. */
-export const MAX_ABV: Record<DrinkType, number> = { cerveza: 20, vino: 25, sidra: 15, coctel: 60, chupito: 80, cubata: 80, licor: 80, otros: 80 };
+const MAX_ABV: Record<DrinkType, number> = { cerveza: 20, vino: 25, sidra: 15, coctel: 60, chupito: 80, cubata: 80, licor: 80, otros: 80 };
 /** Cantidad máxima de una sola bebida, en ml (en un cubata, de licor). */
-export const MAX_ML: Record<DrinkType, number> = { cerveza: 5000, vino: 5000, sidra: 5000, coctel: 2000, chupito: 250, cubata: 700, licor: 5000, otros: 5000 };
+const MAX_ML: Record<DrinkType, number> = { cerveza: 5000, vino: 5000, sidra: 5000, coctel: 2000, chupito: 250, cubata: 700, licor: 5000, otros: 5000 };
 export const MIN_DATE = '2000-01-01';
 const NAME: Record<DrinkType, string> = { cerveza: 'una cerveza', vino: 'un vino', sidra: 'una sidra', coctel: 'un cóctel', chupito: 'un chupito', cubata: 'el licor de un cubata', licor: 'un licor', otros: 'una bebida' };
 const of = (t: DrinkType) => `de ${NAME[t]}`.replace(/^de el /, 'del ');

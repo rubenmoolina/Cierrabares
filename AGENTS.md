@@ -15,19 +15,16 @@ Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
 ```bash
 npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
 npx expo start              # start the dev server
-npx expo lint               # lint
 npx tsc --noEmit            # typecheck
 npx expo-doctor             # diagnose dependency and config issues
 npx expo install --fix      # fix incompatible package versions
 ```
 
-Run lint and typecheck before declaring any task done.
+Run `npm test` and `npm run typecheck` before declaring any task done.
 
-## Navigation & Routing
+## Navigation
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+This app does **not** use Expo Router: `App.tsx` holds the state and `src/components/Pager.tsx` moves between the four tabs. Do not migrate it without asking.
 
 ## Building with EAS
 
@@ -51,5 +48,7 @@ El dueño no programa y habla español. Un amigo programador continuará el cód
 - Antes de proponer un cambio de nombre, dirección o ruta de la web, explica qué se rompe (`baseUrl` en `app.json`, enlaces, datos de los usuarios).
 - Los datos de los usuarios viven solo en su dispositivo. Cualquier cambio que pueda perderlos se explica antes, con la opción de exportar el CSV.
 - Para dudas de dirección de la web: `https://rubenmoolina.github.io/Cierrabares/`. Los APK están en las Releases del repositorio; se conservan las versiones antiguas.
+- **Textos cortos.** En la interfaz se habla de «web» o «APK», no de iPhone o Android: la web se usa en los dos.
+- **Enseña una captura antes de subir** un cambio de estructura o de tamaño. Se sube a `main` cuando el dueño lo dice.
 - El Cóctel es naranja y el Chupito verde azulado: no los acerques a otros colores.
 - No escribas contenido satírico ni insultante sobre personas reales con nombre.

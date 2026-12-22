@@ -100,7 +100,6 @@ export function Row({
   onPress,
   destructive,
   chevron,
-  subtitleLines,
   haptic,
   titleNote,
   open,
@@ -114,8 +113,6 @@ export function Row({
   onPress?: () => void;
   destructive?: boolean;
   chevron?: boolean;
-  /** Líneas máximas del subtítulo (por defecto 2). */
-  subtitleLines?: number;
   /** Da un golpecito al tocarla (en iPhone; en Android lo pide quien recibe el toque). */
   haptic?: boolean;
   /** Aclaración detrás del título, sin negrita. */
@@ -140,7 +137,7 @@ export function Row({
           {titleNote ? <Text style={{ fontWeight: '400' }}>{` · ${titleNote}`}</Text> : null}
         </Text>
         {subtitle ? (
-          <Text style={subtitleFirst ? { color: c.text, fontSize: 16.5, lineHeight: 21, fontWeight: '600', marginTop: 3 } : { color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={subtitleLines ?? 2}>
+          <Text style={subtitleFirst ? { color: c.text, fontSize: 16.5, lineHeight: 21, fontWeight: '600', marginTop: 3 } : { color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={2}>
             {subtitle}
           </Text>
         ) : null}
@@ -448,24 +445,18 @@ export function Button({
   label,
   onPress,
   kind = 'primary',
-  color,
   disabled,
   icon,
-  height,
 }: {
   label: string;
   onPress: () => void;
   kind?: 'primary' | 'tinted' | 'danger';
-  color?: string;
   disabled?: boolean;
   icon?: string;
-  /** Alto en px (por defecto 54). */
-  height?: number;
 }) {
   const { c, isDark } = useTheme();
-  const base = color ?? c.accent;
-  const bg = kind === 'primary' ? base : kind === 'danger' ? c.danger + '24' : base + '26';
-  const fg = kind === 'primary' ? (isDark && !color ? '#06122B' : '#fff') : kind === 'danger' ? c.danger : color ? base : c.accentText;
+  const bg = kind === 'primary' ? c.accent : (kind === 'danger' ? c.danger + '24' : c.accent + '26');
+  const fg = kind === 'primary' ? (isDark ? '#06122B' : '#fff') : kind === 'danger' ? c.danger : c.accentText;
   return (
     <Pressable
       disabled={disabled}
@@ -473,7 +464,7 @@ export function Button({
         onPress();
       }}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.button, height ? { height, borderRadius: height / 2 } : null, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
+      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.98 : 1 }] }]}
     >
       {icon ? <Icon name={icon} size={20} color={fg} /> : null}
       <Text style={{ color: fg, fontSize: 17, fontWeight: '700' }}>{label}</Text>
@@ -485,12 +476,10 @@ export function SearchBar({
   value,
   onChangeText,
   placeholder,
-  right,
 }: {
   value: string;
   onChangeText: (t: string) => void;
   placeholder: string;
-  right?: React.ReactNode;
 }) {
   const { c } = useTheme();
   const [on, setOn] = useState(false);
@@ -517,7 +506,6 @@ export function SearchBar({
           </Pressable>
         ) : null}
       </View>
-      {right}
     </View>
   );
 }
@@ -766,13 +754,12 @@ function GrowColumn({ h, color, radius, delay, replay }: { h: number; color: str
 export function ColumnChart({
   data,
   color,
-  height = 120,
 }: {
   data: { label: string; value: number; show?: boolean }[];
   color: string;
-  height?: number;
 }) {
   const { c } = useTheme();
+  const height = 120;
   const enter = useContext(EnterContext);
   const max = Math.max(1, ...data.map((d) => d.value));
   const dense = data.length > 14;

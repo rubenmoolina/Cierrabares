@@ -7,7 +7,7 @@ export interface EuropeCountry {
   litres: number;
 }
 
-export const EUROPE: EuropeCountry[] = [
+const EUROPE: EuropeCountry[] = [
   { name: 'Chequia', litres: 149 },
   { name: 'Alemania', litres: 99 },
   { name: 'Irlanda', litres: 93 },
@@ -28,7 +28,6 @@ export interface EuropeCompare {
   rows: EuropeRow[];
   /** Países a los que superas. */
   beaten: number;
-  total: number;
   /** Frase para poner debajo. */
   line: string;
 }
@@ -46,5 +45,5 @@ export function europeCompare(yourLitres: number, days: number): EuropeCompare {
   if (beaten === total) line = 'Superas hasta a los checos. Enhorabuena, supongo.';
   else if (beaten === 0) line = `Por debajo de todos, ${above ? `incluso de ${rows.filter((r) => !r.you).slice(-1)[0].name}` : ''}. Tu hígado te da las gracias.`.replace(' , ', ', ');
   else line = `Superas a ${beaten} de ${total} países${above ? `; el siguiente es ${above.name}` : ''}.`;
-  return { rows, beaten, total, line };
+  return { rows, beaten, line };
 }
