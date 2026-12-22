@@ -2,6 +2,7 @@
 
 ## 2.0.5 (en curso)
 
+- Barra inferior (web): al mantener el dedo o arrastrar, la píldora se convierte en una lupa de cristal que marca los iconos por donde pasa. Con «Reducir movimiento» no sale.
 - Copia de seguridad: la app avisa cuando hay muchas bebidas sin copia (como mucho una vez por semana) y la guarda con un toque. Ajustes dice cuándo fue la última y cuántas faltan. En la web, para importar basta con elegir el archivo.
 - Fichas: abrir, desplegar, sacar el teclado, «Listo» y cerrar son ahora un solo movimiento continuo. Al cerrar una ficha desplegada ya no se encoge antes de bajar.
 - Fichas: al escribir en Notas los botones «Listo» y «Añadir» quedan enteros encima del teclado. Sin botón X, tampoco en «Compartir informe»: se cierran deslizando hacia abajo, tocando fuera o tocando la rayita.

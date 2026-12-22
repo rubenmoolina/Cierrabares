@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
+import { Lupa, lensAllowed } from './Lupa';
 import { GlyphFill, Pop, waitFor } from './TabGlyph';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
@@ -50,6 +51,20 @@ export function TabBar({
   // Hasta medir la barra de verdad, las capas claras y la píldora van ocultas (si no, al arrancar salen mal colocadas).
   const [laid, setLaid] = useState(false);
   const [dragging, setDragging] = useState(false);
+  const [rowH, setRowH] = useState(52);
+  // La lupa sale al arrastrar o al dejar el dedo quieto encima; un toque normal no llega a sacarla.
+  const [held, setHeld] = useState(false);
+  const holdTimer = useRef<any>(null);
+  const startHold = () => {
+    clearTimeout(holdTimer.current);
+    if (lensAllowed()) holdTimer.current = setTimeout(() => setHeld(true), 190);
+  };
+  const endHold = () => {
+    clearTimeout(holdTimer.current);
+    setHeld(false);
+  };
+  useEffect(() => () => clearTimeout(holdTimer.current), []);
+  const lens = (dragging || held) && !hidden && lensAllowed();
   const tabW = rowW / TABS.length;
   const geo = useRef({ tabW, left: 0, ok: false });
   geo.current.tabW = tabW;
@@ -94,6 +109,7 @@ export function TabBar({
         },
         onPanResponderRelease: (_, g) => {
           scrubbing.current = false;
+          endHold();
           setDragging(false);
           blockUntil.current = Date.now() + 300;
           const v = (g.vx * 1000) / geo.current.tabW;
@@ -103,6 +119,7 @@ export function TabBar({
         },
         onPanResponderTerminate: () => {
           scrubbing.current = false;
+          endHold();
           setDragging(false);
           blockUntil.current = Date.now() + 300;
           onScrubEnd(Math.round(Math.max(0, Math.min(TABS.length - 1, posNow.current))), 0);
@@ -142,8 +159,9 @@ export function TabBar({
     >
       <View style={{ width: '100%', maxWidth: MAX_WIDTH, paddingHorizontal: 18 }}>
         <Glass radius={30} strong blur={34} tintColor={isDark ? 'rgba(24,24,38,0.4)' : 'rgba(255,255,255,0.4)'} contentStyle={{ padding: 4 }}>
-          <View ref={rowRef} style={{ flexDirection: 'row' }} onLayout={(e) => {
+          <View ref={rowRef} style={{ flexDirection: 'row', ...(Platform.OS === 'web' ? ({ userSelect: 'none', WebkitTouchCallout: 'none' } as any) : null) }} onLayout={(e) => {
             setRowW(e.nativeEvent.layout.width);
+            setRowH(e.nativeEvent.layout.height);
             setLaid(true);
           }}
             {...pan.panHandlers}
@@ -158,7 +176,8 @@ export function TabBar({
                 width: tabW,
                 borderRadius: 26,
                 backgroundColor: accent + '2A',
-                opacity: laid ? 1 : 0,
+                opacity: laid && !lens ? 1 : 0,
+                ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity', transitionDuration: '160ms' } as any) : null),
                 transform: [{ translateX }, { scaleX }],
               }}
             />
@@ -166,7 +185,12 @@ export function TabBar({
               <Pressable
                 key={t.key}
                 // Arranca al apoyar el dedo, no al levantarlo. Si luego arrastras, el arrastre toma el control.
-                onTouchStart={() => pick(i)}
+                onTouchStart={() => {
+                  pick(i);
+                  startHold();
+                }}
+                onTouchEnd={endHold}
+                onTouchCancel={endHold}
                 onPress={() => pick(i)}
                 accessibilityRole="tab"
                 accessibilityLabel={t.label}
@@ -185,6 +209,7 @@ export function TabBar({
             ))}
           </View>
         </Glass>
+        <Lupa on={lens && laid} pos={pos} tabW={tabW} h={rowH} tabs={TABS} badge={badge} />
       </View>
     </Animated.View>
   );
