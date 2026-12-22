@@ -100,6 +100,9 @@ export function Row({
   chevron,
   subtitleLines,
   haptic,
+  titleNote,
+  open,
+  subtitleFirst,
 }: {
   icon?: string;
   iconColor?: string;
@@ -113,6 +116,12 @@ export function Row({
   subtitleLines?: number;
   /** Da un golpecito al tocarla (en iPhone; en Android lo pide quien recibe el toque). */
   haptic?: boolean;
+  /** Aclaración detrás del título, sin negrita. */
+  titleNote?: string;
+  /** La fila despliega algo debajo: la flecha mira hacia abajo mientras está abierto. */
+  open?: boolean;
+  /** Lo que importa de la fila es el subtítulo: se intercambian tamaño y color con el título. */
+  subtitleFirst?: boolean;
 }) {
   const { c } = useTheme();
   const content = (pressed: boolean) => (
@@ -123,17 +132,18 @@ export function Row({
         </View>
       ) : null}
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={{ color: destructive ? c.danger : c.text, fontSize: 16.5, fontWeight: '600' }} numberOfLines={2}>
+        <Text style={subtitleFirst ? { color: c.textSecondary, fontSize: 14, fontWeight: '600' } : { color: destructive ? c.danger : c.text, fontSize: 16.5, fontWeight: '600' }} numberOfLines={2}>
           {title}
+          {titleNote ? <Text style={{ fontWeight: '400' }}>{` · ${titleNote}`}</Text> : null}
         </Text>
         {subtitle ? (
-          <Text style={{ color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={subtitleLines ?? 2}>
+          <Text style={subtitleFirst ? { color: c.text, fontSize: 16.5, lineHeight: 21, fontWeight: '600', marginTop: 3 } : { color: c.textSecondary, fontSize: 14, marginTop: 2 }} numberOfLines={subtitleLines ?? 2}>
             {subtitle}
           </Text>
         ) : null}
       </View>
       {right}
-      {chevron ? <Icon name="next" size={18} color={c.textTertiary} /> : null}
+      {chevron ? <Chevron open={!!open} color={c.textTertiary} /> : null}
     </View>
   );
   if (!onPress) return content(false);
@@ -143,6 +153,7 @@ export function Row({
         onPress();
       }}
       accessibilityRole="button"
+      aria-expanded={open}
     >
       {({ pressed }) => (
         <>
@@ -151,6 +162,19 @@ export function Row({
         </>
       )}
     </Pressable>
+  );
+}
+
+/** Flecha de una fila: a la derecha en reposo, hacia abajo cuando lo suyo está desplegado. */
+function Chevron({ open, color }: { open: boolean; color: string }) {
+  const v = useRef(new Animated.Value(open ? 1 : 0)).current;
+  useEffect(() => {
+    Animated.timing(v, { toValue: open ? 1 : 0, duration: ms(220), easing: Easing.bezier(0.3, 0.7, 0.2, 1), useNativeDriver: Platform.OS !== 'web' }).start();
+  }, [open, v]);
+  return (
+    <Animated.View style={{ transform: [{ rotate: v.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '90deg'] }) }] }}>
+      <Icon name="next" size={18} color={color} />
+    </Animated.View>
   );
 }
 

@@ -223,7 +223,7 @@ export function ShareSheet({ open, data, onClose, onStory }: { open: boolean; da
             <View style={{ flex: 1 }}>
               <Button
                 label="Compartir"
-                icon="upload"
+                icon="share"
                 onPress={async () => {
                   // Para exportar se quitan las esquinas redondeadas: el fondo oscuro cubre todo el lienzo.
                   setFlat(true);

@@ -128,7 +128,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
             <Text style={{ color: unsavedDrinks(drinks, backup).length ? c.textSecondary : c.ok, fontSize: 14, lineHeight: 19, fontWeight: '600', marginTop: 10 }}>{backupLine(drinks, backup)}</Text>
           </View>
         </View>
-        <Row icon="download" title="Importar copia" subtitle={canPickFile ? 'Elige el archivo de una copia para recuperar tus bebidas' : 'Pega el texto de una copia exportada para recuperar tus bebidas'} onPress={() => setImportOpen((o) => !o)} chevron />
+        <Row icon="download" title="Importar copia" subtitle={canPickFile ? 'Elige el archivo de una copia para recuperar tus bebidas' : 'Pega el texto de una copia exportada para recuperar tus bebidas'} onPress={() => setImportOpen((o) => !o)} chevron open={importOpen} />
         <Row icon="trash" title="Borrar todas las bebidas" destructive onPress={drinks.length ? doClear : undefined} />
       </Group>
 

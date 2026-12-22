@@ -562,9 +562,11 @@ function FormBody({
             {last ? (
               <Group>
                 <Row
-                  title="Repetir último · info completa"
-                  subtitle={[drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join(' · ')}
-                  subtitleLines={1}
+                  title="Repetir último"
+                  titleNote="info completa"
+                  // En un cubata basta con el nombre de siempre, que ya lleva alcohol y mezcla.
+                  subtitle={type === 'cubata' ? drinkTitle(last) : [drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join('\u00a0· ')}
+                  subtitleFirst
                   right={<RepeatMark color={color} n={repeated} />}
                   haptic
                   onPress={() => {
