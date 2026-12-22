@@ -5,15 +5,15 @@ import { lensAllowed } from './Lupa';
 import { useTheme } from '../theme';
 import type { ToggleProps } from './Toggle';
 
-const W = 58;
-const H = 28;
-const KNOB = 36;
-const GAP = 2;
-const TRIP = W - KNOB - GAP * 2;
+// Carril fino y botón redondo que sobresale.
+const W = 44;
+const H = 22;
+const RAIL = 15;
+const TRIP = W - H;
 const MS = 270;
 
 /**
- * Interruptor de cristal, como el de iOS 26: al cambiarlo, el botón se hincha, deja ver el color y vuelve a ser blanco.
+ * Interruptor con carril fino y botón redondo. Al cambiarlo, el botón se hincha como una gota de cristal, deja ver el carril y se asienta.
  * El cambio se ve en una copia por encima de la app (por lo mismo que la lupa: ver Lupa.web.tsx); el de la página salta ya a su sitio.
  */
 export function Toggle({ value, onValueChange, disabled, label }: ToggleProps) {
@@ -50,12 +50,13 @@ export function Toggle({ value, onValueChange, disabled, label }: ToggleProps) {
       setFly(show ? { left: r!.left, top: r!.top, to: next, n: ++count.current } : null);
     });
     if (show && copy.current) {
-      const [green, knob, white, glass] = ['g', 'k', 'w', 'v'].map((k) => copy.current!.querySelector(`[data-p="${k}"]`)!);
+      const [green, knob, before, after, glass] = ['g', 'k', 'b', 'a', 'v'].map((k) => copy.current!.querySelector(`[data-p="${k}"]`)!);
       const o = (easing: string): KeyframeAnimationOptions => ({ duration: MS, easing, fill: 'both' });
       const [a, b] = next ? [0, TRIP] : [TRIP, 0];
       green.animate([{ opacity: next ? 0 : 1 }, { opacity: next ? 1 : 0 }], o('ease-out'));
-      knob.animate([{ transform: `translateX(${a}px) scale(1, 1)` }, { transform: `translateX(${(a + b) / 2}px) scale(1.3, 1.45)`, offset: 0.35 }, { transform: `translateX(${b}px) scale(1.2, 1.35)`, offset: 0.65 }, { transform: `translateX(${b}px) scale(1, 1)` }], o('linear'));
-      white.animate([{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0, offset: 0.65 }, { opacity: 1 }], o('linear'));
+      knob.animate([{ transform: `translateX(${a}px) scale(1, 1)` }, { transform: `translateX(${(a + b) / 2}px) scale(1.75, 1.45)`, offset: 0.35 }, { transform: `translateX(${b}px) scale(1.5, 1.4)`, offset: 0.65 }, { transform: `translateX(${b}px) scale(1, 1)` }], o('linear'));
+      before.animate([{ opacity: 1 }, { opacity: 0, offset: 0.25 }, { opacity: 0 }], o('linear'));
+      after.animate([{ opacity: 0 }, { opacity: 0, offset: 0.65 }, { opacity: 1 }], o('linear'));
       glass.animate([{ opacity: 0 }, { opacity: 1, offset: 0.25 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], o('linear'));
       timers.current.push(setTimeout(() => setFly(null), MS));
     }
@@ -77,7 +78,9 @@ export function Toggle({ value, onValueChange, disabled, label }: ToggleProps) {
   }, [fly]);
 
   const grey = isDark ? 'rgba(255,255,255,0.2)' : 'rgba(60,60,90,0.2)';
-  const shadow = '0 0 0 .5px rgba(40,40,80,.06), 0 1px 4px rgba(20,20,50,.22)';
+  const shadow = '0 1px 3px rgba(0,0,0,.45)';
+  const knobOf = (v: boolean) => (v ? '#009688' : '#FAFAFA');
+  const rail: React.CSSProperties = { position: 'absolute', left: 2, right: 2, top: (H - RAIL) / 2, height: RAIL, borderRadius: RAIL / 2 };
   const full: React.CSSProperties = { position: 'absolute', left: 0, top: 0, width: '100%', height: '100%', borderRadius: 999 };
   return (
     <>
@@ -98,17 +101,19 @@ export function Toggle({ value, onValueChange, disabled, label }: ToggleProps) {
         } as any)}
         style={{ width: W, height: H, opacity: disabled ? 0.45 : 1, ...({ userSelect: 'none', WebkitTouchCallout: 'none' } as any) }}
       >
-        <View pointerEvents="none" style={{ width: W, height: H, borderRadius: H / 2, backgroundColor: on ? c.ok : grey, visibility: fly ? 'hidden' : 'visible' } as any}>
-          <View style={{ position: 'absolute', left: GAP + (on ? TRIP : 0), top: GAP, width: KNOB, height: H - GAP * 2, borderRadius: 999, backgroundColor: '#FFFFFF', boxShadow: shadow } as any} />
+        <View pointerEvents="none" style={{ width: W, height: H, visibility: fly ? 'hidden' : 'visible' } as any}>
+          <View style={{ ...(rail as any), backgroundColor: on ? c.ok : grey }} />
+          <View style={{ position: 'absolute', left: on ? TRIP : 0, top: 0, width: H, height: H, borderRadius: H / 2, backgroundColor: knobOf(on), boxShadow: shadow } as any} />
         </View>
       </Pressable>
       {fly
         ? createPortal(
             <div key={fly.n} ref={copy} aria-hidden style={{ position: 'fixed', left: fly.left, top: fly.top, width: W, height: H, zIndex: 9000, pointerEvents: 'none' }}>
-              <div style={{ ...full, background: grey }} />
-              <div data-p="g" style={{ ...full, background: c.ok }} />
-              <div data-p="k" style={{ position: 'absolute', left: GAP, top: GAP, width: KNOB, height: H - GAP * 2 }}>
-                <div data-p="w" style={{ ...full, background: '#fff', boxShadow: shadow }} />
+              <div style={{ ...rail, background: grey }} />
+              <div data-p="g" style={{ ...rail, background: c.ok }} />
+              <div data-p="k" style={{ position: 'absolute', left: 0, top: 0, width: H, height: H }}>
+                <div data-p="b" style={{ ...full, background: knobOf(!fly.to), boxShadow: shadow }} />
+                <div data-p="a" style={{ ...full, background: knobOf(fly.to), boxShadow: shadow, opacity: 0 }} />
                 <div
                   data-p="v"
                   style={{ ...full, background: 'rgba(255,255,255,0.32)', boxShadow: 'inset 0 1px 1px rgba(255,255,255,.95), inset 0 -1px 1px rgba(255,255,255,.8), inset 3px 0 4px -3px rgba(125,180,255,.55), inset -3px 0 4px -3px rgba(255,192,122,.6), 0 0 0 .5px rgba(40,40,80,.22), 0 5px 12px rgba(20,20,50,.24)' }}

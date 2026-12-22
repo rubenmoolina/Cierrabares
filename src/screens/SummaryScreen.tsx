@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Glass } from '../components/Glass';
 import type { ShareData } from '../components/Share';
+import { Bubble } from '../components/Bubble';
 import { Icon } from '../components/Icon';
 import { BarList, BigNumber, ColumnChart, EmptyState, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
@@ -143,9 +144,12 @@ export default function SummaryScreen({
             }}
             accessibilityRole="button"
             accessibilityLabel="Compartir resumen"
-            style={({ pressed }) => ({ height: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: c.accent + '2B', borderWidth: 1, borderColor: c.accent + '66', transform: [{ scale: pressed ? 0.94 : 1 }] })}
+            style={({ pressed }) => ({ height: 38, borderRadius: 19, paddingHorizontal: 14, flexDirection: 'row', alignItems: 'center', gap: 7, transform: [{ scale: pressed ? 0.94 : 1 }] })}
           >
-            <Icon name="share" size={20} color={c.accentText} />
+            <Bubble color={c.accent} radius={19} />
+            <View>
+              <Icon name="share" size={20} color={c.accentText} />
+            </View>
             <Text style={{ color: c.accentText, fontSize: 16, fontWeight: '800' }}>Compartir</Text>
           </Pressable>
         ) : undefined
