@@ -169,12 +169,41 @@ export function Row({
 /** Lo que tarda en desplegarse algo bajo su fila. */
 const FOLD_MS = 460;
 
+/** Lo que ocupa abajo la barra de pestañas, con un poco de aire. */
+const BAR_SPACE = 100;
+
+/** Web: mientras algo se despliega, la página baja con él lo justo para que se vea entero. Si tocas la pantalla, te deja a ti. */
+function followDown(el: HTMLElement, time: number): () => void {
+  let page: HTMLElement | null = el.parentElement;
+  while (page && !/auto|scroll/.test(getComputedStyle(page).overflowY)) page = page.parentElement;
+  if (!page) return () => {};
+  const scroller = page;
+  const end = performance.now() + time;
+  let raf = 0;
+  const stop = () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('touchstart', stop);
+    window.removeEventListener('wheel', stop);
+  };
+  const step = () => {
+    const over = el.getBoundingClientRect().bottom - (window.innerHeight - BAR_SPACE);
+    if (over > 0) scroller.scrollTop += over;
+    if (performance.now() < end) raf = requestAnimationFrame(step);
+    else stop();
+  };
+  window.addEventListener('touchstart', stop, { passive: true });
+  window.addEventListener('wheel', stop, { passive: true });
+  raf = requestAnimationFrame(step);
+  return stop;
+}
+
 /** Bloque que se despliega y se recoge bajo una fila. Al recogerse del todo, desaparece. */
 export function Fold({ open, children }: { open: boolean; children: React.ReactNode }) {
   const [shown, setShown] = useState(open);
   const [h, setH] = useState(0);
   const [still, setStill] = useState(open);
   const v = useRef(new Animated.Value(open ? 1 : 0)).current;
+  const box = useRef<any>(null);
   if (open && !shown) setShown(true);
   useEffect(() => {
     if (open ? !h : !shown) return;
@@ -188,12 +217,16 @@ export function Fold({ open, children }: { open: boolean; children: React.ReactN
         setH(0);
       }
     });
-    return () => run.stop();
+    const free = open && Platform.OS === 'web' && box.current ? followDown(box.current as HTMLElement, ms(FOLD_MS) + 80) : null;
+    return () => {
+      run.stop();
+      free?.();
+    };
   }, [open, h > 0]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!shown) return null;
   return (
     // El margen negativo deja sitio a la sombra de la tarjeta, que si no se cortaría mientras se mueve.
-    <Animated.View style={{ marginHorizontal: -16, paddingHorizontal: 16, overflow: still ? 'visible' : 'hidden', opacity: v.interpolate({ inputRange: [0, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }), height: still ? undefined : v.interpolate({ inputRange: [0, 1], outputRange: [0, h] }) }}>
+    <Animated.View ref={box} style={{ marginHorizontal: -16, paddingHorizontal: 16, overflow: still ? 'visible' : 'hidden', opacity: v.interpolate({ inputRange: [0, 0.7], outputRange: [0, 1], extrapolate: 'clamp' }), height: still ? undefined : v.interpolate({ inputRange: [0, 1], outputRange: [0, h] }) }}>
       <View onLayout={(e) => setH(Math.round(e.nativeEvent.layout.height))} style={{ flexShrink: 0 }}>
         {children}
       </View>

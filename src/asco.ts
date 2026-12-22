@@ -357,7 +357,7 @@ export function rankFor(points: number): { rank: Rank; index: number; next: Rank
 
 /** Aviso permanente: el Ascómetro es una broma y no anima a beber. */
 export const ASCO_WARNING =
-  'Esto no te anima a beber: es una pulla. Cada nivel que subes, tu abuela te da menos propina, tu crush se aleja un poco más y en casa ya van haciendo la maleta. Subir de rango es dar más asco, no ganar nada.';
+  'Esto no te anima a beber: es una pulla. Cada nivel que subes, tu abuela te da menos propina, quien te gusta se aleja un poco más y en casa ya van haciendo la maleta. Subir de rango es dar más asco, no ganar nada.';
 export const ASCO_WARNING_SHORT = 'No te animamos a beber: cada nivel que subes, tu abuela te da menos propina y en casa te miran peor.';
 
 /** Frases escondidas: salen al tocar la insignia de tu rango en el Resumen. */
