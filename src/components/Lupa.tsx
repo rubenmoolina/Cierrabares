@@ -30,6 +30,20 @@ interface Props {
   render: (i: number) => React.ReactNode;
 }
 
+/** Al tocar: la lupa sale un momento, viaja hasta la opción nueva y se deshace. */
+export function useTrip(): [boolean, (distance: number) => void] {
+  const [on, setOn] = useState(false);
+  const timer = useRef<any>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const go = (distance: number) => {
+    if (!lensAllowed()) return;
+    clearTimeout(timer.current);
+    setOn(true);
+    timer.current = setTimeout(() => setOn(false), 300 + 45 * Math.abs(distance));
+  };
+  return [on, go];
+}
+
 /** Solo existe mientras se usa: un cristal invisible también costaría en cada fotograma. */
 export function Lupa(props: Props) {
   const [shown, setShown] = useState(false);
@@ -108,7 +122,7 @@ function Lens({ on, pos, count, itemW, itemH, left, top, out, extra, render }: P
           </Animated.View>
         </View>
         {/* El color casi no se ve en reposo; asoma al mover, en azul y ámbar por los costados, como la luz al partirse en un canto de vidrio. */}
-        <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: speed.interpolate({ inputRange: [0, 1], outputRange: [0.12, 0.5], extrapolate: 'clamp' }) }}>
+        <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, opacity: speed.interpolate({ inputRange: [0, 1], outputRange: [0.2, 0.6], extrapolate: 'clamp' }) }}>
           {layer({
             padding: 3, boxSizing: 'border-box', filter: 'blur(1.2px)',
             WebkitMask: 'linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0)', WebkitMaskComposite: 'xor', maskComposite: 'exclude',

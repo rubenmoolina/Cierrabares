@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, Switch, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { VersionFooter } from '../components/Diagnostics';
 import { Icon } from '../components/Icon';
+import { Toggle } from '../components/Toggle';
 import { Button, Group, Row, Screen, Segmented, TextArea } from '../components/ui';
 import { ASCO_WARNING } from '../asco';
 import type { Settings } from '../storage';
@@ -83,19 +84,14 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           title="Avisos de resumen"
           subtitle={notificationsSupported ? 'Semanal, mensual y recap anual' : 'Solo en la app'}
           right={
-            <Switch
-              value={notificationsOn}
-              disabled={!notificationsSupported}
-              onValueChange={(v) => void onToggleNotifications(v)}
-              trackColor={{ true: c.ok }}
-            />
+            <Toggle label="Avisos de resumen" value={notificationsOn} disabled={!notificationsSupported} onValueChange={(v) => void onToggleNotifications(v)} />
           }
         />
         <Row
           icon="vibrate"
           title="Vibración"
           subtitle="Vibra al guardar y al ganar una chapa"
-          right={<Switch value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} trackColor={{ true: c.ok }} />}
+          right={<Toggle label="Vibración" value={settings.haptics} onValueChange={(v) => onSettings({ haptics: v })} />}
         />
       </Group>
 
@@ -105,7 +101,7 @@ export default function SettingsScreen({ drinks, notificationsOn, settings, onSe
           iconColor="#F5B83D"
           title="Ascómetro"
           subtitle={settings.asco ? 'Avisos con tarjetas, chapas y frases sin piedad' : 'Apagado: sin avisos ni tarjetas'}
-          right={<Switch value={settings.asco} onValueChange={(v) => onSettings({ asco: v })} trackColor={{ true: c.ok }} />}
+          right={<Toggle label="Ascómetro" value={settings.asco} onValueChange={(v) => onSettings({ asco: v })} />}
         />
       </Group>
 

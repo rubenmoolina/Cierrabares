@@ -5,7 +5,7 @@ import { Glass } from './Glass';
 import { Icon } from './Icon';
 import { roundedFont, titleFont, useTheme } from '../theme';
 import { keyboardOpen, onKeyboardChange, useInsets, visibleZone } from '../insets';
-import { Lupa, lensAllowed } from './Lupa';
+import { Lupa, lensAllowed, useTrip } from './Lupa';
 import { usePagerLock } from './Pager';
 import { EnterContext, Rise, flatten, useSwallowClicks } from './Rise';
 import { ms, spring } from '../motion';
@@ -409,8 +409,8 @@ export function SearchBar({
 const SEG_PAD = 3;
 
 /**
- * Control segmentado al estilo iOS: la píldora se desliza hasta la opción que tocas. En la web también se puede arrastrar,
- * y entonces se convierte en la lupa de cristal de la barra inferior; se elige al soltar.
+ * Control segmentado al estilo iOS: la píldora se desliza hasta la opción que tocas. En la web también se puede arrastrar
+ * (se elige al soltar), y mientras se mueve es la lupa de cristal de la barra inferior.
  */
 export function Segmented({
   options,
@@ -429,6 +429,7 @@ export function Segmented({
   const [sel, setSel] = useState(index);
   useEffect(() => setSel(index), [index]);
   const [dragging, setDragging] = useState(false);
+  const [trip, startTrip] = useTrip();
   const [row, setRow] = useState({ w: 0, h: 34 });
   const itemW = Math.max(0, row.w - SEG_PAD * 2) / n;
   const pos = useRef(new Animated.Value(index)).current;
@@ -482,7 +483,7 @@ export function Segmented({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   if (!dragging) live.current.at = sel;
 
-  const lens = dragging && lensAllowed();
+  const lens = (dragging || trip) && lensAllowed();
   // Con seis opciones, «Semana» en negrita llenaba su hueco de lado a lado.
   const font = n > 4 ? { fontSize: 13.5, letterSpacing: -0.35 } : { fontSize: 14 };
   const pill = { position: 'absolute' as const, left: SEG_PAD, top: SEG_PAD, bottom: SEG_PAD, width: itemW, borderRadius: 11, backgroundColor: c.glassStrong, borderColor: c.glassBorder, borderWidth: 1 };
@@ -496,14 +497,17 @@ export function Segmented({
     >
       {!row.w ? null : web ? (
         // La mueve el navegador por su cuenta: no da tirones aunque la página se esté rehaciendo a la vez.
-        <View pointerEvents="none" style={[pill, { opacity: lens ? 0 : 1, transform: [{ translateX: sel * itemW }], transitionProperty: 'transform, opacity', transitionDuration: `${ms(lens ? 0 : 320)}ms, 160ms`, transitionTimingFunction: CURVE } as any]} />
+        <View pointerEvents="none" style={[pill, { opacity: lens ? 0 : 1, transform: [{ translateX: sel * itemW }], transitionProperty: 'transform, opacity', transitionDuration: `${ms(dragging ? 0 : 320)}ms, 160ms`, transitionTimingFunction: CURVE } as any]} />
       ) : (
         <Animated.View pointerEvents="none" style={[pill, { transform: [{ translateX: Animated.multiply(pos, itemW) }] }]} />
       )}
       {options.map((o, i) => {
         const active = i === sel && !lens;
         return (
-          <Pressable key={o.key} onPress={() => choose(i)} accessibilityRole="button" accessibilityState={{ selected: i === sel }} style={styles.segmentItem}>
+          <Pressable key={o.key} onPress={() => {
+              if (i !== sel) startTrip(i - sel);
+              choose(i);
+            }} accessibilityRole="button" accessibilityState={{ selected: i === sel }} style={styles.segmentItem}>
             <Text style={{ color: active ? c.text : c.textSecondary, ...font, fontWeight: active ? '700' : '500' }}>{o.label}</Text>
           </Pressable>
         );

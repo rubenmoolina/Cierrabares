@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import { Glass } from './Glass';
 import { Icon } from './Icon';
-import { Lupa, lensAllowed } from './Lupa';
+import { Lupa, lensAllowed, useTrip } from './Lupa';
 import { GlyphFill, Pop, waitFor } from './TabGlyph';
 import { useTheme, MAX_WIDTH } from '../theme';
 import { useInsets } from '../insets';
@@ -49,7 +49,13 @@ export function TabBar({
   const { c, isDark } = useTheme();
   // Pestaña marcada: cambia en el mismo toque, sin esperar a que cargue la página.
   const [active, setActive] = useState(index);
-  useEffect(() => setActive(index), [index]);
+  const tapped = useRef(false);
+  useEffect(() => {
+    setActive((cur) => {
+      if (cur !== index) tapped.current = false; // se ha llegado deslizando la página
+      return index;
+    });
+  }, [index]);
   const { pb } = useInsets();
   const [rowW, setRowW] = useState(300);
   // Hasta medir la barra de verdad, las capas claras y la píldora van ocultas (si no, al arrancar salen mal colocadas).
@@ -71,7 +77,9 @@ export function TabBar({
     setHeld(false);
   };
   useEffect(() => () => clearTimeout(holdTimer.current), []);
-  const lens = (dragging || held) && !hidden && lensAllowed();
+  const [trip, startTrip] = useTrip();
+  // Si se llega tocando, la lupa ya trae el icono marcado: se enciende debajo de ella y no se pinta otra vez.
+  const lens = (dragging || held || trip) && !hidden && lensAllowed();
   const tabW = rowW / TABS.length;
   // Recogida: la barra se estrecha hasta dejar solo la pestaña actual, que se desliza al borde izquierdo.
   const fold = useRef(new Animated.Value(0)).current;
@@ -107,6 +115,7 @@ export function TabBar({
         onMoveShouldSetPanResponderCapture: (_, g) => !isMini.current && Math.abs(g.dx) > 7 && Math.abs(g.dx) > Math.abs(g.dy),
         onPanResponderGrant: () => {
           scrubbing.current = true;
+          tapped.current = false;
           setDragging(true);
           blockUntil.current = Infinity;
           geo.current.ok = false;
@@ -145,6 +154,8 @@ export function TabBar({
 
   const pick = (i: number) => {
     if (i === active) return; // teclado y lector de pantalla llegan solo por onPress; el dedo, por onTouchStart (onPressIn trae una espera de serie)
+    tapped.current = lensAllowed();
+    startTrip(i - posNow.current);
     setActive(i);
     onChange(i);
   };
@@ -218,7 +229,7 @@ export function TabBar({
               >
                 <Pop on={!dragging && i === active} wait={wait.current}>
                   <Icon name={t.icon} size={22} color={c.textSecondary} strokeWidth={1.8} />
-                  <GlyphFill name={t.icon} on={!dragging && i === active} wait={wait.current} color={c.text} />
+                  <GlyphFill name={t.icon} on={!dragging && i === active} wait={wait.current + (tapped.current ? 50 : 0)} color={c.text} instant={tapped.current} />
                   {badge === t.key ? (
                     <View style={{ position: 'absolute', right: -4, top: -2, width: 9, height: 9, borderRadius: 5, backgroundColor: c.danger, borderWidth: 1.5, borderColor: c.glassStrong }} />
                   ) : null}

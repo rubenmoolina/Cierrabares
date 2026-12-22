@@ -2,6 +2,7 @@
 
 ## 2.0.5 (en curso)
 
+- Cristal también al tocar (web): en la barra inferior y en los selectores, la lupa viaja hasta lo que tocas y se deshace. El canto tiene un poco más de color. Los interruptores de Ajustes se vuelven de cristal al cambiarlos.
 - Barra inferior: 62 px de alto (antes 59). En la web, al bajar por Añadir, Diario o Resumen se recoge y deja solo la pestaña actual; al subir o tocarla se abre.
 - Selectores (periodo del Resumen, inicio del finde y Vino/Sidra): la píldora se desliza al elegir y, en la web, se puede arrastrar con la lupa de cristal.
 - Barra inferior (web): al mantener el dedo o arrastrar, la píldora se convierte en una lupa de cristal que marca los iconos por donde pasa. Con «Reducir movimiento» no sale.
