@@ -36,11 +36,10 @@ export function importReport(existing: Drink[], input: string, at = new Date()):
   if (!fresh.length) return { kind: 'same', title: 'Ya lo tenías todo', text: skipped === 1 ? 'La bebida de esa copia ya está en la app.' : `Las ${skipped} bebidas de esa copia ya están en la app.`, notes, fresh };
   const days = fresh.map((d) => d.date).sort();
   const [a, b] = [days[0], days[days.length - 1]];
-  const total = existing.length + fresh.length;
   return {
     kind: 'ok',
     title: fresh.length === 1 ? '1 bebida recuperada' : `${fresh.length} bebidas recuperadas`,
-    text: `${a === b ? `Del ${dayLabel(a)}` : `Del ${dayLabel(a)} al ${dayLabel(b)}`}. Ahora tienes ${total}.`,
+    text: `${a === b ? `Del ${dayLabel(a)}` : `Del ${dayLabel(a)} al ${dayLabel(b)}`}.`,
     notes,
     fresh,
   };

@@ -562,7 +562,7 @@ function FormBody({
             {last ? (
               <Group>
                 <Row
-                  title="Repetir último"
+                  title="Repetir último · info completa"
                   subtitle={[drinkTitle(last), ...drinkMeta(last).slice(0, 2)].join(' · ')}
                   subtitleLines={1}
                   right={<RepeatMark color={color} n={repeated} />}

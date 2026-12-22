@@ -110,7 +110,7 @@ export default function AddScreen({
       ) : null}
 
       {rows.length > 0 && (
-        <Group header="Repetir una reciente" footer="Se añade con la fecha de hoy.">
+        <Group header="Repetir una reciente · solo la bebida" footer="Se añade con la fecha de hoy.">
           {rows.map((d) => (
             <Row
               key={sameRow(d)}

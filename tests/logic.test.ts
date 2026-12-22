@@ -709,7 +709,7 @@ test('Importar: el resumen dice qué ha entrado, qué ya estaba y qué ha fallad
   const csv = toCsv(two);
   const r = importReport([], csv, at);
   assert.deepEqual([r.kind, r.title, r.fresh.length, r.notes.length], ['ok', '2 bebidas recuperadas', 2, 0]);
-  assert.match(r.text, /Del 1 nov 2026 al 5 nov 2026\. Ahora tienes 2\./);
+  assert.match(r.text, /^Del 1 nov 2026 al 5 nov 2026\.$/);
   assert.equal(importReport(two, csv, at).kind, 'same');
   const half = importReport([two[0]], csv, at);
   assert.equal(half.title, '1 bebida recuperada');

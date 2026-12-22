@@ -54,10 +54,10 @@ export const IMPORT_PHRASES: Record<'ok' | 'same' | 'bad', string[]> = {
     'Todo recuperado menos la dignidad, que no venía en el archivo.',
     'Creías que esto se había olvidado. Pues no.',
     'Tu hígado había pedido que esta copia se perdiera.',
-    'Memoria restaurada. La de aquella noche, ni así.',
+    'Todo recuperado. Lo que hiciste aquella noche sigue sin aclararse.',
     'El informe de daños vuelve a estar completo. Enhorabuena, supongo.',
   ],
-  same: ['Nada nuevo: esto ya te lo habías bebido.', 'Importarla dos veces no te quita la mitad.', 'Todo estaba ya aquí. La resaca también.'],
+  same: ['Nada nuevo: esto ya te lo habías bebido.', 'Por mucho que la importes, no te la vuelves a beber.', 'Todo estaba ya aquí. La resaca también.'],
   bad: ['Esto no es una copia, es un posavasos.', 'He mirado dos veces y aquí no hay ni una caña.', 'Ni el camarero entiende esta letra.'],
 };
 
