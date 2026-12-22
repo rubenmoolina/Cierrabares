@@ -8,7 +8,7 @@ import { Icon } from '../components/Icon';
 import { BarList, BigNumber, Chevron, ColumnChart, EmptyState, Fold, Group, Row, Screen, Segmented, StackBar } from '../components/ui';
 import type { BarRow } from '../components/ui';
 import { dayLabel, monthLabel, todayStr } from '../dates';
-import { computeBeerStats, computeStats, topBrandByKind } from '../stats';
+import { computeBeerStats, computeStats, topByKind } from '../stats';
 import type { Count } from '../stats';
 import { buckets, countsAsSeen, defaultAnchor, filterRange, periodRange, shiftAnchor, summaryKey } from '../summaries';
 import { europeCompare } from '../europe';
@@ -79,7 +79,7 @@ export default function SummaryScreen({
   const list = useMemo(() => filterRange(drinks, range), [drinks, range]);
   const stats = useMemo(() => computeStats(list), [list]);
   const beer = useMemo(() => computeBeerStats(list), [list]);
-  const otherBrands = useMemo(() => topBrandByKind(list, stats.byType.map((t) => t.type)), [list, stats]);
+  const tops = useMemo(() => topByKind(list, stats.byType.map((t) => t.type)), [list, stats]);
   // Días que abarca lo que miras (hasta hoy si el periodo aún no ha acabado) para repartir la media de cada país.
   const europe = useMemo(() => {
     if (!beer || kind === 'night') return null;
@@ -314,16 +314,21 @@ export default function SummaryScreen({
             </>
           )}
 
-          {otherBrands.length > 0 && (
-            <Group header="Marca más consumida">
-              {otherBrands.map((x) => (
-                <Row key={x.type} icon={kindIcon(x.type)} iconColor={kindTint(x.type).main} title={x.brand.name} subtitle={`${kindLabel(x.type)} · ${x.brand.count} ${x.brand.count === 1 ? 'vez' : 'veces'}`} />
+          {tops.length > 0 && (
+            <Group header="Tus tops">
+              {tops.map(({ type, top: [first, ...rest] }) => (
+                <Row
+                  key={type}
+                  icon={kindIcon(type)}
+                  iconColor={kindTint(type).main}
+                  title={first.name}
+                  subtitle={`${kindLabel(type)} · ${first.count} ${first.count === 1 ? 'vez' : 'veces'}${rest.length ? `\nLuego ${rest.map((x) => `${x.name} (${x.count})`).join(' y ')}` : ''}`}
+                  subtitleLines={3}
+                />
               ))}
             </Group>
           )}
 
-          {stats.topBrands.length > 0 && <Group header="Marcas más repetidas"><BarList rows={rows(stats.topBrands)} color={color} /></Group>}
-          {stats.topVarieties.length > 0 && <Group header="Variedades"><BarList rows={rows(stats.topVarieties)} color={color} /></Group>}
           {stats.topMixers.length > 0 && <Group header="Mezclas de tus cubatas"><BarList rows={rows(stats.topMixers)} color={color} /></Group>}
           {stats.topProducts.length > 0 && <Group header="Productos favoritos"><BarList rows={rows(stats.topProducts, 5)} color={color} /></Group>}
           {stats.topPlaces.length > 0 && <Group header="Lugares"><BarList rows={rows(stats.topPlaces, 5)} color={color} /></Group>}

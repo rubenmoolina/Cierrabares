@@ -1,5 +1,7 @@
 // Búsqueda en el catálogo incluido en la app (funciona sin conexión).
 import type { Drink, DrinkType } from '../types';
+import { isCarajillo } from '../types';
+import { countBy } from '../stats';
 import { normalize } from '../text';
 import type { CatalogItem } from './types';
 import { BEERS } from './beers';
@@ -35,12 +37,15 @@ function fromItem(i: CatalogItem): Suggestion {
   };
 }
 
-const CARAJILLOS: Suggestion[] = [
-  { key: 'carajillo|licor43', title: 'Licor 43 · Carajillo', subtitle: 'Carajillo', fill: { brand: 'Licor 43', product: 'Carajillo', variety: 'Carajillo' } },
-  { key: 'carajillo|brandy', title: 'Brandy · Carajillo', subtitle: 'Carajillo', fill: { brand: 'Brandy', product: 'Carajillo', variety: 'Carajillo' } },
-  { key: 'carajillo|ron', title: 'Ron · Carajillo', subtitle: 'Carajillo', fill: { brand: 'Ron', product: 'Carajillo', variety: 'Carajillo' } },
-  { key: 'carajillo|whisky', title: 'Whisky · Carajillo', subtitle: 'Carajillo', fill: { brand: 'Whisky', product: 'Carajillo', variety: 'Carajillo' } },
-];
+/** De qué puede ser un carajillo, de lo más pedido a lo menos. */
+const CARAJILLO_BASES = ['Licor 43', 'Baileys', 'Brandy', 'Ron', 'Whisky', 'Anís', 'Orujo', 'Crema de orujo', 'Coñac', 'Amaretto'];
+const CARAJILLOS: Suggestion[] = CARAJILLO_BASES.map((b) => ({ key: `carajillo|${b}`, title: `Carajillo de ${b}`, subtitle: 'Carajillo', fill: { brand: b, product: '', variety: 'Carajillo' } }));
+
+/** Los tuyos primero, de más a menos, y luego los de siempre. */
+export function carajilloBases(history: Drink[]): string[] {
+  const mine = countBy(history.filter(isCarajillo), (d) => (/carajillo/i.test(d.brand) ? '' : d.brand)).map((x) => x.name);
+  return [...mine, ...CARAJILLO_BASES].filter((b, i, all) => all.findIndex((x) => normalize(x) === normalize(b)) === i);
+}
 
 /** Chupitos: primero las marcas más pedidas (en su orden), luego el resto sin repetir. */
 function chupitoPool(): Suggestion[] {

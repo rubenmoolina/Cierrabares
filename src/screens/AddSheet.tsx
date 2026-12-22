@@ -4,7 +4,7 @@ import { Icon } from '../components/Icon';
 import { Scanner, canScan } from '../components/Scanner';
 import { Sheet, SHEET_FOOTER } from '../components/Sheet';
 import { ChipsRow, dismissKeyboard, dismissOnDrag, fieldScroll, FieldRow, Group, Row, SearchBar, Segmented, Stars, TextArea, Chip } from '../components/ui';
-import { CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from '../catalog';
+import { carajilloBases, CUBATA_BASES, MIXERS, brandsOfBase, popularNames, searchCatalog } from '../catalog';
 import { fitChips } from '../chipsFit';
 import { canSearchOnline, searchOnline } from '../catalog/online';
 import type { Suggestion } from '../catalog';
@@ -274,7 +274,11 @@ function FormBody({
     setF((p) => ({ ...p, [k]: v }));
   };
   const formats = FORMATS[type];
-  const suggestions = useMemo(() => searchCatalog(type, search, 6, history), [type, search, history]);
+  const suggestions = useMemo(() => {
+    // Si buscas una marca por su nombre, sale su gama entera.
+    const all = searchCatalog(type, search, 14, history);
+    return all.slice(0, Math.max(6, all.filter((s) => normalize(s.fill.brand ?? '') === normalize(search)).length));
+  }, [type, search, history]);
   // Búsqueda por nombre en internet (Open Food Facts): solo cuando la persona la pide.
   const [online, setOnline] = useState<{ q: string; state: 'loading' | 'error' | 'ok'; hits: Suggestion[] } | null>(null);
   useEffect(() => setOnline(null), [search]);
@@ -395,7 +399,7 @@ function FormBody({
     setF((p) => ({ ...p, format: label, ml: opt ? String(opt.ml) : p.ml, variety:
       type !== 'licor' ? p.variety
       : label === 'Carajillo' ? p.variety || 'Carajillo'
-      : p.format === 'Carajillo' && p.variety === 'Carajillo' ? '' // deja de ser un carajillo
+      : p.format === 'Carajillo' && p.variety === 'Carajillo' ? (p.brand && searchCatalog(type, p.brand)[0]?.fill.variety) || '' // deja de ser un carajillo
       : p.variety }));
   };
   const fmtChips =
@@ -414,6 +418,14 @@ function FormBody({
         onChange={pickFormat}
       />
     );
+  // Carajillo: hay que poder decir de qué es.
+  const coffee = type === 'licor' && [f.format, f.variety].includes('Carajillo');
+  const coffeeBases = useMemo(() => fitChips(carajilloBases(history), { width: sheetW - 70, rows: 3, charW: 7.4 }), [history, sheetW]);
+  const pickCoffee = (b: string) => {
+    setError(null);
+    setF((p) => ({ ...p, brand: b, product: '', variety: 'Carajillo', format: 'Carajillo', ml: p.format === 'Carajillo' && p.ml ? p.ml : '40' }));
+  };
+  const coffeeChips = <ChipsRow small label="Carajillo de…" options={coffeeBases} value={coffeeBases.find((b) => normalize(b) === normalize(f.brand)) ?? ''} color={color} onChange={pickCoffee} />;
   const varietyChips = VARIETY_CHIPS[type].length ? (
     <ChipsRow
       small
@@ -512,7 +524,7 @@ function FormBody({
   if (!expanded) {
     // Cóctel: lo que se pide es la receta (con ella se conoce el tamaño); en el resto, primero el formato.
     const isCoctel = type === 'coctel';
-    const brandLine = isCoctel ? f.variety : [f.brand, f.product || f.variety].filter(Boolean).join(' · ');
+    const brandLine = isCoctel ? f.variety : [...new Set([f.brand, f.product || f.variety])].filter(Boolean).join(' · ');
     const brandGroup = (
       <Group
         header={brandLine ? `${isCoctel ? 'Cóctel' : 'Marca'}: ${brandLine}` : isCoctel ? 'Elige tu cóctel' : 'Marca rápida'}
@@ -610,7 +622,7 @@ function FormBody({
                 </Group>
               </>
             )}
-            {!isCoctel && type !== 'cubata' && brandGroup}
+            {coffee ? <Group>{coffeeChips}</Group> : !isCoctel && type !== 'cubata' && brandGroup}
             </View>
             {preview ? <Text style={{ color: c.textSecondary, fontSize: 14, marginHorizontal: 6 }}>{preview}</Text> : null}
           </FadeIn></TapAway>}</Frozen>
@@ -688,6 +700,7 @@ function FormBody({
           {type === 'sidra' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="El Gaitero, Trabanco…" />}
           {type === 'otros' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Marca o nombre" />}
           {type === 'otros' && <FieldRow label="Categoría" value={f.variety} onChangeText={(v) => set('variety', v)} placeholder="Sake, hidromiel, seltzer…" />}
+          {coffee && coffeeChips}
           {type === 'licor' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Licor 43, Baileys…" />}
           {type === 'cubata' && varietyChips}
           {type === 'cubata' && <FieldRow label="Marca" value={f.brand} onChangeText={(v) => set('brand', v)} placeholder="Barceló, Beefeater…" />}

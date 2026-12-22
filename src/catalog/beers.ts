@@ -69,6 +69,7 @@ Voll-Damm: *, Doble Malta
 Turia
 
 # Pilsner
+Ordio: Rebel Estiu=5.2
 Stella Artois
 Carlsberg
 Grolsch
@@ -77,6 +78,7 @@ Warsteiner
 Bitburger
 
 # Stout
+Ordio: Lignito=6, Lignito Milk=8.5
 Guinness: Draught
 Murphy's: Irish Stout
 
@@ -108,6 +110,7 @@ Mahou: Negra
 Alhambra: Negra, Reserva Roja
 
 # IPA
+Ordio: Skunk Diaple=6.2, Aragón IPA=6
 Damm: Complot
 BrewDog: Punk IPA
 Dougall's: IPA 942
@@ -115,4 +118,17 @@ Lagunitas: IPA
 
 # Roja
 Kilkenny
+Ordio: Clau Revolution=7
+
+# APA
+Ordio: CO!=5, Toxic Boira=4.7
+
+# Barley Wine
+Ordio: Matadragon=14
+
+# Bitter
+Ordio: Biteruel=6
+
+# —
+Ordio: 1575 Espelta Bronchales
 `);

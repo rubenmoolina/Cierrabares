@@ -189,6 +189,7 @@ export const VARIETY_CHIPS: Record<DrinkType, string[]> = {
 
 export function drinkTitle(d: Drink): string {
   const sameAsBrand = !!d.product && !!d.brand && d.product.trim().toLowerCase() === d.brand.trim().toLowerCase();
+  if (isCarajillo(d) && d.brand.trim() && !/carajillo/i.test(d.brand)) return `Carajillo de ${d.brand.trim()}`;
   let t = [d.brand, sameAsBrand ? '' : d.product].filter(Boolean).join(' ');
   if (!t) t = d.variety || typeInfo(d.type).label;
   if (d.type === 'cubata' && d.mixer && !d.mixer.startsWith('Sin mezcla')) t += ` con ${d.mixer}`;
@@ -201,7 +202,7 @@ export function drinkMeta(d: Drink): string[] {
   const out: string[] = [];
   if (d.variety && !title.includes(d.variety)) out.push(d.variety);
   if (d.region) out.push(d.region);
-  if (d.format) out.push(d.format);
+  if (d.format && !title.includes(d.format)) out.push(d.format);
   if (d.abv !== undefined) out.push(`${String(d.abv).replace('.', ',')} %`);
   return out;
 }

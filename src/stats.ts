@@ -67,12 +67,13 @@ export function countBy(drinks: Drink[], keyFn: (d: Drink) => string | undefined
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name, 'es'));
 }
 
-/** La marca más repetida de cada categoría, sin la cerveza (tiene sus propias estadísticas) ni el agua. */
-export function topBrandByKind(drinks: Drink[], kinds: StatKind[]): { type: StatKind; brand: Count }[] {
-  return kinds.flatMap((type) => {
-    const brand = type === 'cerveza' ? undefined : countBy(drinks.filter((d) => statKind(d) === type && !isWater(d)), (d) => d.brand)[0];
-    return brand ? [{ type, brand }] : [];
-  }).sort((a, b) => b.brand.count - a.brand.count);
+/** Lo que más se repite en cada categoría: marcas, o el nombre en los cócteles. Sin la cerveza (tiene sus propias estadísticas) ni el agua. */
+export function topByKind(drinks: Drink[], kinds: StatKind[], n = 3): { type: StatKind; top: Count[] }[] {
+  return kinds
+    .filter((type) => type !== 'cerveza')
+    .map((type) => ({ type, top: countBy(drinks.filter((d) => statKind(d) === type && !isWater(d)), (d) => (type === 'coctel' ? d.variety || d.brand : d.brand || d.variety)).slice(0, n) }))
+    .filter((x) => x.top.length > 0)
+    .sort((a, b) => b.top[0].count - a.top[0].count);
 }
 
 /** Día de la semana con lunes = 0. */

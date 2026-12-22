@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { cellAt, cellFrom, equalCells } from '../src/cells';
-import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, topBrandByKind } from '../src/stats';
+import { computeBeerStats, computeStats, countBy, isCarajillo, normalize, topByKind } from '../src/stats';
 import { mergeImported, parseCsv, toCsv } from '../src/csv';
 import { checkDrink, matchingFormat, parseMl, parseNumber, packagedFormat, servingMl } from '../src/limits';
 import { importReport } from '../src/importReport';
@@ -11,7 +11,8 @@ import { nightOf } from '../src/nights';
 import { isValidDate } from '../src/dates';
 import { buckets, filterRange, countsAsSeen, dropEarlySeen, pendingSummaries, periodRange, shiftAnchor, summaryKey } from '../src/summaries';
 import { defaultAbv, drinkMetrics, totalsOf } from '../src/nutrition';
-import { cocktailDefaults, popularNames, searchCatalog, brandsOfBase } from '../src/catalog';
+import { drinkMeta, drinkTitle } from '../src/types';
+import { carajilloBases, cocktailDefaults, popularNames, searchCatalog, brandsOfBase } from '../src/catalog';
 import { classifyProduct, cleanBarcode, isCan, parseQuantity } from '../src/barcode';
 import { ADD_TYPES, TYPE_PAIRS, DRINK_TYPES, FORMATS, beerServe, migrateType, upgradeType } from '../src/types';
 import type { Drink } from '../src/types';
@@ -257,18 +258,17 @@ test('Estadísticas: cada nombre guarda su categoría más habitual y Sidra sale
   assert.deepEqual(st.byType.map((t) => t.type), ['sidra', 'cerveza']);
 });
 
-test('Marca más consumida de cada categoría: sin cerveza ni agua, y el carajillo aparte', () => {
+test('Tops por categoría: sin cerveza ni agua, el cóctel por su nombre y el carajillo aparte', () => {
   const list = [
     d({ type: 'cerveza', brand: 'Mahou' }),
-    d({ type: 'vino', brand: 'Protos' }),
-    d({ type: 'vino', brand: 'Protos' }),
-    d({ type: 'vino', brand: 'Muga' }),
-    d({ type: 'cubata', brand: 'Barceló' }),
-    d({ type: 'chupito', brand: '' }),
+    ...['Protos', 'Protos', 'Protos', 'Muga', 'Baines', 'Coto'].map((brand) => d({ type: 'vino', brand })),
+    d({ type: 'coctel', brand: '', variety: 'Mojito' }),
+    d({ type: 'coctel', brand: '', variety: 'Mojito' }),
+    d({ type: 'licor', brand: 'Baileys', variety: 'Carajillo' }),
     d({ type: 'otros', brand: 'Bezoya', variety: 'Agua' }),
   ];
-  const top = topBrandByKind(list, computeStats(list).byType.map((t) => t.type));
-  assert.deepEqual(top.map((x) => [x.type, x.brand.name, x.brand.count]), [['vino', 'Protos', 2], ['cubata', 'Barceló', 1]]);
+  const tops = topByKind(list, computeStats(list).byType.map((t) => t.type));
+  assert.deepEqual(tops.map((x) => [x.type, x.top.map((b) => `${b.name} ${b.count}`)]), [['vino', ['Protos 3', 'Baines 1', 'Coto 1']], ['coctel', ['Mojito 2']], ['carajillo', ['Baileys 1']]]);
 });
 
 test('Cerveza: grifo y botella/lata separados, sin Doble, con yonkilata y litrona', () => {
@@ -743,4 +743,21 @@ test('Selector con casillas de distinto ancho: ida y vuelta entre posición y si
   for (const p of [-0.2, 0, 0.4, 1, 1.7, 2, 2.1]) assert.ok(Math.abs(cellFrom(cells, cellAt(cells, p).mid) - p) < 1e-9);
   const same = equalCells(4, 25);
   assert.deepEqual(cellAt(same, 2.5), { mid: 75, w: 25 });
+});
+
+test('Carajillo de Baileys: nombre, graduación y búsqueda; Ordio con su gama', () => {
+  const mk = (p: Partial<Drink>) => ({ id: 'x', type: 'licor', brand: '', variety: '', date: '2026-12-12', createdAt: 1, ...p }) as Drink;
+  const b = mk({ brand: 'Baileys', variety: 'Carajillo', format: 'Carajillo', ml: 40 });
+  assert.equal(drinkTitle(b), 'Carajillo de Baileys');
+  assert.deepEqual(drinkMeta(b), []);
+  assert.equal(drinkTitle(mk({ brand: 'Licor 43', product: 'Carajillo', variety: 'Carajillo' })), 'Carajillo de Licor 43'); // apuntados antes
+  assert.equal(drinkTitle(mk({ format: 'Carajillo', variety: 'Carajillo' })), 'Carajillo');
+  assert.equal(defaultAbv(b), 17);
+  assert.equal(defaultAbv(mk({ brand: 'Ron', variety: 'Carajillo' })), 33);
+  assert.equal(searchCatalog('licor', 'carajillo baileys')[0].fill.brand, 'Baileys');
+  assert.notEqual(searchCatalog('licor', 'Baileys')[0].fill.variety, 'Carajillo');
+  assert.equal(carajilloBases([mk({ brand: 'Magno', variety: 'Carajillo' })])[0], 'Magno');
+  const ordio = searchCatalog('cerveza', 'ordio', 14);
+  assert.equal(ordio.length, 11);
+  assert.equal(searchCatalog('cerveza', 'matadragon')[0].fill.abv, 14);
 });
